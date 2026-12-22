@@ -1,22 +1,24 @@
 import { Link, useParams } from 'react-router-dom'
+import PetTag from '../components/pets/PetTag'
 import TrendCharts from '../components/report/TrendCharts'
 import ShareLinks from '../components/share/ShareLinks'
 import { ROUTES } from '../constants'
-import { usePets } from '../hooks/usePets'
+import { useAllPets } from '../hooks/usePets'
 import { usePeriodReport } from '../hooks/useShare'
 import { fill } from '../utils/progress'
-import { petName } from '../utils/pet'
+import { petOf } from '../utils/pet'
 import { weekKeys } from '../utils/share'
 
 function PeriodReport({ reportId }: { reportId: number }) {
   const { data, error } = usePeriodReport(reportId)
-  const pets = usePets()
+  const pets = useAllPets()
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
   if (!data) return <p className="text-mauve">불러오는 중…</p>
   return (
     <>
-      <p className="text-mauve">
-        {[petName(pets.data, data.petId), `${data.fromDate} ~ ${data.toDate}`, `기록 ${data.sessionCount}회`].filter(Boolean).join(' · ')}
+      <p className="flex flex-wrap items-center gap-2 text-mauve">
+        <PetTag pet={petOf(pets.data, data.petId)} large />
+        {data.fromDate} ~ {data.toDate} · 기록 {data.sessionCount}회
       </p>
       <TrendCharts rows={fill(weekKeys(data.fromDate, data.toDate), data.trend)} period="그 주의 월요일" />
       <p role="note" className="text-xs text-mauve">{data.disclaimer}</p>

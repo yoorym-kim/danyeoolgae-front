@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { useAssignTracks, useTracks } from '../../hooks/useTracks'
-import type { PetSummary } from '../../types/pet'
+import type { PetProfile } from '../../types/pet'
 import type { Track } from '../../types/track'
+import PetTag from '../pets/PetTag'
 import { duration } from '../../utils/report'
 import { IGNORE, initialChoices, toAssignments } from '../../utils/tracks'
 
 interface Props {
   sessionId: number
   /** 이 외출에 함께한 아이들 */
-  pets: PetSummary[]
+  pets: PetProfile[]
   onDone: () => void
   onCancel?: () => void
 }
@@ -37,6 +38,7 @@ function AssignForm({ sessionId, pets, tracks, onDone, onCancel }: Props & { tra
   return (
     <form onSubmit={submit} className="space-y-4 lg:max-w-lg">
       <h2 className="heading">어느 아이인지 알려 주세요</h2>
+      <p className="flex flex-wrap items-center gap-1.5 text-sm">함께 외출한 아이 {pets.map((p) => <PetTag key={p.petId} pet={p} />)}</p>
       <p className="text-sm text-mauve">영상에서 찾은 개체마다 아이를 골라 주세요. {again && '다시 지정하면 점수가 새로 계산돼요.'}</p>
       {tracks.some((t) => !t.thumbnailUrl) && (
         <p className="text-sm text-mauve">사진이 없는 개체는 구분하기 어려워요. 처음 보인 시각을 영상에서 확인한 뒤 골라 주세요.</p>

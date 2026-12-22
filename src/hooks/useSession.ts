@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getReport, getSession, getSummary, listSessions } from '../lib/api/sessions'
+import { getEvidence, getReport, getSession, getSummary, listSessions } from '../lib/api/sessions'
+import { inProgress } from '../utils/report'
 
 const POLL_MS = 3000
+const LIST_POLL_MS = 10_000
 
 /** 분석이 끝나거나 실패할 때까지 상태를 주기적으로 확인한다. */
 export const useSessionStatus = (sessionId: number | null) =>
@@ -17,11 +19,27 @@ export const useSessionStatus = (sessionId: number | null) =>
     },
   })
 
-export const useSessions = (page: number) =>
-  useQuery({ queryKey: ['sessions', page], queryFn: () => listSessions(page), placeholderData: keepPreviousData })
+/** 분석 중인 기록이 있으면 끝날 때까지 목록도 다시 받는다. */
+export const useSessions = (page: number, petId?: number) =>
+  useQuery({
+    queryKey: ['sessions', page, petId],
+    queryFn: () => listSessions(page, petId),
+    placeholderData: keepPreviousData,
+    refetchInterval: (query) => (query.state.data?.items.some((s) => inProgress(s.status)) ? LIST_POLL_MS : false),
+  })
 
 export const useReport = (sessionId: number, enabled: boolean, petId?: number) =>
   useQuery({ queryKey: ['report', sessionId, petId], queryFn: () => getReport(sessionId, petId), enabled })
 
 export const useSummary = (sessionId: number, enabled: boolean, petId?: number) =>
   useQuery({ queryKey: ['summary', sessionId, petId], queryFn: () => getSummary(sessionId, petId), enabled })
+
+/** 영상 주소는 1시간 뒤 만료되므로 오래 둔 화면에서는 다시 받는다. */
+export const useEvidence = (sessionId: number, enabled: boolean, petId?: number) =>
+  useQuery({
+    queryKey: ['evidence', sessionId, petId],
+    queryFn: () => getEvidence(sessionId, petId),
+    enabled,
+    staleTime: 50 * 60 * 1000,
+    refetchInterval: 50 * 60 * 1000,
+  })

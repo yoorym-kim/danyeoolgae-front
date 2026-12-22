@@ -20,6 +20,11 @@
   --color-edge: #9a7c8b;
   --color-danger: #b3203a;
 
+  /* 추이 그래프의 선 색. 지표마다 하나씩 정해 두고 바꿔 쓰지 않는다. */
+  --color-line-anxiety: #e0455a;
+  --color-line-stable: #00948a;
+  --color-line-onset: #7a4fc0;
+
   /* 크기가 클수록 더 둥글게: 입력칸 12, 버튼 16, 카드 20, 큰 배너 28 */
   --radius-3xl: 1.25rem;
   --radius-4xl: 1.75rem;
@@ -153,6 +158,19 @@
   /* 라디오 버튼을 알약 모양으로 보여 준다. */
   .chip {
     @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border border-edge bg-white px-5 text-sm font-medium has-checked:border-plum has-checked:bg-plum has-checked:font-semibold has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-plum;
+  }
+  /* 품종 얼굴이 함께 들어가는 선택 알약 */
+  .chip-pet {
+    @apply gap-2 pl-1.5 text-base font-bold has-checked:font-bold;
+  }
+  /* 확인·입력 창. 브라우저의 dialog를 쓴다. */
+  .modal {
+    /* 부모의 space-y가 여백을 덮어도 가운데에 있게 한다. */
+    @apply m-auto! w-[calc(100%-2rem)] max-w-md rounded-4xl bg-cream p-6 text-plum shadow-card backdrop:bg-plum/50;
+    max-height: calc(100dvh - 2rem);
+  }
+  .btn-danger {
+    @apply inline-flex min-h-12 items-center justify-center rounded-2xl bg-danger px-6 py-2.5 text-center font-semibold text-white transition-colors enabled:hover:bg-[#961a30] disabled:opacity-40;
   }
   .bar {
     @apply h-3.5 rounded-full bg-coral-soft;

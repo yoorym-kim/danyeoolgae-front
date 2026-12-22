@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { generatePath, Link, useNavigate } from 'react-router-dom'
 import TextField from '../components/common/TextField'
+import PetChips from '../components/pets/PetChips'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
 import { useCreatePeriodReport, usePeriodReports } from '../hooks/useShare'
@@ -87,14 +88,7 @@ export default function PeriodReportsPage() {
         </p>
       )}
       {pets.data && pets.data.length > 1 && (
-        <label className="block text-sm font-medium text-plum">
-          아이
-          <select value={petId} onChange={(e) => setChosen(Number(e.target.value))} className="field mt-1">
-            {pets.data.map((p) => (
-              <option key={p.petId} value={p.petId}>{p.name}</option>
-            ))}
-          </select>
-        </label>
+        <PetChips legend="아이" pets={pets.data} value={petId} onChange={setChosen} />
       )}
       {petId !== undefined && <Reports key={petId} petId={petId} />}
     </main>

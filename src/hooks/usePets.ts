@@ -1,30 +1,61 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createPet, getPet, getProgress, listPets, updatePet } from '../lib/api/pets'
-import type { UpdatePetRequest } from '../types/pet'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { createPet, deletePet, deletePetPhoto, getPet, getProgress, listPets, putPetPhoto, updatePet } from '../lib/api/pets'
+import type { CreatePetRequest, UpdatePetRequest } from '../types/pet'
 import type { ProgressUnit } from '../types/report'
+import { ME_KEY } from './useMe'
 
 export const PETS_KEY = ['pets'] as const
 
-export const usePets = () => useQuery({ queryKey: PETS_KEY, queryFn: listPets })
+export const usePets = () => useQuery({ queryKey: PETS_KEY, queryFn: () => listPets() })
+
+/** 지난 기록에 이름과 사진을 붙일 때 쓴다. 삭제한 아이도 들어 있다. */
+export const useAllPets = () => useQuery({ queryKey: [...PETS_KEY, 'all'], queryFn: () => listPets(true) })
 
 export const usePet = (petId: number) =>
   useQuery({ queryKey: [...PETS_KEY, petId], queryFn: () => getPet(petId) })
 
+/** 사진을 어떻게 할지. undefined는 그대로 두고, null은 지운다. */
+export type PhotoChange = Blob | null | undefined
+
+/** 정보는 이미 저장됐으므로 사진만 실패해도 전체를 실패로 돌리지 않는다. */
+async function savePhoto(petId: number, photo: PhotoChange) {
+  if (photo === undefined) return true
+  try {
+    await (photo ? putPetPhoto(petId, photo) : deletePetPhoto(petId))
+    return true
+  } catch {
+    return false
+  }
+}
+
+// 목록과 상세가 같은 키 아래에 있어 함께 다시 받는다.
+const refreshPets = (qc: QueryClient) => qc.invalidateQueries({ queryKey: PETS_KEY })
+
 export function useUpdatePet(petId: number) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (r: UpdatePetRequest) => updatePet(petId, r),
-    // 목록과 상세가 같은 키 아래에 있어 함께 다시 받는다.
-    onSuccess: () => qc.invalidateQueries({ queryKey: PETS_KEY }),
+    mutationFn: async ({ values, photo }: { values: UpdatePetRequest; photo: PhotoChange }) => {
+      await updatePet(petId, values)
+      return { photoSaved: await savePhoto(petId, photo) }
+    },
+    onSuccess: () => refreshPets(qc),
   })
 }
 
 export function useCreatePet() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: createPet,
-    onSuccess: () => qc.invalidateQueries({ queryKey: PETS_KEY }),
+    mutationFn: async ({ values, photo }: { values: CreatePetRequest; photo: PhotoChange }) => {
+      const pet = await createPet(values)
+      return { pet, photoSaved: await savePhoto(pet.petId, photo) }
+    },
+    onSuccess: () => Promise.all([refreshPets(qc), qc.invalidateQueries({ queryKey: ME_KEY })]),
   })
+}
+
+export function useDeletePet() {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: deletePet, onSuccess: () => refreshPets(qc) })
 }
 
 export const useProgress = (petId: number | undefined, from: string, to: string, unit: ProgressUnit) =>

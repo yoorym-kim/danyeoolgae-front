@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buckets, fill, shortDate } from './progress'
+import { buckets, fill, niceMinutes, shortDate } from './progress'
 
 const point = { sessions: 1, avgAnxietyOnsetSec: null, avgAnxietyIndex: 30, stableRatio: 1 }
 
@@ -22,5 +22,13 @@ describe('R006 주간 진척', () => {
     const rows = fill(['2026-12-14', '2026-12-21'], [{ ...point, weekStart: '2026-12-21' }])
     expect(rows.map((r) => r.point?.avgAnxietyIndex ?? null)).toEqual([null, 30])
     expect(shortDate('2026-12-05')).toBe('12/5')
+  })
+})
+
+describe('R006 추이 그래프의 세로축', () => {
+  it('반으로 나눠도 분 단위로 떨어지게 올린다', () => {
+    expect(niceMinutes(0)).toBe(120)
+    expect(niceMinutes(420)).toBe(480)
+    expect(niceMinutes(700)).toBe(1200)
   })
 })

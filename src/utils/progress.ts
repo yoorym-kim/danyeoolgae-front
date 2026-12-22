@@ -24,3 +24,9 @@ export function fill(keys: string[], points: ProgressPoint[]) {
 
 /** "2026-12-21" → "12/21" */
 export const shortDate = (key: string) => key.slice(5).split('-').map(Number).join('/')
+
+/** 세로축 끝을 반으로 나눠도 분 단위로 떨어지는 값으로 올린다. 10분을 넘으면 10분, 아니면 2분 단위. */
+export function niceMinutes(maxSeconds: number) {
+  const step = maxSeconds > 600 ? 600 : 120
+  return Math.max(Math.ceil(maxSeconds / step), 1) * step
+}

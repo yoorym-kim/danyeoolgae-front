@@ -1,23 +1,25 @@
 import { useState, type FormEvent } from 'react'
-import { petErrors, petValues, type PetFormValues } from '../../utils/pet'
+import type { PhotoChange } from '../../hooks/usePets'
+import { BREEDS, petErrors, petValues, type PetFormValues } from '../../utils/pet'
 import TextField from '../common/TextField'
+import PhotoField from './PhotoField'
 
 interface Props {
-  title: string
   initial: PetFormValues
+  photoUrl?: string | null
   submitLabel: string
   pendingLabel: string
   isPending: boolean
   error?: string
   note?: string
-  /** 저장에 성공하면 reset으로 처음 상태로 되돌릴 수 있다 */
-  onSubmit: (values: ReturnType<typeof petValues>, reset: () => void) => void
+  onSubmit: (values: ReturnType<typeof petValues>, photo: PhotoChange) => void
   onCancel?: () => void
 }
 
 /** 반려견 등록과 수정이 함께 쓰는 입력 폼. */
-export default function PetForm({ title, initial, submitLabel, pendingLabel, isPending, error, note, onSubmit, onCancel }: Props) {
+export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel, isPending, error, note, onSubmit, onCancel }: Props) {
   const [form, setForm] = useState(initial)
+  const [photo, setPhoto] = useState<PhotoChange>()
   const [touched, setTouched] = useState(false)
   const errors = petErrors(form)
 
@@ -25,17 +27,15 @@ export default function PetForm({ title, initial, submitLabel, pendingLabel, isP
     e.preventDefault()
     setTouched(true)
     if (errors.name || errors.breed || errors.weightKg) return
-    onSubmit(petValues(form), () => {
-      setForm(initial)
-      setTouched(false)
-    })
+    onSubmit(petValues(form), photo)
   }
 
   return (
-    <form onSubmit={submit} noValidate className="card space-y-4 p-5">
-      <h2 className="heading">{title}</h2>
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <PhotoField pet={{ name: form.name, breed: form.breed, photoUrl }} value={photo} onChange={setPhoto} />
       <TextField label="이름" name="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={touched ? errors.name : ''} />
-      <TextField label="견종 (선택)" name="breed" value={form.breed} onChange={(e) => setForm({ ...form, breed: e.target.value })} error={touched ? errors.breed : ''} />
+      <TextField label="견종 (선택)" name="breed" list="breeds" autoComplete="off" placeholder="예: 말티즈" value={form.breed} onChange={(e) => setForm({ ...form, breed: e.target.value })} error={touched ? errors.breed : ''} />
+      <datalist id="breeds">{BREEDS.map((b) => <option key={b} value={b} />)}</datalist>
       <TextField label="생일 (선택)" name="birthDate" type="date" value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
       <TextField label="몸무게 kg (선택)" name="weightKg" type="number" step="0.1" value={form.weightKg} onChange={(e) => setForm({ ...form, weightKg: e.target.value })} error={touched ? errors.weightKg : ''} />
       <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -44,12 +44,12 @@ export default function PetForm({ title, initial, submitLabel, pendingLabel, isP
       </label>
       {note && <p className="text-xs text-mauve">{note}</p>}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <button type="submit" disabled={isPending} className="btn w-full">
-        {isPending ? pendingLabel : submitLabel}
-      </button>
-      {onCancel && (
-        <button type="button" onClick={onCancel} className="btn-line w-full">취소</button>
-      )}
+      <div className="flex gap-2">
+        {onCancel && <button type="button" onClick={onCancel} disabled={isPending} className="btn-line flex-1">취소</button>}
+        <button type="submit" disabled={isPending} className="btn flex-1">
+          {isPending ? pendingLabel : submitLabel}
+        </button>
+      </div>
     </form>
   )
 }

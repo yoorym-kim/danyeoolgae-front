@@ -1,5 +1,6 @@
 import { ROUTES } from '../constants'
 import type { IconName } from '../components/common/Icon'
+import type { SessionItem } from '../types/report'
 import type { UploadPhase } from '../stores/uploadStore'
 
 interface Tab {
@@ -47,6 +48,12 @@ export const canLeave = () => leaveGuard?.() ?? true
 /** 목록은 등록 순서라서 외출 시작 시각으로 다시 고른다. */
 export const latestSession = <T extends { startedAt?: string }>(items: T[] | undefined) =>
   items?.reduce<T | undefined>((best, s) => (!best || (s.startedAt ?? '') > (best.startedAt ?? '') ? s : best), undefined)
+
+/** 그 아이의 등급이 나온 기록 가운데 가장 최근 것 */
+export function latestGrade(items: Pick<SessionItem, 'startedAt' | 'petGrades'>[] | undefined, petId: number) {
+  const session = latestSession(items?.filter((s) => s.petGrades.some((g) => g.petId === petId)))
+  return session && { startedAt: session.startedAt, grade: session.petGrades.find((g) => g.petId === petId)!.grade }
+}
 
 /** 끝나지 않은 업로드가 있다. 실패한 것도 다시 시도할 수 있어 포함한다. */
 export const uploadInProgress = (phase: UploadPhase) => phase !== 'idle' && phase !== 'done'

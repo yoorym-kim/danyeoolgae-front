@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom'
 import Logo from '../components/common/Logo'
+import PetTag from '../components/pets/PetTag'
 import TrendCharts from '../components/report/TrendCharts'
 import { useSharedView } from '../hooks/useShare'
 import { ApiError } from '../lib/api/client'
@@ -14,8 +15,9 @@ function Shared({ token }: { token: string }) {
   if (!data) return <p className="text-mauve">불러오는 중…</p>
   return (
     <>
-      <p className="text-mauve">
-        {data.pet.name} · {data.period.from} ~ {data.period.to}
+      <p className="flex flex-wrap items-center gap-2 text-mauve">
+        <PetTag pet={data.pet} large />
+        {data.period.from} ~ {data.period.to}
       </p>
       <TrendCharts rows={fill(weekKeys(data.period.from, data.period.to), data.trend)} period="그 주의 월요일" />
       <p role="note" className="px-1 text-xs text-mauve">{data.disclaimer}</p>

@@ -1,7 +1,7 @@
 import type { ProgressPoint } from '../../types/report'
-import { shortDate } from '../../utils/progress'
+import { niceMinutes, shortDate } from '../../utils/progress'
 import { duration, percent } from '../../utils/report'
-import ColumnChart from './ColumnChart'
+import LineChart from './LineChart'
 
 interface Props {
   rows: { key: string; point: ProgressPoint | null }[]
@@ -11,18 +11,18 @@ interface Props {
 
 /** 추이 그래프 세 개와 같은 값을 담은 표. */
 export default function TrendCharts({ rows, period }: Props) {
-  const columns = (pick: (p: ProgressPoint) => number | null) =>
+  const points = (pick: (p: ProgressPoint) => number | null) =>
     rows.map((r) => ({ label: shortDate(r.key), value: r.point ? pick(r.point) : null }))
-  const maxOnset = Math.max(...rows.map((r) => r.point?.avgAnxietyOnsetSec ?? 0), 1)
+  const maxOnset = niceMinutes(Math.max(...rows.map((r) => r.point?.avgAnxietyOnsetSec ?? 0)))
 
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3">
       {rows.filter((r) => r.point).length === 1 && (
         <p role="status" className="text-sm text-mauve lg:col-span-3">기록이 있는 구간이 하나뿐이라 변화는 아직 알 수 없어요.</p>
       )}
-      <ColumnChart title="평균 불안지수" hint="0~100. 이 아이의 평소와 비교한 상대 지표예요." max={100} format={String} columns={columns((p) => p.avgAnxietyIndex)} />
-      <ColumnChart title="안정 비율" hint="안정 등급이었던 기록의 비율" max={1} format={percent} columns={columns((p) => p.stableRatio)} />
-      <ColumnChart title="불안 신호가 시작된 평균 시점" hint="영상 시작부터 걸린 시간. 신호가 없던 구간은 비어 있어요." max={maxOnset} format={duration} columns={columns((p) => p.avgAnxietyOnsetSec)} />
+      <LineChart color="anxiety" title="평균 불안지수" hint="0~100. 이 아이의 평소와 비교한 상대 지표예요." max={100} format={String} points={points((p) => p.avgAnxietyIndex)} />
+      <LineChart color="stable" title="안정 비율" hint="안정 등급이었던 기록의 비율" max={1} format={percent} points={points((p) => p.stableRatio)} />
+      <LineChart color="onset" title="불안 신호가 시작된 평균 시점" hint="영상 시작부터 걸린 시간. 신호가 없던 구간은 비어 있어요." max={maxOnset} format={duration} points={points((p) => p.avgAnxietyOnsetSec)} />
 
       <div className="card p-5 lg:col-span-3">
         <table className="w-full text-left text-sm">
@@ -38,7 +38,7 @@ export default function TrendCharts({ rows, period }: Props) {
             {rows.map(({ key, point }) =>
               point ? (
                 <tr key={key} className="border-b border-line">
-                  <th scope="row" className="py-2.5 font-medium">{shortDate(key)}</th>
+                  <th scope="row" className="py-2.5 pr-2 font-medium whitespace-nowrap">{shortDate(key)}</th>
                   <td>{point.sessions}회</td>
                   <td>{point.avgAnxietyIndex}</td>
                   <td>{percent(point.stableRatio)}</td>

@@ -27,7 +27,7 @@ export default function LoginPage() {
       intro={
         <>
           <h1><Logo className="text-4xl lg:text-5xl" /></h1>
-          <p className="mt-2 text-mauve lg:text-lg">외출한 시간을 읽어 주는 반려견 케어 기록</p>
+          <p className="mt-2 text-mauve lg:text-lg">외출 영상으로 확인하는 우리 아이 불안지수 리포트</p>
           <WaitingDog className="mx-auto mt-4 w-full max-w-72 lg:mt-8 lg:max-w-lg" />
         </>
       }

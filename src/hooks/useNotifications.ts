@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { listNotifications, readNotification } from '../lib/api/notifications'
+import { listNotifications, readAllNotifications, readNotification } from '../lib/api/notifications'
 import type { NotificationFilter } from '../types/notification'
 
 const KEY = 'notifications'
@@ -19,6 +19,14 @@ export function useReadNotification() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: readNotification,
+    onSettled: () => qc.invalidateQueries({ queryKey: [KEY] }),
+  })
+}
+
+export function useReadAllNotifications() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: readAllNotifications,
     onSettled: () => qc.invalidateQueries({ queryKey: [KEY] }),
   })
 }

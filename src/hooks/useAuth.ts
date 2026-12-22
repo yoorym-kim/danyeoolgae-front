@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { login, logout, signup } from '../lib/api/auth'
 import { useAuthStore } from '../stores/authStore'
+import type { LoginRequest } from '../types/auth'
 
 export function useLogin() {
   const setTokens = useAuthStore((s) => s.setTokens)
@@ -11,9 +12,9 @@ export function useLogin() {
 export function useSignup() {
   const setTokens = useAuthStore((s) => s.setTokens)
   return useMutation({
-    mutationFn: async (r: { email: string; password: string; nickname: string }) => {
+    mutationFn: async (r: LoginRequest) => {
       await signup(r)
-      return login({ email: r.email, password: r.password })
+      return login(r)
     },
     onSuccess: setTokens,
   })

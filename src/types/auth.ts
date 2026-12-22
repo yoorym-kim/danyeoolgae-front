@@ -1,3 +1,7 @@
+import type { components } from './openapi'
+
+export type Me = components['schemas']['Me']
+
 export interface Tokens {
   accessToken: string
   refreshToken: string
@@ -7,7 +11,7 @@ export interface Tokens {
 export interface Signed {
   userId: number
   email: string
-  nickname: string
+  nickname: string | null
   householdId: number
 }
 
@@ -16,6 +20,4 @@ export interface LoginRequest {
   password: string
 }
 
-export interface SignupRequest extends LoginRequest {
-  nickname: string
-}
+export type SignupRequest = LoginRequest
