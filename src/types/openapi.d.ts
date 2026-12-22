@@ -710,20 +710,21 @@ export interface components {
         };
         Item: {
             /** Format: int64 */
-            sessionId?: number;
-            petIds?: number[];
+            sessionId: number;
+            petIds: number[];
             /** @enum {string} */
-            status?: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
-            grade?: string;
+            status: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
+            /** @enum {string|null} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN" | null;
             /** Format: date-time */
-            startedAt?: string;
+            startedAt: string;
         };
         PageDto: {
-            items?: components["schemas"]["Item"][];
+            items: components["schemas"]["Item"][];
             /** Format: int32 */
-            page?: number;
+            page: number;
             /** Format: int64 */
-            totalElements?: number;
+            totalElements: number;
         };
         ApiResponseSessionDetail: {
             code?: string;
@@ -739,6 +740,90 @@ export interface components {
             progress: number | null;
             mode: string;
             modelVersion: string | null;
+        };
+        ApiResponseSessionSummary: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionSummary"];
+        };
+        SessionSummary: {
+            /** Format: int64 */
+            sessionId: number;
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
+            learning: boolean;
+            metrics: components["schemas"]["SummaryMetrics"];
+            /** Format: int32 */
+            anxietyIndex: number | null;
+            suggestion: components["schemas"]["SuggestionType"];
+        };
+        SuggestionType: {
+            /** @enum {string} */
+            type: "KEEP" | "EXTEND" | "STEP_BACK" | "NONE";
+        };
+        SummaryMetrics: {
+            /** Format: int32 */
+            calmAfterSec: number | null;
+            /** Format: int32 */
+            anxietyOnsetSec: number | null;
+            /** Format: double */
+            doorZoneRatio: number;
+            /** Format: double */
+            pacingScore: number;
+        };
+        ApiResponseSessionReport: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionReport"];
+        };
+        Comparison: {
+            /** Format: int64 */
+            previousSessionId: number | null;
+            /** Format: int32 */
+            anxietyIndexDelta: number | null;
+            changes: components["schemas"]["ZoneChange"][];
+        };
+        MetricBar: {
+            /** @enum {string} */
+            name: "calmDelay" | "onsetEarliness" | "doorZoneRatio" | "pacingScore";
+            /** Format: double */
+            value: number;
+            /** Format: double */
+            baseline: number | null;
+        };
+        Recommendation: {
+            /** @enum {string} */
+            type: "KEEP" | "EXTEND" | "STEP_BACK" | "NONE";
+            /** Format: int32 */
+            plannedMinutes?: number;
+            text: string;
+        };
+        ReportCharts: {
+            metrics: components["schemas"]["MetricBar"][];
+            zoneStay: components["schemas"]["ZoneStay"][];
+        };
+        SessionReport: {
+            /** Format: int64 */
+            sessionId: number;
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
+            /** Format: int32 */
+            anxietyIndex: number | null;
+            learning: boolean;
+            charts: components["schemas"]["ReportCharts"];
+            comparison: components["schemas"]["Comparison"];
+            recommendations: components["schemas"]["Recommendation"][];
+            disclaimer: string;
+        };
+        ZoneChange: {
+            zone: string;
+            /** @enum {string} */
+            note: "체류 시간 증가" | "체류 시간 감소";
+        };
+        ZoneStay: {
+            zone: string;
+            /** Format: int32 */
+            seconds: number;
         };
         ApiResponseListEvent: {
             code?: string;
@@ -791,6 +876,28 @@ export interface components {
             code?: string;
             message?: string;
             data?: components["schemas"]["PetSummary"][];
+        };
+        ApiResponseProgress: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Progress"];
+        };
+        Progress: {
+            points: components["schemas"]["ProgressPoint"][];
+        };
+        ProgressPoint: {
+            /** Format: date */
+            weekStart?: string;
+            /** Format: date */
+            date?: string;
+            /** Format: int32 */
+            sessions: number;
+            /** Format: int32 */
+            avgAnxietyOnsetSec: number | null;
+            /** Format: int32 */
+            avgAnxietyIndex: number;
+            /** Format: double */
+            stableRatio: number;
         };
         ApiResponsePetDetail: {
             code?: string;
@@ -1540,7 +1647,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseSessionSummary"];
                 };
             };
         };
@@ -1562,7 +1669,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseSessionReport"];
                 };
             };
         };
@@ -1634,7 +1741,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseProgress"];
                 };
             };
         };

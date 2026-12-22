@@ -1,4 +1,4 @@
-import type { Grade, MetricName, SummaryMetrics } from '../types/report'
+import type { Grade, MetricName, SummaryTimings } from '../types/report'
 import type { SessionStatus } from '../types/upload'
 import { fromKst } from './kst'
 
@@ -39,7 +39,7 @@ export function duration(seconds: number) {
 }
 
 /** 영상 시작부터 걸린 시간. 판단 불가인 기록은 null이어도 "없었다"고 할 수 없다. */
-export function timingTexts({ calmAfterSec, anxietyOnsetSec }: SummaryMetrics, grade: Grade) {
+export function timingTexts({ calmAfterSec, anxietyOnsetSec }: SummaryTimings, grade: Grade) {
   const text = (sec: number | null, missing: string) =>
     sec !== null ? duration(sec) : grade === 'UNKNOWN' ? '판단 불가' : missing
   return {
