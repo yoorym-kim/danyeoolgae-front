@@ -6,6 +6,7 @@ import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import UploadPage from './pages/UploadPage'
+import ZonesPage from './pages/ZonesPage'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path={ROUTES.home} element={<HomePage />} />
         <Route path={ROUTES.pets} element={<PetsPage />} />
         <Route path={ROUTES.upload} element={<UploadPage />} />
+        <Route path={ROUTES.zones} element={<ZonesPage />} />
       </Route>
     </Routes>
   )

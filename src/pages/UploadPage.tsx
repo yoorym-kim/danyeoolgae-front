@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import AddScene from '../components/common/AddScene'
 import ProgressBar from '../components/common/ProgressBar'
 import TextField from '../components/common/TextField'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
-import { useCreateScene, useScenes } from '../hooks/useScenes'
+import { useScenes } from '../hooks/useScenes'
 import { useSessionStatus } from '../hooks/useSession'
 import { useUploadStore } from '../stores/uploadStore'
 import type { SessionStatus } from '../types/upload'
@@ -19,10 +20,8 @@ function UploadForm() {
   const notice = useUploadStore((s) => s.notice)
   const pets = usePets()
   const scenes = useScenes()
-  const createScene = useCreateScene()
   const [petIds, setPetIds] = useState<number[]>([])
   const [sceneId, setSceneId] = useState<number>()
-  const [sceneName, setSceneName] = useState('')
   const [file, setFile] = useState<File>()
 
   if (pets.isLoading || scenes.isLoading) return <p className="mt-4 text-gray-500">불러오는 중…</p>
@@ -40,15 +39,6 @@ function UploadForm() {
   const selectedPets = petIds.length ? petIds : pets.data.length === 1 ? [pets.data[0].petId!] : []
   const selectedScene = sceneId ?? scenes.data?.[0]?.sceneId
   const fileError = file ? videoError(file) : ''
-
-  const addScene = () => {
-    const name = sceneName.trim()
-    if (!name) return
-    createScene.mutate(
-      { name },
-      { onSuccess: (scene) => { setSceneId(scene.sceneId); setSceneName('') } },
-    )
-  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -91,27 +81,7 @@ function UploadForm() {
             </select>
           </label>
         )}
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <TextField
-              label="새 장면 이름"
-              name="sceneName"
-              maxLength={20}
-              placeholder="예: 거실 캠"
-              value={sceneName}
-              onChange={(e) => setSceneName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter') return
-                e.preventDefault()
-                if (!e.nativeEvent.isComposing) addScene()
-              }}
-            />
-          </div>
-          <button type="button" onClick={addScene} disabled={!sceneName.trim() || createScene.isPending} className="rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:opacity-50">
-            추가
-          </button>
-        </div>
-        {createScene.error && <p role="alert" className="text-sm text-red-600">{createScene.error.message}</p>}
+        <AddScene onAdded={setSceneId} />
       </div>
 
       <TextField

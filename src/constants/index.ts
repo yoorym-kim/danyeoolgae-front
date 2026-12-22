@@ -6,4 +6,5 @@ export const ROUTES = {
   signup: '/signup',
   pets: '/pets',
   upload: '/upload',
+  zones: '/zones',
 } as const

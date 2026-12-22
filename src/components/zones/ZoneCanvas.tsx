@@ -1,0 +1,56 @@
+import type { Point, ZoneDraft } from '../../types/zone'
+import { toNormalized } from '../../utils/zones'
+
+interface Props {
+  background?: string
+  zones: ZoneDraft[]
+  points: Point[]
+  onAddPoint: (point: Point) => void
+}
+
+const toSvg = (points: Point[]) => points.map((p) => p.join(',')).join(' ')
+const at = ([x, y]: Point) => ({ left: `${x * 100}%`, top: `${y * 100}%` })
+const center = (points: Point[]): Point => [
+  points.reduce((sum, p) => sum + p[0], 0) / points.length,
+  points.reduce((sum, p) => sum + p[1], 0) / points.length,
+]
+
+/** 좌표가 0~1이라 배경 크기에 맞춰 그대로 늘어난다. 구역은 번호와 이름으로 구분한다. */
+export default function ZoneCanvas({ background, zones, points, onAddPoint }: Props) {
+  return (
+    <div className="relative select-none overflow-hidden rounded-lg bg-gray-200">
+      {background ? (
+        <img src={background} alt="구역을 그릴 배경" className="block w-full" draggable={false} />
+      ) : (
+        <div className="aspect-video" />
+      )}
+      <svg
+        viewBox="0 0 1 1"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="구역 그리기 영역"
+        className={`absolute inset-0 h-full w-full ${background ? 'cursor-crosshair touch-manipulation' : ''}`}
+        onClick={(e) => {
+          if (background) onAddPoint(toNormalized(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect()))
+        }}
+      >
+        {zones.map((z) => (
+          <polygon key={z.key} points={toSvg(z.polygon)} vectorEffect="non-scaling-stroke" className="fill-amber-500/25 stroke-amber-600 stroke-2" />
+        ))}
+        {points.length > 1 && (
+          <polyline points={toSvg(points)} vectorEffect="non-scaling-stroke" strokeDasharray="6 4" className="fill-none stroke-blue-700 stroke-2" />
+        )}
+      </svg>
+      {zones.map((z, i) => (
+        <span key={z.key} style={at(center(z.polygon))} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-white/90 px-1 text-xs font-semibold">
+          {i + 1}. {z.name}
+        </span>
+      ))}
+      {points.map((p, i) => (
+        <span key={i} style={at(p)} className="pointer-events-none absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-blue-700 text-[11px] text-white">
+          {i + 1}
+        </span>
+      ))}
+    </div>
+  )
+}
