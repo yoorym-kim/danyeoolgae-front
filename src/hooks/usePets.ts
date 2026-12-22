@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createPet, listPets } from '../lib/api/pets'
+import { createPet, getProgress, listPets } from '../lib/api/pets'
+import type { ProgressUnit } from '../types/report'
 
 export const PETS_KEY = ['pets'] as const
 
@@ -12,3 +13,10 @@ export function useCreatePet() {
     onSuccess: () => qc.invalidateQueries({ queryKey: PETS_KEY }),
   })
 }
+
+export const useProgress = (petId: number | undefined, from: string, to: string, unit: ProgressUnit) =>
+  useQuery({
+    queryKey: ['progress', petId, from, to, unit],
+    queryFn: () => getProgress(petId!, from, to, unit),
+    enabled: petId !== undefined,
+  })

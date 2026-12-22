@@ -43,3 +43,17 @@ export interface Report {
   recommendations: Recommendation[]
   disclaimer: string
 }
+
+export type ProgressUnit = 'WEEK' | 'DAY'
+
+export interface ProgressPoint {
+  /** unit=WEEK일 때 그 주 월요일 */
+  weekStart?: string
+  /** unit=DAY일 때 */
+  date?: string
+  sessions: number
+  avgAnxietyOnsetSec: number | null
+  avgAnxietyIndex: number
+  /** 0~1 */
+  stableRatio: number
+}

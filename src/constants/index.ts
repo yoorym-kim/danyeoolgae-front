@@ -7,6 +7,7 @@ export const ROUTES = {
   pets: '/pets',
   upload: '/upload',
   zones: '/zones',
+  progress: '/progress',
   sessions: '/sessions',
   session: '/sessions/:sessionId',
 } as const

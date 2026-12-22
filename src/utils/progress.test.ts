@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest'
+import { buckets, fill, shortDate } from './progress'
+
+const point = { sessions: 1, avgAnxietyOnsetSec: null, avgAnxietyIndex: 30, stableRatio: 1 }
+
+describe('R006 주간 진척', () => {
+  it('R006 주 단위는 이번 주를 포함한 월요일 8개다', () => {
+    const keys = buckets('WEEK', new Date(2026, 11, 27)) // 일요일
+    expect(keys).toHaveLength(8)
+    expect(keys[0]).toBe('2026-11-02')
+    expect(keys.at(-1)).toBe('2026-12-21')
+  })
+
+  it('R006 일 단위는 해를 넘겨도 이어진다', () => {
+    const keys = buckets('DAY', new Date(2027, 0, 2))
+    expect(keys).toHaveLength(14)
+    expect(keys[0]).toBe('2026-12-20')
+    expect(keys.at(-1)).toBe('2027-01-02')
+  })
+
+  it('R006 기록이 없는 구간은 null이다', () => {
+    const rows = fill(['2026-12-14', '2026-12-21'], [{ ...point, weekStart: '2026-12-21' }])
+    expect(rows.map((r) => r.point?.avgAnxietyIndex ?? null)).toEqual([null, 30])
+    expect(shortDate('2026-12-05')).toBe('12/5')
+  })
+})

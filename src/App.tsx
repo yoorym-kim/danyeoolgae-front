@@ -4,6 +4,7 @@ import { ROUTES } from './constants'
 import HomePage from './pages/HomePage'
 import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
+import ProgressPage from './pages/ProgressPage'
 import SessionPage from './pages/SessionPage'
 import SessionsPage from './pages/SessionsPage'
 import SignupPage from './pages/SignupPage'
@@ -22,6 +23,7 @@ export default function App() {
         <Route path={ROUTES.zones} element={<ZonesPage />} />
         <Route path={ROUTES.sessions} element={<SessionsPage />} />
         <Route path={ROUTES.session} element={<SessionPage />} />
+        <Route path={ROUTES.progress} element={<ProgressPage />} />
       </Route>
     </Routes>
   )
