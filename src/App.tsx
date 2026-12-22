@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import { ROUTES } from './constants'
 import HomePage from './pages/HomePage'
+import NotificationsPage from './pages/NotificationsPage'
 import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
 import ProgressPage from './pages/ProgressPage'
@@ -23,6 +24,7 @@ export default function App() {
         <Route path={ROUTES.zones} element={<ZonesPage />} />
         <Route path={ROUTES.sessions} element={<SessionsPage />} />
         <Route path={ROUTES.session} element={<SessionPage />} />
+        <Route path={ROUTES.notifications} element={<NotificationsPage />} />
         <Route path={ROUTES.progress} element={<ProgressPage />} />
       </Route>
     </Routes>
