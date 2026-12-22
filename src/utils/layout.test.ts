@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { canLeave, latestSession, MORE, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
+import { canLeave, latestGrade, latestSession, MORE, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
 
 const tab = (label: string) => NAV.find((t) => t.label === label)!
 
@@ -68,5 +68,15 @@ describe('C001 넓은 화면의 왼쪽 메뉴', () => {
     expect(navCurrent(reports, '/reports')).toBe('page')
     expect(navCurrent(reports, '/reports/1')).toBe('true')
     expect(navCurrent(reports, '/pets')).toBeUndefined()
+  })
+})
+
+describe('C001 홈 프로필 카드의 최근 등급', () => {
+  const item = (startedAt: string, petId: number, grade: 'STABLE' | 'MILD') => ({ startedAt, petGrades: [{ petId, grade }] })
+  it('그 아이의 등급이 있는 기록 가운데 외출이 가장 늦은 것', () => {
+    const items = [item('2026-12-10T10:00:00', 1, 'MILD'), item('2026-12-12T10:00:00', 1, 'STABLE'), item('2026-12-20T10:00:00', 2, 'MILD')]
+    expect(latestGrade(items, 1)).toEqual({ startedAt: '2026-12-12T10:00:00', grade: 'STABLE' })
+    expect(latestGrade(items, 3)).toBeUndefined()
+    expect(latestGrade(undefined, 1)).toBeUndefined()
   })
 })

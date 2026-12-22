@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: '다녀올개!',
         short_name: '다녀올개',
-        description: '외출한 시간을 읽어 주는 반려견 케어 기록',
+        description: '외출 영상으로 확인하는 우리 아이 불안지수 리포트',
         lang: 'ko',
         display: 'standalone',
         theme_color: '#fffcf9',

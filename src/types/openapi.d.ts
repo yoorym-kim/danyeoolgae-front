@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["readAll"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{id}/tracks/pets": {
         parameters: {
             query?: never;
@@ -47,6 +63,22 @@ export interface paths {
         put: operations["putZones"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pets/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["putPhoto"];
+        post?: never;
+        delete: operations["deletePhoto"];
         options?: never;
         head?: never;
         patch?: never;
@@ -308,6 +340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update"];
+        trace?: never;
+    };
     "/api/v1/pets/{id}": {
         parameters: {
             query?: never;
@@ -318,10 +366,10 @@ export interface paths {
         get: operations["detail_1"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["delete"];
         options?: never;
         head?: never;
-        patch: operations["update"];
+        patch: operations["update_1"];
         trace?: never;
     };
     "/api/v1/users/me/notifications": {
@@ -420,6 +468,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["evidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{id}/events": {
         parameters: {
             query?: never;
@@ -491,7 +555,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["me"];
+        get: operations["me_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -541,6 +605,15 @@ export interface components {
             message?: string;
             data?: Record<string, never>;
         };
+        ApiResponseReadAll: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ReadAll"];
+        };
+        ReadAll: {
+            /** Format: int32 */
+            updated: number;
+        };
         AssignTracks: {
             assignments: components["schemas"]["TrackPet"][];
         };
@@ -583,6 +656,28 @@ export interface components {
             data?: {
                 [key: string]: Record<string, never>;
             };
+        };
+        ApiResponsePetProfile: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PetProfile"];
+        };
+        PetProfile: {
+            /** Format: int64 */
+            petId: number;
+            name: string;
+            species: string;
+            breed: string | null;
+            /** Format: date */
+            birthDate: string | null;
+            /** Format: int32 */
+            ageYears: number | null;
+            weightKg: number | null;
+            neutered: boolean | null;
+            /** @description 사진 주소(1시간 유효) */
+            photoUrl: string | null;
+            /** @description 삭제한 아이. 지난 기록을 볼 때만 쓴다 */
+            deleted: boolean;
         };
         ProgressRequest: {
             /** Format: double */
@@ -710,18 +805,6 @@ export interface components {
             ageYears?: number;
             weightKg?: number;
             neutered?: boolean;
-            photoKey?: string;
-        };
-        ApiResponsePetSummary: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["PetSummary"];
-        };
-        PetSummary: {
-            /** Format: int64 */
-            petId: number;
-            name: string;
-            species: string;
         };
         CreateReport: {
             /** Format: date */
@@ -761,7 +844,7 @@ export interface components {
         SignupRequest: {
             email: string;
             password: string;
-            nickname: string;
+            nickname?: string;
         };
         ApiResponseSigned: {
             code?: string;
@@ -794,6 +877,22 @@ export interface components {
             email: string;
             password: string;
         };
+        UpdateMe: {
+            nickname: string;
+        };
+        ApiResponseMe: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Me"];
+        };
+        Me: {
+            /** Format: int64 */
+            userId: number;
+            /** @description 아직 정하지 않았으면 null */
+            nickname: string | null;
+            /** @description 반려견을 한 번이라도 등록했고 닉네임도 정했다 */
+            onboarded: boolean;
+        };
         UpdatePetRequest: {
             name?: string;
             breed?: string;
@@ -801,25 +900,6 @@ export interface components {
             birthDate?: string;
             weightKg?: number;
             neutered?: boolean;
-        };
-        ApiResponsePetDetail: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["PetDetail"];
-        };
-        PetDetail: {
-            /** Format: int64 */
-            petId: number;
-            name: string;
-            species: string;
-            breed: string | null;
-            /** Format: date */
-            birthDate: string | null;
-            /** Format: int32 */
-            ageYears: number | null;
-            weightKg: number | null;
-            neutered: boolean | null;
-            photoKey: string | null;
         };
         ApiResponseNotificationPage: {
             code?: string;
@@ -986,6 +1066,7 @@ export interface components {
             /** Format: int32 */
             anxietyIndexDelta: number | null;
             changes: components["schemas"]["ZoneChange"][];
+            previous: components["schemas"]["PreviousSession"];
         };
         MetricBar: {
             /** @enum {string} */
@@ -995,6 +1076,22 @@ export interface components {
             /** Format: double */
             baseline: number | null;
         };
+        PreviousSession: {
+            /** Format: int64 */
+            sessionId: number;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
+            /** Format: int32 */
+            anxietyIndex: number;
+            /** Format: int32 */
+            durationSec: number;
+            /** Format: int32 */
+            calmAfterSec: number | null;
+            /** Format: int32 */
+            anxietyOnsetSec: number | null;
+        } | null;
         Recommendation: {
             /** @enum {string} */
             type: "KEEP" | "EXTEND" | "STEP_BACK" | "NONE";
@@ -1005,6 +1102,11 @@ export interface components {
         ReportCharts: {
             metrics: components["schemas"]["MetricBar"][];
             zoneStay: components["schemas"]["ZoneStay"][];
+            /**
+             * Format: int32
+             * @description 지정한 구역 밖에 있었거나 화면에 안 보인 시간(초). 판단 불가면 null
+             */
+            otherSec: number | null;
         };
         SessionReport: {
             /** Format: int64 */
@@ -1030,6 +1132,27 @@ export interface components {
             zone: string;
             /** Format: int32 */
             seconds: number;
+        };
+        ApiResponseSessionEvidence: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionEvidence"];
+        };
+        EvidenceMoment: {
+            /** @description 이 구간을 고른 이유 */
+            reasons: ("ONSET" | "DOOR" | "PACING" | "ABNORMAL" | "CALM")[];
+            /** Format: int32 */
+            startSec: number;
+            /** Format: int32 */
+            endSec: number;
+            zone: string | null;
+            /** @description 그 구간의 캡처 주소. 워커가 만들지 않았으면 null */
+            snapshotUrl: string | null;
+        };
+        SessionEvidence: {
+            /** @description 외출 영상 주소(1시간 유효) */
+            videoUrl: string | null;
+            moments: components["schemas"]["EvidenceMoment"][];
         };
         ApiResponseListEvent: {
             code?: string;
@@ -1119,10 +1242,10 @@ export interface components {
              */
             lastAccessedAt: string | null;
         };
-        ApiResponseListPetSummary: {
+        ApiResponseListPetProfile: {
             code?: string;
             message?: string;
-            data?: components["schemas"]["PetSummary"][];
+            data?: components["schemas"]["PetProfile"][];
         };
         ApiResponseReportList: {
             code?: string;
@@ -1238,6 +1361,26 @@ export interface operations {
             };
         };
     };
+    readAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReadAll"];
+                };
+            };
+        };
+    };
     assign: {
         parameters: {
             query?: never;
@@ -1308,6 +1451,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                };
+            };
+        };
+    };
+    putPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePetProfile"];
+                };
+            };
+        };
+    };
+    deletePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePetProfile"];
                 };
             };
         };
@@ -1583,7 +1770,9 @@ export interface operations {
     };
     list_4: {
         parameters: {
-            query?: never;
+            query?: {
+                includeDeleted?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1596,7 +1785,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListPetSummary"];
+                    "*/*": components["schemas"]["ApiResponseListPetProfile"];
                 };
             };
         };
@@ -1620,7 +1809,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePetSummary"];
+                    "*/*": components["schemas"]["ApiResponsePetProfile"];
                 };
             };
         };
@@ -1852,6 +2041,50 @@ export interface operations {
             };
         };
     };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMe"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMe"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMe"];
+                };
+            };
+        };
+    };
     detail_1: {
         parameters: {
             query?: never;
@@ -1869,12 +2102,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePetDetail"];
+                    "*/*": components["schemas"]["ApiResponsePetProfile"];
                 };
             };
         };
     };
-    update: {
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1895,7 +2150,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePetDetail"];
+                    "*/*": components["schemas"]["ApiResponsePetProfile"];
                 };
             };
         };
@@ -2039,6 +2294,30 @@ export interface operations {
             };
         };
     };
+    evidence: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionEvidence"];
+                };
+            };
+        };
+    };
     events: {
         parameters: {
             query?: {
@@ -2137,7 +2416,7 @@ export interface operations {
             };
         };
     };
-    me: {
+    me_1: {
         parameters: {
             query?: never;
             header?: never;

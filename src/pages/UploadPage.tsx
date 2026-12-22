@@ -1,8 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { generatePath, Link } from 'react-router-dom'
-import AddScene from '../components/common/AddScene'
 import ProgressBar from '../components/common/ProgressBar'
+import SceneSelect from '../components/common/SceneSelect'
+import Spinner from '../components/common/Spinner'
 import TextField from '../components/common/TextField'
+import PetTag from '../components/pets/PetTag'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
 import { useScenes } from '../hooks/useScenes'
@@ -10,6 +12,7 @@ import { useSessionStatus } from '../hooks/useSession'
 import { useUploadStore } from '../stores/uploadStore'
 import type { SessionStatus } from '../types/upload'
 import { fromKst, startedAtError, suggestStartedAt, toKst, toKstInput } from '../utils/kst'
+import { inProgress } from '../utils/report'
 import { videoError } from '../utils/upload'
 import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
 import { readDuration } from '../utils/video'
@@ -83,28 +86,12 @@ function UploadForm() {
                 setPetIds(e.target.checked ? [...selectedPets, p.petId!] : selectedPets.filter((id) => id !== p.petId))
               }
             />
-            {p.name}
+            <PetTag pet={p} large />
           </label>
         ))}
       </fieldset>
 
-      <div className="space-y-2">
-        {!!scenes.data?.length && (
-          <label className="block text-sm font-medium text-plum">
-            촬영한 장면
-            <select
-              value={selectedScene}
-              onChange={(e) => setSceneId(Number(e.target.value))}
-              className="field mt-1"
-            >
-              {scenes.data.map((s) => (
-                <option key={s.sceneId} value={s.sceneId}>{s.name}</option>
-              ))}
-            </select>
-          </label>
-        )}
-        <AddScene onAdded={setSceneId} />
-      </div>
+      <SceneSelect label="촬영한 장면" scenes={scenes.data ?? []} value={selectedScene} onChange={setSceneId} />
 
       <TextField
         label="영상 파일"
@@ -184,7 +171,10 @@ function AnalysisStatus() {
 
   return (
     <section className="card mt-4 space-y-4 p-5">
-      <p role="status">{data ? statusText[data.status] : '상태를 확인하는 중…'}</p>
+      <p role="status" className="flex items-center gap-2 font-semibold">
+        {(!data || data.status === 'PLANNED' || inProgress(data.status)) && !error && <Spinner className="size-6" />}
+        {data ? statusText[data.status] : '상태를 확인하는 중…'}
+      </p>
       {data?.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={data.progress ?? 0} />}
       {error && <p role="alert" className="text-sm text-danger">상태를 불러오지 못했어요. {error.message}</p>}
       {sessionId !== null && (
@@ -209,7 +199,7 @@ function UploadProgress() {
 
   return (
     <section className="card mt-4 space-y-4 p-5">
-      <p className="break-all font-medium">{fileName}</p>
+      <p className="flex items-center gap-2 break-all font-medium">{phase !== 'failed' && <Spinner className="size-6" />}{fileName}</p>
       <ProgressBar label={label} ratio={uploadedBytes / totalBytes} />
       {phase === 'failed' ? (
         <>

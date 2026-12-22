@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { usePets } from '../hooks/usePets'
-import { useNotifications, useReadNotification } from '../hooks/useNotifications'
+import Icon from '../components/common/Icon'
+import PetTag from '../components/pets/PetTag'
+import { useAllPets } from '../hooks/usePets'
+import { useNotifications, useReadAllNotifications, useReadNotification, useUnreadCount } from '../hooks/useNotifications'
 import type { Notification, NotificationFilter } from '../types/notification'
 import { DISCLAIMER, kindOf, KINDS } from '../utils/notification'
-import { petName } from '../utils/pet'
+import { petOf } from '../utils/pet'
 import { sessionPath } from '../utils/tracks'
 import { dateTime } from '../utils/report'
 
@@ -19,7 +21,9 @@ export default function NotificationsPage() {
   const [page, setPage] = useState(0)
   const { data, error, isPlaceholderData } = useNotifications({ type, status, page, size: PAGE_SIZE })
   const read = useReadNotification()
-  const pets = usePets()
+  const readAll = useReadAllNotifications()
+  const { data: unread } = useUnreadCount()
+  const pets = useAllPets()
   const pages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / PAGE_SIZE))
 
   const open = (n: Notification) => {
@@ -30,7 +34,14 @@ export default function NotificationsPage() {
 
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
-      <h1 className="title">알림</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="title">알림</h1>
+        <button type="button" onClick={() => readAll.mutate()} disabled={!unread || readAll.isPending} className="btn-small gap-1.5">
+          <Icon name="check" className="size-5" />
+          {unread ? `${unread}개 모두 읽음` : '모두 읽었어요'}
+        </button>
+      </div>
+      {readAll.error && <p role="alert" className="text-sm text-danger">{readAll.error.message}</p>}
 
       <div className="grid grid-cols-2 gap-2 lg:max-w-md">
         <label className="text-sm font-medium text-plum">
@@ -59,7 +70,6 @@ export default function NotificationsPage() {
       <ul className="space-y-2">
         {data?.items.map((n) => {
           const kind = kindOf(n.type)
-          const name = petName(pets.data, n.petId)
           return (
             <li key={n.notificationId}>
               <button type="button" onClick={() => open(n)} className={`w-full space-y-1 rounded-3xl border border-line px-5 py-4 text-left transition-colors hover:bg-plum-soft ${n.read ? '' : 'bg-white shadow-card'}`}>
@@ -73,7 +83,7 @@ export default function NotificationsPage() {
                     {n.read ? '읽음' : '읽지 않음'}
                   </span>
                 </span>
-                <span className="block text-sm">{name && <span className="font-medium">{name} · </span>}{kind.message}</span>
+                <span className="block text-sm"><PetTag pet={petOf(pets.data, n.petId)} /> {kind.message}</span>
                 <span className="block text-xs text-mauve">{dateTime(n.createdAt)}</span>
                 {kind.disclaimer && <span className="block text-xs text-mauve">{DISCLAIMER}</span>}
               </button>

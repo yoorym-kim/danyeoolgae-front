@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import AddScene from '../components/common/AddScene'
+import SceneSelect from '../components/common/SceneSelect'
 import ZoneEditor from '../components/zones/ZoneEditor'
 import { useScenes } from '../hooks/useScenes'
 import { useZones } from '../hooks/useZones'
@@ -34,19 +34,9 @@ export default function ZonesPage() {
 
       {scenes.isLoading && <p className="text-mauve">불러오는 중…</p>}
       {scenes.error && <p role="alert" className="text-sm text-danger">{scenes.error.message}</p>}
-      {!!scenes.data?.length && (
-        <label className="block text-sm font-medium text-plum lg:max-w-md">
-          장면
-          <select value={sceneId} onChange={(e) => select(Number(e.target.value))} className="field mt-1">
-            {scenes.data.map((s) => (
-              <option key={s.sceneId} value={s.sceneId}>{s.name}</option>
-            ))}
-          </select>
-        </label>
-      )}
       {scenes.data && (
         <div className="lg:max-w-md">
-          <AddScene onAdded={select} />
+          <SceneSelect label="장면" scenes={scenes.data} value={sceneId} onChange={select} />
         </div>
       )}
 

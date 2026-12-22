@@ -1,4 +1,4 @@
-import type { Grade, MetricName, SummaryTimings } from '../types/report'
+import type { EvidenceReason, Grade, Metric, MetricName, SummaryTimings } from '../types/report'
 import type { SessionStatus } from '../types/upload'
 import { fromKst } from './kst'
 
@@ -23,6 +23,9 @@ export const STATUS_LABEL: Record<SessionStatus, string> = {
   FAILED: '분석 실패',
 }
 
+/** 서버에서 일이 이어지고 있어 곧 바뀔 상태 */
+export const inProgress = (status: SessionStatus | undefined) => status === 'ENDED' || status === 'ANALYZING'
+
 export const METRIC_LABEL: Record<MetricName, string> = {
   calmDelay: '진정하기까지 걸린 정도',
   onsetEarliness: '불안 신호가 일찍 시작한 정도',
@@ -32,6 +35,35 @@ export const METRIC_LABEL: Record<MetricName, string> = {
 
 export const percent = (ratio: number) => `${Math.round(Math.min(Math.max(ratio, 0), 1) * 100)}%`
 
+/** 5%p까지는 평소와 비슷하다고 본다. */
+const SIMILAR_POINTS = 5
+
+/** 평소 값과 이번 값의 차이를 말로 옮긴다. 모든 지표는 클수록 불안 쪽이다. */
+export function metricChange({ value, baseline }: Pick<Metric, 'value' | 'baseline'>) {
+  if (baseline === null) return null
+  const points = Math.round(value * 100) - Math.round(baseline * 100)
+  if (Math.abs(points) <= SIMILAR_POINTS) return { tone: 'same', symbol: '=', text: '평소와 비슷해요' } as const
+  return points > 0
+    ? ({ tone: 'up', symbol: '▲', text: `평소보다 ${points}%p 높아요` } as const)
+    : ({ tone: 'down', symbol: '▼', text: `평소보다 ${-points}%p 낮아요` } as const)
+}
+
+export const REASON_LABEL: Record<EvidenceReason, string> = {
+  ONSET: '불안 신호가 처음 보인 장면',
+  DOOR: '문 앞에 가장 오래 머문 장면',
+  PACING: '가장 오래 서성인 장면',
+  ABNORMAL: '평소와 다른 행동이 보인 장면',
+  CALM: '진정하기 시작한 장면',
+}
+
+/** 영상 속 시각. 75 → "1:15", 3700 → "1:01:40" */
+export function clock(seconds: number) {
+  const s = Math.max(0, Math.floor(seconds))
+  const two = (n: number) => String(n).padStart(2, '0')
+  const h = Math.floor(s / 3600)
+  return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`
+}
+
 export function duration(seconds: number) {
   const m = Math.floor(seconds / 60)
   const s = Math.round(seconds % 60)
@@ -39,12 +71,12 @@ export function duration(seconds: number) {
 }
 
 /** 영상 시작부터 걸린 시간. 판단 불가인 기록은 null이어도 "없었다"고 할 수 없다. */
-export function timingTexts({ calmAfterSec, anxietyOnsetSec }: SummaryTimings, grade: Grade) {
+export function timingTexts({ calmAfterSec, anxietyOnsetSec }: SummaryTimings, grade: Grade, short = false) {
   const text = (sec: number | null, missing: string) =>
     sec !== null ? duration(sec) : grade === 'UNKNOWN' ? '판단 불가' : missing
   return {
-    calm: text(calmAfterSec, '눕거나 앉아 5분 이상 이어진 때가 없었어요'),
-    onset: text(anxietyOnsetSec, '불안 신호가 없었어요'),
+    calm: text(calmAfterSec, short ? '안정 구간 없음' : '눕거나 앉아 5분 이상 이어진 때가 없었어요'),
+    onset: text(anxietyOnsetSec, short ? '신호 없음' : '불안 신호가 없었어요'),
   }
 }
 

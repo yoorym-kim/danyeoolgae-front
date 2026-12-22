@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { petErrors, petName, petRows, petValues, toPetForm } from './pet'
+import { breedLook, petErrors, petIntro, petName, petRows, petValues, toPetForm } from './pet'
 
 const pets = [{ petId: 1, name: '보리' }]
 
@@ -43,5 +43,24 @@ describe('P001 P003 등록과 수정이 함께 쓰는 입력', () => {
   it('상세에서 없는 값은 입력 안 함으로 보여 준다', () => {
     expect(petRows({ name: '보리' }).map((r) => r.value)).toEqual(['입력 안 함', '입력 안 함', '입력 안 함', '입력 안 함'])
     expect(petRows({ breed: '말티즈', birthDate: '2024-03-01', weightKg: 3.5, neutered: false }).map((r) => r.value)).toEqual(['말티즈', '2024-03-01', '3.5kg', '안 했어요'])
+  })
+})
+
+describe('P001 C001 프로필 카드와 품종 얼굴', () => {
+  it('아는 값만 한 줄로 소개한다', () => {
+    expect(petIntro({ breed: '시바견', ageYears: 5, weightKg: 9.2 })).toBe('시바견 · 5살 · 9.2kg')
+    expect(petIntro({ breed: null, ageYears: 0, weightKg: null })).toBe('1살 미만')
+    expect(petIntro({})).toBe('')
+  })
+  it('생일이 있으면 만 나이를 센다', () => {
+    expect(petIntro({ birthDate: '2021-04-12' }, '2026-12-22')).toBe('5살')
+    expect(petIntro({ birthDate: '2021-12-23' }, '2026-12-22')).toBe('4살')
+    expect(petIntro({ birthDate: '2026-03-01' }, '2026-12-22')).toBe('1살 미만')
+  })
+  it('견종 이름에 들어 있는 말로 얼굴을 고르고, 모르면 기본 얼굴을 쓴다', () => {
+    expect(breedLook('토이 푸들').ears).toBe('curly')
+    expect(breedLook('시바견').ears).toBe('up')
+    expect(breedLook('비글').ears).toBe('down')
+    expect(breedLook('처음 듣는 견종')).toEqual(breedLook(null))
   })
 })

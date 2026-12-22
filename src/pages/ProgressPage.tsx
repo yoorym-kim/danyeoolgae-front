@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import PetChips from '../components/pets/PetChips'
+import PetTag from '../components/pets/PetTag'
 import TrendCharts from '../components/report/TrendCharts'
 import { ROUTES } from '../constants'
 import { usePets, useProgress } from '../hooks/usePets'
@@ -45,15 +47,9 @@ export default function ProgressPage() {
       )}
       {petId !== undefined && (
         <>
+          {pets.data!.length === 1 && <PetTag pet={pets.data![0]} large />}
           {pets.data!.length > 1 && (
-            <label className="block text-sm font-medium text-plum lg:max-w-xs">
-              아이
-              <select value={petId} onChange={(e) => setChosen(Number(e.target.value))} className="field mt-1">
-                {pets.data!.map((p) => (
-                  <option key={p.petId} value={p.petId}>{p.name}</option>
-                ))}
-              </select>
-            </label>
+            <PetChips legend="아이" pets={pets.data!} value={petId} onChange={setChosen} />
           )}
           <fieldset className="flex gap-2">
             <legend className="sr-only">보는 단위</legend>
