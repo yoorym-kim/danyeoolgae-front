@@ -4,6 +4,8 @@ import { ROUTES } from './constants'
 import HomePage from './pages/HomePage'
 import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
+import SessionPage from './pages/SessionPage'
+import SessionsPage from './pages/SessionsPage'
 import SignupPage from './pages/SignupPage'
 import UploadPage from './pages/UploadPage'
 import ZonesPage from './pages/ZonesPage'
@@ -18,6 +20,8 @@ export default function App() {
         <Route path={ROUTES.pets} element={<PetsPage />} />
         <Route path={ROUTES.upload} element={<UploadPage />} />
         <Route path={ROUTES.zones} element={<ZonesPage />} />
+        <Route path={ROUTES.sessions} element={<SessionsPage />} />
+        <Route path={ROUTES.session} element={<SessionPage />} />
       </Route>
     </Routes>
   )

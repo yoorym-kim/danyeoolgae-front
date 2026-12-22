@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { generatePath, Link } from 'react-router-dom'
 import AddScene from '../components/common/AddScene'
 import ProgressBar from '../components/common/ProgressBar'
 import TextField from '../components/common/TextField'
@@ -148,6 +148,11 @@ function AnalysisStatus() {
       <p role="status">{data ? statusText[data.status] : '상태를 확인하는 중…'}</p>
       {data?.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={data.progress ?? 0} />}
       {error && <p role="alert" className="text-sm text-red-600">상태를 불러오지 못했어요. {error.message}</p>}
+      {sessionId !== null && (
+        <Link to={generatePath(ROUTES.session, { sessionId: String(sessionId) })} className={`block text-center ${secondary}`}>
+          이 기록 보기
+        </Link>
+      )}
       <button type="button" onClick={reset} className={secondary}>다른 영상 올리기</button>
     </section>
   )
