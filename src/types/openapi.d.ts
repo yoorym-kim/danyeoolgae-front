@@ -913,6 +913,8 @@ export interface components {
              */
             startedAt: string;
             needsAssignment: boolean;
+            petIds: number[];
+            petGrades: components["schemas"]["PetGrade"][];
         };
         ApiResponseSessionSummary: {
             code?: string;

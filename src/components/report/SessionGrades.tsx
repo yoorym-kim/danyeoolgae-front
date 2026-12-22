@@ -10,9 +10,9 @@ export default function SessionGrades({ session, pets }: { session: SessionItem;
   }
   if (session.petIds.length < 2) return <GradeBadge grade={session.grade} />
   return (
-    <span className="flex flex-col items-end gap-1">
+    <span className="flex shrink-0 flex-col items-end gap-1">
       {session.petGrades.map((g) => (
-        <span key={g.petId} className="flex items-center gap-1 text-sm">
+        <span key={g.petId} className="flex items-center gap-1 whitespace-nowrap text-sm">
           {petName(pets, g.petId)}
           <GradeBadge grade={g.grade} />
         </span>
