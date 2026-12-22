@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { generatePath, useNavigate } from 'react-router-dom'
-import { ROUTES } from '../constants'
+import { useNavigate } from 'react-router-dom'
 import { usePets } from '../hooks/usePets'
 import { useNotifications, useReadNotification } from '../hooks/useNotifications'
 import type { Notification, NotificationFilter } from '../types/notification'
 import { DISCLAIMER, kindOf, KINDS } from '../utils/notification'
 import { petName } from '../utils/pet'
+import { sessionPath } from '../utils/tracks'
 import { dateTime } from '../utils/report'
 
 const PAGE_SIZE = 20
@@ -25,7 +25,7 @@ export default function NotificationsPage() {
   const open = (n: Notification) => {
     // 읽음 처리에 실패해도 리포트는 볼 수 있어야 하므로 기다리지 않는다.
     if (!n.read) read.mutate(n.notificationId)
-    if (n.sessionId != null) navigate(generatePath(ROUTES.session, { sessionId: String(n.sessionId) }))
+    if (n.sessionId != null) navigate(sessionPath(n.sessionId, n.petId))
   }
 
   return (

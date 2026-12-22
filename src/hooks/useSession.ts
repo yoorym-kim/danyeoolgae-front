@@ -20,8 +20,8 @@ export const useSessionStatus = (sessionId: number | null) =>
 export const useSessions = (page: number) =>
   useQuery({ queryKey: ['sessions', page], queryFn: () => listSessions(page), placeholderData: keepPreviousData })
 
-export const useReport = (sessionId: number, enabled: boolean) =>
-  useQuery({ queryKey: ['report', sessionId], queryFn: () => getReport(sessionId), enabled })
+export const useReport = (sessionId: number, enabled: boolean, petId?: number) =>
+  useQuery({ queryKey: ['report', sessionId, petId], queryFn: () => getReport(sessionId, petId), enabled })
 
-export const useSummary = (sessionId: number, enabled: boolean) =>
-  useQuery({ queryKey: ['summary', sessionId], queryFn: () => getSummary(sessionId), enabled })
+export const useSummary = (sessionId: number, enabled: boolean, petId?: number) =>
+  useQuery({ queryKey: ['summary', sessionId, petId], queryFn: () => getSummary(sessionId, petId), enabled })

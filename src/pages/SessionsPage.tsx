@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { generatePath, Link } from 'react-router-dom'
-import GradeBadge from '../components/report/GradeBadge'
+import SessionGrades from '../components/report/SessionGrades'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
 import { useSessions } from '../hooks/useSession'
@@ -38,7 +38,7 @@ export default function SessionsPage() {
                   {[petNames(s.petIds), s.status && STATUS_LABEL[s.status]].filter(Boolean).join(' · ')}
                 </span>
               </span>
-              <GradeBadge grade={s.grade} />
+              <SessionGrades session={s} pets={pets.data} />
             </Link>
           </li>
         ))}

@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/tracks/pets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenes/{id}/zones": {
         parameters: {
             query?: never;
@@ -123,7 +139,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post: operations["create_1"];
         delete?: never;
@@ -155,7 +171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post: operations["create_2"];
         delete?: never;
@@ -340,6 +356,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{id}/summary": {
         parameters: {
             query?: never;
@@ -508,6 +540,34 @@ export interface components {
             code?: string;
             message?: string;
             data?: Record<string, never>;
+        };
+        AssignTracks: {
+            assignments: components["schemas"]["TrackPet"][];
+        };
+        TrackPet: {
+            /** Format: int32 */
+            trackId: number;
+            /**
+             * Format: int64
+             * @description null이면 그 트랙을 무시
+             */
+            petId?: number | null;
+        };
+        ApiResponseListTrack: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Track"][];
+        };
+        Track: {
+            /** Format: int32 */
+            trackId: number;
+            /** Format: int64 */
+            petId: number | null;
+            /** Format: int32 */
+            visibleSec: number;
+            /** Format: int32 */
+            firstSeenSec: number;
+            thumbnailUrl: string | null;
         };
         PutZones: {
             zones: components["schemas"]["ZoneIn"][];
@@ -817,6 +877,8 @@ export interface components {
              * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
              */
             startedAt: string;
+            needsAssignment: boolean;
+            petGrades: components["schemas"]["PetGrade"][];
         };
         PageDto: {
             items: components["schemas"]["Item"][];
@@ -824,6 +886,12 @@ export interface components {
             page: number;
             /** Format: int64 */
             totalElements: number;
+        };
+        PetGrade: {
+            /** Format: int64 */
+            petId: number;
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
         };
         ApiResponseSessionDetail: {
             code?: string;
@@ -844,6 +912,7 @@ export interface components {
              * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
              */
             startedAt: string;
+            needsAssignment: boolean;
         };
         ApiResponseSessionSummary: {
             code?: string;
@@ -853,6 +922,8 @@ export interface components {
         SessionSummary: {
             /** Format: int64 */
             sessionId: number;
+            /** Format: int64 */
+            petId: number;
             /** @enum {string} */
             grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
             learning: boolean;
@@ -909,6 +980,8 @@ export interface components {
         SessionReport: {
             /** Format: int64 */
             sessionId: number;
+            /** Format: int64 */
+            petId: number;
             /** @enum {string} */
             grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
             /** Format: int32 */
@@ -1155,6 +1228,32 @@ export interface operations {
             };
         };
     };
+    assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTracks"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTrack"];
+                };
+            };
+        };
+    };
     getZones: {
         parameters: {
             query?: never;
@@ -1380,7 +1479,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1472,7 +1571,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1812,9 +1911,33 @@ export interface operations {
             };
         };
     };
-    summary: {
+    list_2: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTrack"];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
             header?: never;
             path: {
                 id: number;
@@ -1836,7 +1959,9 @@ export interface operations {
     };
     report: {
         parameters: {
-            query?: never;
+            query?: {
+                petId?: number;
+            };
             header?: never;
             path: {
                 id: number;
