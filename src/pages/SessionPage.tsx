@@ -4,7 +4,7 @@ import ReportView from '../components/report/ReportView'
 import { ROUTES } from '../constants'
 import { useReport, useSessionStatus, useSummary } from '../hooks/useSession'
 import { ApiError } from '../lib/api/client'
-import { STATUS_LABEL } from '../utils/report'
+import { dateTime, STATUS_LABEL } from '../utils/report'
 
 function Session({ sessionId }: { sessionId: number }) {
   const session = useSessionStatus(sessionId)
@@ -12,7 +12,16 @@ function Session({ sessionId }: { sessionId: number }) {
   const report = useReport(sessionId, analyzed)
   const summary = useSummary(sessionId, analyzed)
 
-  if (report.data) return <ReportView report={report.data} summary={summary.data} summaryError={summary.error?.message} />
+  const startedAt = session.data && <p className="text-sm text-gray-600">외출 시작 {dateTime(session.data.startedAt)}</p>
+
+  if (report.data) {
+    return (
+      <>
+        {startedAt}
+        <ReportView report={report.data} summary={summary.data} summaryError={summary.error?.message} />
+      </>
+    )
+  }
   const error = session.data ? report.error : session.error
   if (error) {
     const notReady = error instanceof ApiError && error.code === 'INVALID_SESSION_STATE'
@@ -22,6 +31,7 @@ function Session({ sessionId }: { sessionId: number }) {
 
   return (
     <section className="space-y-3">
+      {startedAt}
       <p role="status">{STATUS_LABEL[session.data.status]}</p>
       {session.data.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={session.data.progress ?? 0} />}
       {session.data.status !== 'FAILED' && <p className="text-sm text-gray-500">분석이 끝나면 리포트가 여기에 나타나요.</p>}

@@ -535,7 +535,10 @@ export interface components {
             mode: string;
             /** Format: int32 */
             plannedMinutes?: number;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss). 생략하면 현재 시각
+             */
             startedAt?: string;
         };
         ApiResponseSessionCreated: {
@@ -716,7 +719,10 @@ export interface components {
             status: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
             /** @enum {string|null} */
             grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN" | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss)
+             */
             startedAt: string;
         };
         PageDto: {
@@ -740,6 +746,11 @@ export interface components {
             progress: number | null;
             mode: string;
             modelVersion: string | null;
+            /**
+             * Format: date-time
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss)
+             */
+            startedAt: string;
         };
         ApiResponseSessionSummary: {
             code?: string;
