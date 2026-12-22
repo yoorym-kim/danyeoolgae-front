@@ -1,8 +1,20 @@
+import { useNavigate } from 'react-router-dom'
+import { ROUTES } from '../constants'
+import { useLogout } from '../hooks/useAuth'
+
 export default function HomePage() {
+  const navigate = useNavigate()
+  const { mutate } = useLogout()
   return (
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-bold">다녀올개!</h1>
       <p className="mt-2 text-gray-600">외출한 시간을 읽어 주는 반려견 케어 기록</p>
+      <button
+        onClick={() => mutate(undefined, { onSettled: () => navigate(ROUTES.login, { replace: true }) })}
+        className="mt-6 rounded-lg border border-gray-300 px-4 py-2 text-sm"
+      >
+        로그아웃
+      </button>
     </main>
   )
 }

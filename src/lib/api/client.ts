@@ -1,6 +1,7 @@
 import { API_BASE_URL } from '../../constants'
 import { useAuthStore } from '../../stores/authStore'
 import type { ApiResponse } from '../../types/api'
+import type { Tokens } from '../../types/auth'
 
 export class ApiError extends Error {
   readonly status: number
@@ -13,8 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = useAuthStore.getState().accessToken
+async function send<T>(path: string, init: RequestInit, token: string | null): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
@@ -28,4 +28,37 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(res.status, body?.code ?? 'UNKNOWN', body?.message ?? '요청에 실패했습니다')
   }
   return body.data
+}
+
+// 동시에 여러 요청이 401을 받아도 리프레시는 한 번만 보낸다(토큰이 회전되므로 중요).
+let refreshing: Promise<boolean> | null = null
+
+async function refresh(): Promise<boolean> {
+  const { refreshToken, setTokens, clear } = useAuthStore.getState()
+  if (!refreshToken) return false
+  try {
+    const t = await send<Tokens>('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken }) }, null)
+    setTokens(t)
+    return true
+  } catch {
+    clear()
+    return false
+  }
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  try {
+    return await send<T>(path, init, useAuthStore.getState().accessToken)
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 401 || path.startsWith('/auth/')) throw e
+    refreshing ??= refresh().finally(() => (refreshing = null))
+    if (!(await refreshing)) throw e
+    return send<T>(path, init, useAuthStore.getState().accessToken)
+  }
+}
+
+/** 앱 시작 시 저장된 리프레시 토큰으로 액세스 토큰을 복원한다. */
+export function restoreSession(): Promise<boolean> {
+  refreshing ??= refresh().finally(() => (refreshing = null))
+  return refreshing
 }

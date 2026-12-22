@@ -1,11 +1,18 @@
 import { Route, Routes } from 'react-router-dom'
+import ProtectedRoute from './components/common/ProtectedRoute'
 import { ROUTES } from './constants'
 import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import SignupPage from './pages/SignupPage'
 
 export default function App() {
   return (
     <Routes>
-      <Route path={ROUTES.home} element={<HomePage />} />
+      <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route path={ROUTES.signup} element={<SignupPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path={ROUTES.home} element={<HomePage />} />
+      </Route>
     </Routes>
   )
 }
