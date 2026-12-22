@@ -1,3 +1,10 @@
+# 비밀·환경
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
 # Logs
 logs
 *.log
