@@ -13,7 +13,7 @@ describe('C001 하단 메뉴의 현재 위치', () => {
     expect(navCurrent(tab('기록'), '/sessions')).toBe('page')
     expect(navCurrent(tab('기록'), '/sessions/3')).toBe('true')
     expect(navCurrent(tab('더보기'), '/more')).toBe('page')
-    for (const path of ['/pets', '/zones', '/reports', '/reports/1']) expect(navCurrent(tab('더보기'), path)).toBe('true')
+    for (const path of ['/pets', '/zones', '/reports', '/reports/1', '/account']) expect(navCurrent(tab('더보기'), path)).toBe('true')
     expect(navCurrent(tab('더보기'), '/notifications')).toBeUndefined()
   })
 })
@@ -62,7 +62,7 @@ describe('S003 업로드 상태 표시', () => {
 
 describe('C001 넓은 화면의 왼쪽 메뉴', () => {
   it('더보기 안의 항목을 바로 보여 주고 그 화면에서 현재 위치를 표시한다', () => {
-    expect(MORE.map((m) => m.label)).toEqual(['우리 아이 관리', '구역 지정', '전문가 공유'])
+    expect(MORE.map((m) => m.label)).toEqual(['우리 아이 관리', '구역 지정', '전문가 공유', '내 계정'])
     expect(MORE.map((m) => m.to)).toEqual(tab('더보기').also)
     const reports = MORE.find((m) => m.to === '/reports')!
     expect(navCurrent(reports, '/reports')).toBe('page')
