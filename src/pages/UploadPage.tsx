@@ -230,7 +230,7 @@ export default function UploadPage() {
   const phase = useUploadStore((s) => s.phase)
   const resumable = useUploadStore((s) => s.resumable)
   return (
-    <main className="mx-auto max-w-md p-6">
+    <main className="mx-auto max-w-md lg:max-w-lg p-6">
       <h1 className="text-2xl font-bold">영상 올리기</h1>
       {phase === 'done' ? <AnalysisStatus /> : phase !== 'idle' ? <UploadProgress /> : resumable ? <ResumeForm record={resumable} /> : <UploadForm />}
     </main>

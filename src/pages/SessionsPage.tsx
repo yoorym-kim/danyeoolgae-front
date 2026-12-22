@@ -18,7 +18,7 @@ export default function SessionsPage() {
   const pages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / PAGE_SIZE))
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
       <h1 className="text-2xl font-bold">외출 기록</h1>
 
       {error && <p role="alert" className="text-sm text-red-600">{error.message}</p>}

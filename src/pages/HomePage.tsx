@@ -1,12 +1,16 @@
 import { useQueries } from '@tanstack/react-query'
+import { useState } from 'react'
 import { generatePath, Link } from 'react-router-dom'
+import ColumnChart from '../components/report/ColumnChart'
 import GradeBadge from '../components/report/GradeBadge'
 import { ROUTES } from '../constants'
-import { usePets } from '../hooks/usePets'
+import { usePets, useProgress } from '../hooks/usePets'
 import { useScenes } from '../hooks/useScenes'
 import { useSessions } from '../hooks/useSession'
 import { getZones } from '../lib/api/scenes'
+import { toKst } from '../utils/kst'
 import { latestSession } from '../utils/layout'
+import { buckets, fill, shortDate } from '../utils/progress'
 import { dateTime, STATUS_LABEL } from '../utils/report'
 
 /** 기록이 없을 때 처음 할 일 */
@@ -59,15 +63,47 @@ function LatestSession() {
   )
 }
 
+/** 넓은 화면에서 최근 외출 옆에 두는 주 단위 평균 불안지수. 여러 마리면 첫 아이를 보여 준다. */
+function RecentProgress() {
+  const [now] = useState(() => Date.now())
+  const keys = buckets('WEEK', now)
+  const pets = usePets()
+  const pet = pets.data?.[0]
+  const { data, error } = useProgress(pet?.petId, keys[0], toKst(now).slice(0, 10), 'WEEK')
+
+  return (
+    <section className="hidden space-y-2 lg:block">
+      <h2 className="font-semibold">최근 진척{pet && ` · ${pet.name}`}</h2>
+      {error && <p role="alert" className="text-sm text-red-600">{error.message}</p>}
+      {data && !data.points.length && <p className="text-sm text-gray-600">이 기간에는 점수가 있는 기록이 없어요.</p>}
+      {!!data?.points.length && (
+        <ColumnChart
+          title="평균 불안지수"
+          hint="0~100. 이 아이의 평소와 비교한 상대 지표예요."
+          max={100}
+          format={String}
+          columns={fill(keys, data.points).map((r) => ({ label: shortDate(r.key), value: r.point?.avgAnxietyIndex ?? null }))}
+        />
+      )}
+      <Link to={ROUTES.progress} className="text-sm text-amber-700 underline">진척 자세히 보기</Link>
+    </section>
+  )
+}
+
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
       <h1 className="sr-only">홈</h1>
       <p className="text-gray-600">외출한 시간을 읽어 주는 반려견 케어 기록</p>
-      <LatestSession />
-      <Link to={ROUTES.upload} className="block rounded-lg bg-amber-500 px-4 py-2 text-center font-semibold text-white">
-        영상 올리기
-      </Link>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="space-y-4">
+          <LatestSession />
+          <Link to={ROUTES.upload} className="block rounded-lg bg-amber-500 px-4 py-2 text-center font-semibold text-white">
+            영상 올리기
+          </Link>
+        </div>
+        <RecentProgress />
+      </div>
     </main>
   )
 }

@@ -32,7 +32,7 @@ export default function PetsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
+    <main className="mx-auto max-w-md lg:max-w-lg p-6">
       <h1 className="mt-2 text-2xl font-bold">우리 아이</h1>
 
       <section className="mt-4">

@@ -41,7 +41,7 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
   }
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 lg:max-w-lg">
       <h2 className="font-semibold">공유 링크</h2>
       <p className="text-sm text-gray-600">링크를 가진 사람은 로그인 없이 아이 이름과 이 기간의 추이 요약을 볼 수 있어요.</p>
       <form onSubmit={submit} noValidate className="space-y-2">

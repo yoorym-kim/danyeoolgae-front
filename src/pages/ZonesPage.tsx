@@ -29,13 +29,13 @@ export default function ZonesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
       <h1 className="text-2xl font-bold">구역 지정</h1>
 
       {scenes.isLoading && <p className="text-gray-500">불러오는 중…</p>}
       {scenes.error && <p role="alert" className="text-sm text-red-600">{scenes.error.message}</p>}
       {!!scenes.data?.length && (
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-gray-700 lg:max-w-md">
           장면
           <select value={sceneId} onChange={(e) => select(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
             {scenes.data.map((s) => (
@@ -44,7 +44,11 @@ export default function ZonesPage() {
           </select>
         </label>
       )}
-      {scenes.data && <AddScene onAdded={select} />}
+      {scenes.data && (
+        <div className="lg:max-w-md">
+          <AddScene onAdded={select} />
+        </div>
+      )}
 
       {sceneId !== undefined && <SceneZones key={sceneId} sceneId={sceneId} onDirtyChange={onDirtyChange} />}
     </main>

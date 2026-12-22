@@ -11,8 +11,8 @@ export default function ColumnChart({ title, hint, columns, max, format }: Props
   const showValues = columns.length <= 8
   const every = columns.length <= 8 ? 1 : 2
   return (
-    <figure className="space-y-1">
-      <figcaption>
+    <figure className="space-y-1 lg:flex lg:h-full lg:flex-col">
+      <figcaption className="lg:grow">
         <span className="font-semibold">{title}</span>
         <span className="block text-xs text-gray-500">{hint}</span>
       </figcaption>

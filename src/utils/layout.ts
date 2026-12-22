@@ -8,12 +8,19 @@ interface Tab {
   also: string[]
 }
 
+/** 좁은 화면에서는 '더보기' 안에, 넓은 화면에서는 왼쪽 메뉴에 바로 보이는 화면 */
+export const MORE: Tab[] = [
+  { to: ROUTES.pets, label: '우리 아이 관리', also: [] },
+  { to: ROUTES.zones, label: '구역 지정', also: [] },
+  { to: ROUTES.reports, label: '전문가 공유', also: [] },
+]
+
 export const NAV: Tab[] = [
   { to: ROUTES.home, label: '홈', also: [] },
   { to: ROUTES.sessions, label: '기록', also: [] },
   { to: ROUTES.upload, label: '올리기', also: [] },
   { to: ROUTES.progress, label: '진척', also: [] },
-  { to: ROUTES.more, label: '더보기', also: [ROUTES.pets, ROUTES.zones, ROUTES.reports] },
+  { to: ROUTES.more, label: '더보기', also: MORE.map((m) => m.to) },
 ]
 
 /** aria-current 값 */

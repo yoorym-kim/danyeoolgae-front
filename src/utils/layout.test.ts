@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { canLeave, latestSession, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
+import { canLeave, latestSession, MORE, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
 
 const tab = (label: string) => NAV.find((t) => t.label === label)!
 
@@ -57,5 +57,16 @@ describe('S003 업로드 상태 표시', () => {
       expect(uploadInProgress(phase)).toBe(false)
     }
     for (const phase of ['preparing', 'uploading', 'completing', 'cancelling', 'failed'] as const) expect(uploadInProgress(phase)).toBe(true)
+  })
+})
+
+describe('C001 넓은 화면의 왼쪽 메뉴', () => {
+  it('더보기 안의 항목을 바로 보여 주고 그 화면에서 현재 위치를 표시한다', () => {
+    expect(MORE.map((m) => m.label)).toEqual(['우리 아이 관리', '구역 지정', '전문가 공유'])
+    expect(MORE.map((m) => m.to)).toEqual(tab('더보기').also)
+    const reports = MORE.find((m) => m.to === '/reports')!
+    expect(navCurrent(reports, '/reports')).toBe('page')
+    expect(navCurrent(reports, '/reports/1')).toBe('true')
+    expect(navCurrent(reports, '/pets')).toBeUndefined()
   })
 })

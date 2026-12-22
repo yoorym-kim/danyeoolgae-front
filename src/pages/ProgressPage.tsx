@@ -33,7 +33,7 @@ export default function ProgressPage() {
   const petId = chosen ?? pets.data?.[0]?.petId
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
       <h1 className="text-2xl font-bold">진척</h1>
 
       {pets.error && <p role="alert" className="text-sm text-red-600">{pets.error.message}</p>}
@@ -46,7 +46,7 @@ export default function ProgressPage() {
       {petId !== undefined && (
         <>
           {pets.data!.length > 1 && (
-            <label className="block text-sm font-medium text-gray-700">
+            <label className="block text-sm font-medium text-gray-700 lg:max-w-xs">
               아이
               <select value={petId} onChange={(e) => setChosen(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
                 {pets.data!.map((p) => (

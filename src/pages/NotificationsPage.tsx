@@ -29,10 +29,10 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
       <h1 className="text-2xl font-bold">알림</h1>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 lg:max-w-md">
         <label className="text-sm font-medium text-gray-700">
           종류
           <select value={type} onChange={(e) => { setType(e.target.value); setPage(0) }} className={select}>
