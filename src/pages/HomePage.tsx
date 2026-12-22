@@ -9,7 +9,10 @@ export default function HomePage() {
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-bold">다녀올개!</h1>
       <p className="mt-2 text-gray-600">외출한 시간을 읽어 주는 반려견 케어 기록</p>
-      <Link to={ROUTES.pets} className="mt-6 block rounded-lg bg-amber-500 px-4 py-2 text-center font-semibold text-white">
+      <Link to={ROUTES.upload} className="mt-6 block rounded-lg bg-amber-500 px-4 py-2 text-center font-semibold text-white">
+        영상 올리기
+      </Link>
+      <Link to={ROUTES.pets} className="mt-3 block rounded-lg border border-amber-500 px-4 py-2 text-center font-semibold text-amber-600">
         우리 아이 관리
       </Link>
       <button

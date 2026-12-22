@@ -1,0 +1,204 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import ProgressBar from '../components/common/ProgressBar'
+import TextField from '../components/common/TextField'
+import { ROUTES } from '../constants'
+import { usePets } from '../hooks/usePets'
+import { useCreateScene, useScenes } from '../hooks/useScenes'
+import { useSessionStatus } from '../hooks/useSession'
+import { useUploadStore } from '../stores/uploadStore'
+import type { SessionStatus } from '../types/upload'
+import { videoError } from '../utils/upload'
+
+const primary = 'w-full rounded-lg bg-amber-500 py-2 font-semibold text-white disabled:opacity-50'
+const secondary = 'w-full rounded-lg border border-gray-300 py-2 text-sm disabled:opacity-50'
+
+function UploadForm() {
+  const begin = useUploadStore((s) => s.begin)
+  const notice = useUploadStore((s) => s.notice)
+  const pets = usePets()
+  const scenes = useScenes()
+  const createScene = useCreateScene()
+  const [petIds, setPetIds] = useState<number[]>([])
+  const [sceneId, setSceneId] = useState<number>()
+  const [sceneName, setSceneName] = useState('')
+  const [file, setFile] = useState<File>()
+
+  if (pets.isLoading || scenes.isLoading) return <p className="mt-4 text-gray-500">불러오는 중…</p>
+  const loadError = pets.error ?? scenes.error
+  if (loadError) return <p role="alert" className="mt-4 text-sm text-red-600">{loadError.message}</p>
+  if (!pets.data?.length) {
+    return (
+      <p className="mt-4 text-gray-600">
+        먼저 <Link to={ROUTES.pets} className="font-semibold text-amber-600 underline">우리 아이를 등록</Link>해 주세요.
+      </p>
+    )
+  }
+
+  // 반려견·장면이 하나뿐이면 미리 골라 둔다.
+  const selectedPets = petIds.length ? petIds : pets.data.length === 1 ? [pets.data[0].petId!] : []
+  const selectedScene = sceneId ?? scenes.data?.[0]?.sceneId
+  const fileError = file ? videoError(file) : ''
+
+  const addScene = () => {
+    const name = sceneName.trim()
+    if (!name) return
+    createScene.mutate(
+      { name },
+      { onSuccess: (scene) => { setSceneId(scene.sceneId); setSceneName('') } },
+    )
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!file || fileError || !selectedScene || !selectedPets.length) return
+    begin({ file, sceneId: selectedScene, petIds: selectedPets })
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-4 space-y-6">
+      {notice && <p role="status" className="text-sm text-gray-600">{notice}</p>}
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-gray-700">영상에 나오는 아이</legend>
+        {pets.data.map((p) => (
+          <label key={p.petId} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={selectedPets.includes(p.petId!)}
+              onChange={(e) =>
+                setPetIds(e.target.checked ? [...selectedPets, p.petId!] : selectedPets.filter((id) => id !== p.petId))
+              }
+            />
+            {p.name}
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="space-y-2">
+        {!!scenes.data?.length && (
+          <label className="block text-sm font-medium text-gray-700">
+            촬영한 장면
+            <select
+              value={selectedScene}
+              onChange={(e) => setSceneId(Number(e.target.value))}
+              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
+            >
+              {scenes.data.map((s) => (
+                <option key={s.sceneId} value={s.sceneId}>{s.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className="flex items-end gap-2">
+          <div className="flex-1">
+            <TextField
+              label="새 장면 이름"
+              name="sceneName"
+              maxLength={20}
+              placeholder="예: 거실 캠"
+              value={sceneName}
+              onChange={(e) => setSceneName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return
+                e.preventDefault()
+                if (!e.nativeEvent.isComposing) addScene()
+              }}
+            />
+          </div>
+          <button type="button" onClick={addScene} disabled={!sceneName.trim() || createScene.isPending} className="rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:opacity-50">
+            추가
+          </button>
+        </div>
+        {createScene.error && <p role="alert" className="text-sm text-red-600">{createScene.error.message}</p>}
+      </div>
+
+      <TextField
+        label="영상 파일"
+        name="video"
+        type="file"
+        accept="video/mp4,video/quicktime,.mp4,.mov"
+        hint="mp4·mov, 최대 5GB"
+        error={fileError}
+        onChange={(e) => setFile(e.target.files?.[0])}
+      />
+
+      <button type="submit" disabled={!file || !!fileError || !selectedScene || !selectedPets.length} className={primary}>
+        올리기
+      </button>
+    </form>
+  )
+}
+
+const statusText: Record<SessionStatus, string> = {
+  PLANNED: '업로드를 확인하고 있어요',
+  ACTIVE: '기록 중이에요',
+  ENDED: '업로드 완료. 분석을 기다리고 있어요',
+  ANALYZING: '영상을 분석하고 있어요',
+  ANALYZED: '분석이 끝났어요',
+  FAILED: '분석에 실패했어요',
+}
+
+function AnalysisStatus() {
+  const sessionId = useUploadStore((s) => s.sessionId)
+  const reset = useUploadStore((s) => s.reset)
+  const { data, error } = useSessionStatus(sessionId)
+
+  return (
+    <section className="mt-4 space-y-4">
+      <p role="status">{data ? statusText[data.status] : '상태를 확인하는 중…'}</p>
+      {data?.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={data.progress ?? 0} />}
+      {error && <p role="alert" className="text-sm text-red-600">상태를 불러오지 못했어요. {error.message}</p>}
+      <button type="button" onClick={reset} className={secondary}>다른 영상 올리기</button>
+    </section>
+  )
+}
+
+function UploadProgress() {
+  const { phase, fileName, uploadedBytes, totalBytes, error, retry, cancel } = useUploadStore()
+  const label = {
+    preparing: '업로드 준비 중',
+    uploading: '올리는 중',
+    completing: '마무리하는 중',
+    cancelling: '취소하는 중',
+    failed: '업로드가 멈췄어요',
+  }[phase as 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'failed']
+
+  return (
+    <section className="mt-4 space-y-4">
+      <p className="break-all font-medium">{fileName}</p>
+      <ProgressBar label={label} ratio={uploadedBytes / totalBytes} />
+      {phase === 'failed' ? (
+        <>
+          <p role="alert" className="text-sm text-red-600">{error}</p>
+          <button type="button" onClick={retry} className={primary}>다시 시도</button>
+        </>
+      ) : (
+        <p className="text-xs text-gray-500">다 올라갈 때까지 새로고침하거나 창을 닫지 마세요.</p>
+      )}
+      <button type="button" onClick={cancel} disabled={phase === 'completing' || phase === 'cancelling'} className={secondary}>
+        취소
+      </button>
+    </section>
+  )
+}
+
+export default function UploadPage() {
+  const phase = useUploadStore((s) => s.phase)
+  const active = phase !== 'idle' && phase !== 'done'
+
+  useEffect(() => {
+    if (!active) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [active])
+
+  return (
+    <main className="mx-auto max-w-md p-6">
+      <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
+      <h1 className="mt-2 text-2xl font-bold">영상 올리기</h1>
+      {phase === 'idle' ? <UploadForm /> : phase === 'done' ? <AnalysisStatus /> : <UploadProgress />}
+    </main>
+  )
+}
