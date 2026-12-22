@@ -19,7 +19,6 @@ export default function SessionsPage() {
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
-      <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
       <h1 className="text-2xl font-bold">외출 기록</h1>
 
       {error && <p role="alert" className="text-sm text-red-600">{error.message}</p>}

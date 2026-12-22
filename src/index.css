@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* 노치·홈 표시줄을 피하고, 키보드로 옮긴 초점이 하단 메뉴에 가리지 않게 한다. */
+html {
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}

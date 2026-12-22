@@ -240,8 +240,7 @@ export default function UploadPage() {
 
   return (
     <main className="mx-auto max-w-md p-6">
-      <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
-      <h1 className="mt-2 text-2xl font-bold">영상 올리기</h1>
+      <h1 className="text-2xl font-bold">영상 올리기</h1>
       {phase === 'done' ? <AnalysisStatus /> : phase !== 'idle' ? <UploadProgress /> : resumable ? <ResumeForm record={resumable} /> : <UploadForm />}
     </main>
   )

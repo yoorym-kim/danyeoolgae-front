@@ -78,7 +78,6 @@ export default function PeriodReportsPage() {
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
-      <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
       <h1 className="text-2xl font-bold">전문가 공유</h1>
       {pets.error && <p role="alert" className="text-sm text-red-600">{pets.error.message}</p>}
       {pets.isLoading && <p className="text-gray-500">불러오는 중…</p>}

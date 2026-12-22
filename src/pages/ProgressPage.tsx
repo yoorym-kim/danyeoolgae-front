@@ -34,7 +34,6 @@ export default function ProgressPage() {
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
-      <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
       <h1 className="text-2xl font-bold">진척</h1>
 
       {pets.error && <p role="alert" className="text-sm text-red-600">{pets.error.message}</p>}

@@ -1,10 +1,9 @@
-import { useCallback, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import AddScene from '../components/common/AddScene'
 import ZoneEditor from '../components/zones/ZoneEditor'
-import { ROUTES } from '../constants'
 import { useScenes } from '../hooks/useScenes'
 import { useZones } from '../hooks/useZones'
+import { setLeaveGuard } from '../utils/layout'
 import { toDraft } from '../utils/zones'
 
 function SceneZones({ sceneId, onDirtyChange }: { sceneId: number; onDirtyChange: (dirty: boolean) => void }) {
@@ -23,14 +22,14 @@ export default function ZonesPage() {
   }, [])
 
   const sceneId = chosen ?? scenes.data?.[0]?.sceneId
-  const discardOk = () => !dirty.current || window.confirm('저장하지 않은 변경을 버릴까요?')
+  const discardOk = useCallback(() => !dirty.current || window.confirm('저장하지 않은 변경을 버릴까요?'), [])
+  useEffect(() => setLeaveGuard(discardOk), [discardOk])
   const select = (id: number) => {
     if (discardOk()) setChosen(id)
   }
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
-      <Link to={ROUTES.home} onClick={(e) => { if (!discardOk()) e.preventDefault() }} className="text-sm text-gray-500">← 홈</Link>
       <h1 className="text-2xl font-bold">구역 지정</h1>
 
       {scenes.isLoading && <p className="text-gray-500">불러오는 중…</p>}

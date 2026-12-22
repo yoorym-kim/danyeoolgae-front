@@ -1,0 +1,39 @@
+import { ROUTES } from '../constants'
+
+interface Tab {
+  to: string
+  label: string
+  /** 이 메뉴에 속한 다른 화면 */
+  also: string[]
+}
+
+export const NAV: Tab[] = [
+  { to: ROUTES.home, label: '홈', also: [] },
+  { to: ROUTES.sessions, label: '기록', also: [] },
+  { to: ROUTES.upload, label: '올리기', also: [] },
+  { to: ROUTES.progress, label: '진척', also: [] },
+  { to: ROUTES.more, label: '더보기', also: [ROUTES.pets, ROUTES.zones, ROUTES.reports] },
+]
+
+/** aria-current 값 */
+export function navCurrent({ to, also }: Tab, pathname: string) {
+  if (pathname === to) return 'page' as const
+  const inside = [to, ...also].some((base) => base !== ROUTES.home && (pathname === base || pathname.startsWith(`${base}/`)))
+  return inside ? ('true' as const) : undefined
+}
+
+// 저장하지 않은 변경이 있는 화면이 공통 메뉴로 벗어나기 전에 확인을 받는다.
+let leaveGuard: (() => boolean) | null = null
+
+export function setLeaveGuard(guard: () => boolean) {
+  leaveGuard = guard
+  return () => {
+    if (leaveGuard === guard) leaveGuard = null
+  }
+}
+
+export const canLeave = () => leaveGuard?.() ?? true
+
+/** 목록은 등록 순서라서 외출 시작 시각으로 다시 고른다. */
+export const latestSession = <T extends { startedAt?: string }>(items: T[] | undefined) =>
+  items?.reduce<T | undefined>((best, s) => (!best || (s.startedAt ?? '') > (best.startedAt ?? '') ? s : best), undefined)

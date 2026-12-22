@@ -1,7 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import TextField from '../components/common/TextField'
-import { ROUTES } from '../constants'
 import { useCreatePet, usePets } from '../hooks/usePets'
 
 const empty = { name: '', breed: '', birthDate: '', weightKg: '', neutered: false }
@@ -35,7 +33,6 @@ export default function PetsPage() {
 
   return (
     <main className="mx-auto max-w-md p-6">
-      <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
       <h1 className="mt-2 text-2xl font-bold">우리 아이</h1>
 
       <section className="mt-4">

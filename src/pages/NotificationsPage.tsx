@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { generatePath, Link, useNavigate } from 'react-router-dom'
+import { generatePath, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
 import { useNotifications, useReadNotification } from '../hooks/useNotifications'
@@ -30,7 +30,6 @@ export default function NotificationsPage() {
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">
-      <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
       <h1 className="text-2xl font-bold">알림</h1>
 
       <div className="grid grid-cols-2 gap-2">

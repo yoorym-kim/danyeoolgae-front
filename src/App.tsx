@@ -1,7 +1,10 @@
 import { Route, Routes } from 'react-router-dom'
+import AppLayout from './components/common/AppLayout'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import { ROUTES } from './constants'
 import HomePage from './pages/HomePage'
+import MorePage from './pages/MorePage'
+import NotFoundPage from './pages/NotFoundPage'
 import NotificationsPage from './pages/NotificationsPage'
 import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
@@ -22,17 +25,21 @@ export default function App() {
       <Route path={ROUTES.signup} element={<SignupPage />} />
       <Route path={ROUTES.share} element={<SharedPage />} />
       <Route element={<ProtectedRoute />}>
-        <Route path={ROUTES.home} element={<HomePage />} />
-        <Route path={ROUTES.pets} element={<PetsPage />} />
-        <Route path={ROUTES.upload} element={<UploadPage />} />
-        <Route path={ROUTES.zones} element={<ZonesPage />} />
-        <Route path={ROUTES.sessions} element={<SessionsPage />} />
-        <Route path={ROUTES.session} element={<SessionPage />} />
-        <Route path={ROUTES.reports} element={<PeriodReportsPage />} />
-        <Route path={ROUTES.report} element={<PeriodReportPage />} />
-        <Route path={ROUTES.notifications} element={<NotificationsPage />} />
-        <Route path={ROUTES.progress} element={<ProgressPage />} />
+        <Route element={<AppLayout />}>
+          <Route path={ROUTES.home} element={<HomePage />} />
+          <Route path={ROUTES.pets} element={<PetsPage />} />
+          <Route path={ROUTES.upload} element={<UploadPage />} />
+          <Route path={ROUTES.zones} element={<ZonesPage />} />
+          <Route path={ROUTES.sessions} element={<SessionsPage />} />
+          <Route path={ROUTES.session} element={<SessionPage />} />
+          <Route path={ROUTES.reports} element={<PeriodReportsPage />} />
+          <Route path={ROUTES.report} element={<PeriodReportPage />} />
+          <Route path={ROUTES.notifications} element={<NotificationsPage />} />
+          <Route path={ROUTES.progress} element={<ProgressPage />} />
+          <Route path={ROUTES.more} element={<MorePage />} />
+        </Route>
       </Route>
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }
