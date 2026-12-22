@@ -537,7 +537,7 @@ export interface components {
             plannedMinutes?: number;
             /**
              * Format: date-time
-             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss). 생략하면 현재 시각
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음). 생략하면 현재 시각
              */
             startedAt?: string;
         };
@@ -625,6 +625,21 @@ export interface components {
             expiresInDays: number;
             scope: string;
         };
+        ApiResponseShareLinkCreated: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ShareLinkCreated"];
+        };
+        ShareLinkCreated: {
+            /** Format: int64 */
+            linkId: number;
+            url: string;
+            /**
+             * Format: date-time
+             * @description 만료 시각. UTC 기준, 시간대 없음
+             */
+            expiresAt: string;
+        };
         CreatePetRequest: {
             name: string;
             species: string;
@@ -654,6 +669,19 @@ export interface components {
             /** Format: date */
             toDate: string;
             clipIds?: number[];
+        };
+        ApiResponseReportCreated: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ReportCreated"];
+        };
+        ReportCreated: {
+            /** Format: int64 */
+            reportId: number;
+            /** @enum {string} */
+            status: "READY";
+            /** Format: int32 */
+            sessionCount: number;
         };
         JsonNode: Record<string, never>;
         ResultRequest: {
@@ -706,6 +734,71 @@ export interface components {
             email: string;
             password: string;
         };
+        ApiResponseNotificationPage: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["NotificationPage"];
+        };
+        NotificationItem: {
+            /** Format: int64 */
+            notificationId: number;
+            /** @enum {string} */
+            type: "ANALYSIS_DONE" | "ANALYSIS_FAILED" | "BASELINE_DEVIATION";
+            /** Format: int64 */
+            sessionId: number | null;
+            /** Format: int64 */
+            petId: number | null;
+            /**
+             * Format: date-time
+             * @description 알림 생성 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
+             */
+            createdAt: string;
+            read: boolean;
+        };
+        NotificationPage: {
+            items: components["schemas"]["NotificationItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int64 */
+            totalElements: number;
+        };
+        ApiResponseSharedView: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SharedView"];
+        };
+        Period: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+        };
+        ProgressPoint: {
+            /** Format: date */
+            weekStart?: string;
+            /** Format: date */
+            date?: string;
+            /** Format: int32 */
+            sessions: number;
+            /** Format: int32 */
+            avgAnxietyOnsetSec: number | null;
+            /** Format: int32 */
+            avgAnxietyIndex: number;
+            /** Format: double */
+            stableRatio: number;
+        };
+        SharedPet: {
+            name: string;
+            /** @enum {string} */
+            species: "DOG";
+        };
+        SharedView: {
+            pet: components["schemas"]["SharedPet"];
+            period: components["schemas"]["Period"];
+            trend: components["schemas"]["ProgressPoint"][];
+            clips: Record<string, never>[];
+            disclaimer: string;
+        };
         ApiResponsePageDto: {
             code?: string;
             message?: string;
@@ -721,7 +814,7 @@ export interface components {
             grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN" | null;
             /**
              * Format: date-time
-             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss)
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
              */
             startedAt: string;
         };
@@ -748,7 +841,7 @@ export interface components {
             modelVersion: string | null;
             /**
              * Format: date-time
-             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss)
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
              */
             startedAt: string;
         };
@@ -876,17 +969,80 @@ export interface components {
             origin?: string;
             polygon?: number[][];
         };
-        ApiResponseListMapStringObject: {
+        ApiResponseTrendReport: {
             code?: string;
             message?: string;
-            data?: {
-                [key: string]: Record<string, never>;
-            }[];
+            data?: components["schemas"]["TrendReport"];
+        };
+        TrendReport: {
+            /** Format: int64 */
+            reportId: number;
+            /** Format: int64 */
+            petId: number;
+            /** Format: date */
+            fromDate: string;
+            /** Format: date */
+            toDate: string;
+            /** Format: int32 */
+            sessionCount: number;
+            trend: components["schemas"]["ProgressPoint"][];
+            clips: Record<string, never>[];
+            disclaimer: string;
+        };
+        ApiResponseListShareLinkItem: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ShareLinkItem"][];
+        };
+        ShareLinkItem: {
+            /** Format: int64 */
+            linkId: number;
+            /** @enum {string} */
+            scope: "SUMMARY" | "SUMMARY_WITH_CLIPS";
+            /**
+             * Format: date-time
+             * @description 만료 시각. UTC 기준, 시간대 없음
+             */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description 폐기 시각. UTC 기준, 시간대 없음
+             */
+            revokedAt: string | null;
+            /** Format: int32 */
+            accessCount: number;
+            /**
+             * Format: date-time
+             * @description 마지막 열람 시각. UTC 기준, 시간대 없음
+             */
+            lastAccessedAt: string | null;
         };
         ApiResponseListPetSummary: {
             code?: string;
             message?: string;
             data?: components["schemas"]["PetSummary"][];
+        };
+        ApiResponseReportList: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ReportList"];
+        };
+        ReportList: {
+            items: components["schemas"]["ReportListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int64 */
+            totalElements: number;
+        };
+        ReportListItem: {
+            /** Format: int64 */
+            reportId: number;
+            /** Format: date */
+            fromDate: string;
+            /** Format: date */
+            toDate: string;
+            /** Format: int32 */
+            sessionCount: number;
         };
         ApiResponseProgress: {
             code?: string;
@@ -896,19 +1052,34 @@ export interface components {
         Progress: {
             points: components["schemas"]["ProgressPoint"][];
         };
-        ProgressPoint: {
-            /** Format: date */
-            weekStart?: string;
-            /** Format: date */
-            date?: string;
-            /** Format: int32 */
-            sessions: number;
-            /** Format: int32 */
-            avgAnxietyOnsetSec: number | null;
-            /** Format: int32 */
-            avgAnxietyIndex: number;
+        Alert: {
+            /** Format: int64 */
+            alertId: number;
+            /** @enum {string} */
+            reason: "BASELINE_DEVIATION";
+            /** @enum {string} */
+            metric: "calmDelay" | "onsetEarliness" | "doorZoneRatio" | "pacingScore";
+            /** Format: int64 */
+            sessionId: number | null;
+            /**
+             * Format: date-time
+             * @description 알림 생성 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
+             */
+            createdAt: string;
             /** Format: double */
-            stableRatio: number;
+            zScore: number;
+        };
+        AlertPage: {
+            items: components["schemas"]["Alert"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int64 */
+            totalElements: number;
+        };
+        ApiResponseAlertPage: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["AlertPage"];
         };
         ApiResponsePetDetail: {
             code?: string;
@@ -1270,7 +1441,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseListShareLinkItem"];
                 };
             };
         };
@@ -1296,7 +1467,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseShareLinkCreated"];
                 };
             };
         };
@@ -1365,7 +1536,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseReportList"];
                 };
             };
         };
@@ -1391,7 +1562,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseReportCreated"];
                 };
             };
         };
@@ -1592,7 +1763,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseNotificationPage"];
                 };
             };
         };
@@ -1614,7 +1785,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseSharedView"];
                 };
             };
         };
@@ -1726,7 +1897,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseTrendReport"];
                 };
             };
         };
@@ -1778,7 +1949,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseAlertPage"];
                 };
             };
         };

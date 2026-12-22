@@ -4,7 +4,7 @@ import type {
   CreateReportRequest,
   IssuedLink,
   PeriodReport,
-  ReportItem,
+  ReportList,
   SharedView,
   ShareLink,
 } from '../../types/share'
@@ -15,8 +15,8 @@ const post = <T>(path: string, body: unknown) =>
 
 export const createPeriodReport = (petId: number, r: CreateReportRequest) =>
   post<CreatedReport>(`/pets/${petId}/reports`, r)
-export const listPeriodReports = async (petId: number) =>
-  (await api<{ items: ReportItem[] }>(`/pets/${petId}/reports?size=100`)).items
+export const listPeriodReports = (petId: number, page: number, size: number) =>
+  api<ReportList>(`/pets/${petId}/reports?page=${page}&size=${size}`)
 export const getPeriodReport = (id: number) => api<PeriodReport>(`/reports/${id}`)
 export const createLink = (reportId: number, r: CreateLinkRequest) =>
   post<IssuedLink>(`/reports/${reportId}/share-links`, r)

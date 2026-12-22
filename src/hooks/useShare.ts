@@ -1,9 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as share from '../lib/api/share'
 import type { CreateLinkRequest, CreateReportRequest } from '../types/share'
 
-export const usePeriodReports = (petId: number | undefined) =>
-  useQuery({ queryKey: ['periodReports', petId], queryFn: () => share.listPeriodReports(petId!), enabled: petId !== undefined })
+export const usePeriodReports = (petId: number, page: number, size: number) =>
+  useQuery({
+    queryKey: ['periodReports', petId, page, size],
+    queryFn: () => share.listPeriodReports(petId, page, size),
+    placeholderData: keepPreviousData,
+  })
 
 export const usePeriodReport = (id: number) =>
   useQuery({ queryKey: ['periodReport', id], queryFn: () => share.getPeriodReport(id) })

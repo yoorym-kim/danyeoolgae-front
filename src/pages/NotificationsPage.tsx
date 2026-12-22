@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { generatePath, Link, useNavigate } from 'react-router-dom'
 import { ROUTES } from '../constants'
+import { usePets } from '../hooks/usePets'
 import { useNotifications, useReadNotification } from '../hooks/useNotifications'
 import type { Notification, NotificationFilter } from '../types/notification'
 import { DISCLAIMER, kindOf, KINDS } from '../utils/notification'
+import { petName } from '../utils/pet'
 import { dateTime } from '../utils/report'
 
 const PAGE_SIZE = 20
@@ -17,12 +19,13 @@ export default function NotificationsPage() {
   const [page, setPage] = useState(0)
   const { data, error, isPlaceholderData } = useNotifications({ type, status, page, size: PAGE_SIZE })
   const read = useReadNotification()
+  const pets = usePets()
   const pages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / PAGE_SIZE))
 
   const open = (n: Notification) => {
     // 읽음 처리에 실패해도 리포트는 볼 수 있어야 하므로 기다리지 않는다.
     if (!n.read) read.mutate(n.notificationId)
-    navigate(generatePath(ROUTES.session, { sessionId: String(n.sessionId) }))
+    if (n.sessionId != null) navigate(generatePath(ROUTES.session, { sessionId: String(n.sessionId) }))
   }
 
   return (
@@ -57,6 +60,7 @@ export default function NotificationsPage() {
       <ul className="space-y-2">
         {data?.items.map((n) => {
           const kind = kindOf(n.type)
+          const name = petName(pets.data, n.petId)
           return (
             <li key={n.notificationId}>
               <button type="button" onClick={() => open(n)} className={`w-full space-y-1 rounded-lg border px-4 py-3 text-left ${n.read ? 'border-gray-200' : 'border-amber-500 bg-amber-50'}`}>
@@ -67,7 +71,7 @@ export default function NotificationsPage() {
                   </span>
                   <span className="text-xs text-gray-600">{n.read ? '읽음' : '읽지 않음'}</span>
                 </span>
-                <span className="block text-sm">{kind.message}</span>
+                <span className="block text-sm">{name && <span className="font-medium">{name} · </span>}{kind.message}</span>
                 <span className="block text-xs text-gray-500">{dateTime(n.createdAt)}</span>
                 {kind.disclaimer && <span className="block text-xs text-gray-600">{DISCLAIMER}</span>}
               </button>

@@ -7,13 +7,17 @@ import { useCreatePeriodReport, usePeriodReports } from '../hooks/useShare'
 import { toKst } from '../utils/kst'
 import { rangeError } from '../utils/share'
 
+const PAGE_SIZE = 20
+const pager = 'rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:opacity-50'
 const reportPath = (reportId: number) => generatePath(ROUTES.report, { reportId: String(reportId) })
 const today = () => toKst(Date.now()).slice(0, 10)
 const weeksAgo = (weeks: number) => toKst(Date.now() - weeks * 7 * 24 * 60 * 60 * 1000).slice(0, 10)
 
 function Reports({ petId }: { petId: number }) {
   const navigate = useNavigate()
-  const reports = usePeriodReports(petId)
+  const [page, setPage] = useState(0)
+  const reports = usePeriodReports(petId, page, PAGE_SIZE)
+  const pages = Math.max(1, Math.ceil((reports.data?.totalElements ?? 0) / PAGE_SIZE))
   const create = useCreatePeriodReport(petId)
   const [from, setFrom] = useState(() => weeksAgo(4))
   const [to, setTo] = useState(today)
@@ -44,9 +48,9 @@ function Reports({ petId }: { petId: number }) {
         <h2 className="font-semibold">만든 리포트</h2>
         {reports.error && <p role="alert" className="text-sm text-red-600">{reports.error.message}</p>}
         {!reports.data && !reports.error && <p className="text-gray-500">불러오는 중…</p>}
-        {reports.data?.length === 0 && <p className="text-sm text-gray-600">아직 만든 리포트가 없어요.</p>}
+        {reports.data?.totalElements === 0 && <p className="text-sm text-gray-600">아직 만든 리포트가 없어요.</p>}
         <ul className="space-y-2">
-          {reports.data?.map((r) => (
+          {reports.data?.items.map((r) => (
             <li key={r.reportId}>
               <Link to={reportPath(r.reportId)} className="block rounded-lg border border-gray-200 px-4 py-3">
                 <span className="block font-medium">{r.fromDate} ~ {r.toDate}</span>
@@ -55,6 +59,13 @@ function Reports({ petId }: { petId: number }) {
             </li>
           ))}
         </ul>
+        {pages > 1 && (
+          <nav className="flex items-center justify-between">
+            <button type="button" onClick={() => setPage(page - 1)} disabled={page === 0} className={pager}>이전</button>
+            <span className="text-sm text-gray-500">{page + 1} / {pages}</span>
+            <button type="button" onClick={() => setPage(page + 1)} disabled={reports.isPlaceholderData || page + 1 >= pages} className={pager}>다음</button>
+          </nav>
+        )}
       </section>
     </>
   )
