@@ -14,7 +14,7 @@ interface Props {
 /** 아이를 얼굴과 이름으로 고르는 단추 */
 export default function PetChips({ pets, value, onChange, legend, all = false }: Props) {
   return (
-    <fieldset className="flex flex-wrap gap-2">
+    <fieldset className="flex flex-wrap gap-4">
       <legend className="sr-only">{legend}</legend>
       {all && (
         <label className="chip">

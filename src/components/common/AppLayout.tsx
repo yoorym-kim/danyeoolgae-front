@@ -5,14 +5,15 @@ import { useConfirmedLogout } from '../../hooks/useConfirmedLogout'
 import { useUnreadCount } from '../../hooks/useNotifications'
 import { useUploadStore } from '../../stores/uploadStore'
 import { canLeave, MORE, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
+import BellLink from './BellLink'
 import Icon from './Icon'
 import Logo from './Logo'
 
 // 현재 위치는 색만이 아니라 굵은 글자와 채운 배경으로도 표시한다.
 const link =
-  'group flex min-h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-mauve aria-[current]:font-bold aria-[current]:text-plum lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-5 lg:text-base lg:hover:bg-plum-soft lg:aria-[current]:bg-plum-soft'
-const pill = 'flex h-8 w-14 items-center justify-center rounded-full group-aria-[current]:bg-plum-soft lg:h-auto lg:w-auto lg:group-aria-[current]:bg-transparent'
-const uploadPill = 'flex h-8 w-14 items-center justify-center rounded-full bg-coral text-plum lg:h-auto lg:w-auto lg:bg-transparent lg:text-inherit'
+  'group flex min-h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-muted aria-[current]:font-bold aria-[current]:text-ink lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-5 lg:text-base lg:pixel-clip lg:hover:bg-lavender-soft lg:aria-[current]:bg-lavender'
+const pill = 'flex h-8 w-14 items-center justify-center pixel-clip group-aria-[current]:bg-lavender lg:h-auto lg:w-auto lg:group-aria-[current]:bg-transparent'
+const uploadPill = 'flex h-8 w-14 items-center justify-center pixel-clip bg-butter text-ink lg:h-auto lg:w-auto lg:bg-transparent lg:text-inherit'
 
 /** 로그인 후 화면의 공통 헤더와 메뉴. 메뉴는 좁으면 아래, 1024px부터 왼쪽에 둔다. */
 export default function AppLayout() {
@@ -44,28 +45,14 @@ export default function AppLayout() {
   return (
     <div className="pb-20 lg:pb-0 lg:pl-64">
       <header className="mx-auto flex max-w-md items-center justify-between gap-2 px-6 pt-4 lg:max-w-[1100px] lg:justify-end">
-        <Link to={ROUTES.home} onClick={guard} className="rounded-full py-1 lg:hidden">
+        <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
           <Logo />
         </Link>
-        <Link
-          to={ROUTES.notifications}
-          onClick={guard}
-          aria-current={pathname === ROUTES.notifications ? 'page' : undefined}
-          className="btn-small gap-1.5 border-line aria-[current]:border-plum aria-[current]:bg-plum-soft"
-        >
-          <Icon name="bell" className="size-5" />
-          알림
-          {!!unread && (
-            <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-plum">
-              <span className="sr-only">읽지 않음 </span>
-              {unread}
-            </span>
-          )}
-        </Link>
+        <BellLink unread={unread} current={pathname === ROUTES.notifications} onClick={guard} />
       </header>
       <Outlet />
-      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-10 rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_24px_rgb(52_0_104/0.1)] lg:right-auto lg:top-0 lg:w-64 lg:overflow-y-auto lg:rounded-none lg:rounded-r-4xl lg:p-5 lg:shadow-card">
-        <Link to={ROUTES.home} onClick={guard} className="mb-6 hidden rounded-full px-3 py-2 lg:block">
+      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-10 border-t-4 border-lavender bg-white pb-[env(safe-area-inset-bottom)] lg:right-auto lg:top-0 lg:w-64 lg:overflow-y-auto lg:p-5 lg:border-t-0 lg:border-r-4">
+        <Link to={ROUTES.home} onClick={guard} className="mb-6 hidden px-3 py-2 lg:block">
           <Logo />
         </Link>
         <ul className="mx-auto flex max-w-md px-2 lg:block lg:space-y-1 lg:px-0">
@@ -81,7 +68,7 @@ export default function AppLayout() {
             </li>
           ))}
         </ul>
-        <ul className="mt-4 hidden space-y-1 border-t border-line pt-4 lg:block">
+        <ul className="mt-4 hidden space-y-1 border-t-2 border-dashed border-line pt-4 lg:block">
           {MORE.map((item) => (
             <li key={item.to}>
               <Link to={item.to} onClick={guard} aria-current={navCurrent(item, pathname)} className={link}>

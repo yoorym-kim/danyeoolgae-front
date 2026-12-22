@@ -9,7 +9,7 @@ export default function AccountPage() {
       <h1 className="title">내 계정</h1>
       {data?.nickname && (
         <section className="card p-5">
-          <h2 className="text-sm text-mauve">닉네임</h2>
+          <h2 className="text-sm text-muted">닉네임</h2>
           <p className="font-semibold">{data.nickname}</p>
         </section>
       )}

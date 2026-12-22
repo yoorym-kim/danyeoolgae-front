@@ -26,7 +26,7 @@ export default function NicknameForm({ initial, submitLabel, onDone, onCancel }:
     <form onSubmit={submit} noValidate className="space-y-4">
       <TextField label="닉네임" name="nickname" autoComplete="nickname" placeholder="예: 보리맘" value={nickname} onChange={(e) => setNickname(e.target.value)} error={touched ? invalid : ''} hint="2~12자. 나중에 홈에서 바꿀 수 있어요." />
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
-      <div className="flex gap-2">
+      <div className="flex gap-4">
         {onCancel && <button type="button" onClick={onCancel} className="btn-line flex-1">취소</button>}
         <button type="submit" disabled={isPending} className="btn flex-1">{isPending ? '저장 중…' : submitLabel}</button>
       </div>

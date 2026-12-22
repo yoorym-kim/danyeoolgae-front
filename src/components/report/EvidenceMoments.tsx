@@ -4,8 +4,9 @@ import type { EvidenceMoment } from '../../types/report'
 import { clock, REASON_LABEL } from '../../utils/report'
 import { shortDate } from '../../utils/progress'
 import Icon from '../common/Icon'
+import Loading from '../common/Loading'
 
-const frame = 'aspect-video w-full bg-plum object-cover'
+const frame = 'aspect-video w-full bg-ink object-cover'
 
 function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string | null }) {
   const { reasons, startSec, endSec, zone, snapshotUrl } = moment
@@ -19,7 +20,7 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
   const title = reasons.map((r) => REASON_LABEL[r]).join(' · ')
 
   return (
-    <li className="overflow-hidden rounded-3xl border border-line">
+    <li className="pixel-box [--frame:var(--color-line)]">
       {playing && video ? (
         <video
           ref={player}
@@ -49,25 +50,25 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
             // 캡처가 없으면 영상의 그 시각 화면을 대신 보여 준다.
             <video src={`${video}#t=${startSec}`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden="true" onError={() => setBrokenVideo(true)} className={frame} />
           ) : (
-            <p className="flex aspect-video items-center justify-center bg-plum-soft p-4 text-center text-sm text-mauve">이 구간의 화면을 볼 수 없어요</p>
+            <p className="flex aspect-video items-center justify-center bg-lavender-soft p-4 text-center text-sm text-muted">이 구간의 화면을 볼 수 없어요</p>
           )}
           {video && (
-            <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex items-center justify-center focus-visible:-outline-offset-4 focus-visible:outline-cream">
-              <span className="flex size-14 items-center justify-center rounded-full bg-plum/80 text-cream transition-transform group-hover:scale-110">
-                <Icon name="play" className="ml-0.5 size-7" />
+            <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex items-center justify-center focus-visible:-outline-offset-4 focus-visible:outline-ivory">
+              <span className="flex size-14 items-center justify-center pixel-clip bg-ink/85 text-ivory transition-transform group-hover:scale-110">
+                <Icon name="play" className="size-6" />
               </span>
               <span className="sr-only">{title} 재생</span>
             </button>
           )}
-          <span className="pointer-events-none absolute bottom-2 left-2 rounded-lg bg-plum/85 px-2 py-1 text-xs font-semibold text-cream">{range}</span>
+          <span className="pointer-events-none absolute bottom-2 left-2 pixel-clip-sm bg-ink/85 px-2 py-1 text-xs font-semibold text-ivory">{range}</span>
         </div>
       )}
       <div className="space-y-2 p-4">
         <ul className="space-y-1 text-sm font-semibold">
           {reasons.map((r) => <li key={r}>{REASON_LABEL[r]}</li>)}
         </ul>
-        {zone && <p className="text-xs text-mauve">{zone}에서</p>}
-        {brokenVideo && <p role="status" className="text-xs text-mauve">영상은 이 브라우저에서 재생할 수 없어요.</p>}
+        {zone && <p className="text-xs text-muted">{zone}에서</p>}
+        {brokenVideo && <p role="status" className="text-xs text-muted">영상은 이 브라우저에서 재생할 수 없어요.</p>}
       </div>
     </li>
   )
@@ -82,17 +83,17 @@ export default function EvidenceMoments({ sessionId, petId }: { sessionId: numbe
       {error ? (
         <p role="alert" className="text-sm text-danger">{error.message}</p>
       ) : !data ? (
-        <p className="text-sm text-mauve">불러오는 중…</p>
+        <Loading />
       ) : !data.moments.length ? (
-        <p className="text-sm text-mauve">따로 짚어 볼 장면이 없었어요.</p>
+        <p className="text-sm text-muted">따로 짚어 볼 장면이 없었어요.</p>
       ) : (
         <>
-          <p className="text-xs text-mauve">
+          <p className="text-xs text-muted">
             {data.videoDeleted
               ? '보관 기간이 지나 영상과 캡처를 지웠어요. 분석 결과는 그대로 볼 수 있어요.'
               : `장면을 누르면 그 구간의 영상이 재생돼요. 영상은 ${shortDate(data.videoExpiresAt.slice(0, 10))}에 지워져요.`}
           </p>
-          <ul className={`grid gap-4 sm:grid-cols-2 ${data.moments.length > 2 ? 'lg:grid-cols-3' : ''}`}>
+          <ul className={`grid gap-6 sm:grid-cols-2 ${data.moments.length > 2 ? 'lg:grid-cols-3' : ''}`}>
             {data.moments.map((m) => <Moment key={`${m.startSec}-${m.endSec}`} moment={m} videoUrl={data.videoUrl} />)}
           </ul>
         </>

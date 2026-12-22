@@ -34,7 +34,7 @@ export default function AddScene({ onAdded, onCancel }: { onAdded: (sceneId: num
           />
         </div>
         {createScene.error && <p role="alert" className="text-sm text-danger">{createScene.error.message}</p>}
-        <div className="flex gap-2">
+        <div className="flex gap-4">
           <button type="button" onClick={onCancel} className="btn-line flex-1">취소</button>
           <button type="button" onClick={add} disabled={!name.trim() || createScene.isPending} className="btn flex-1">
             {createScene.isPending ? '추가 중…' : '추가하기'}

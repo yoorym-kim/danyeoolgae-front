@@ -4,10 +4,10 @@ import { fromKst } from './kst'
 
 // 색만으로 구분하지 않도록 기호와 글자를 함께 쓴다.
 export const GRADES: Record<Grade, { symbol: string; label: string; className: string }> = {
-  STABLE: { symbol: '●', label: '안정', className: 'bg-mint text-plum' },
-  MILD: { symbol: '▲', label: '경미', className: 'bg-coral-soft text-plum' },
-  ANXIOUS: { symbol: '■', label: '불안', className: 'bg-coral text-plum' },
-  UNKNOWN: { symbol: '?', label: '판단 불가', className: 'bg-line text-plum' },
+  STABLE: { symbol: '●', label: '안정', className: 'bg-mint text-ink' },
+  MILD: { symbol: '▲', label: '경미', className: 'bg-butter-soft text-ink' },
+  ANXIOUS: { symbol: '■', label: '불안', className: 'bg-peach text-ink' },
+  UNKNOWN: { symbol: '?', label: '판단 불가', className: 'bg-line text-ink' },
 }
 
 /** 등급이 없거나 모르는 값이면 null */

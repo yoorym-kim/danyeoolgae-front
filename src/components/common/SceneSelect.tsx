@@ -17,12 +17,12 @@ export default function SceneSelect({ label, scenes, value, onChange }: Props) {
   const [adding, setAdding] = useState(false)
   return (
     <>
-      <label className="block text-sm font-medium text-plum">
+      <label className="block text-sm font-medium text-ink">
         {label}
         <select
           value={value ?? ''}
           onChange={(e) => (e.target.value === NEW ? setAdding(true) : onChange(Number(e.target.value)))}
-          className="field mt-1"
+          className="field mt-2.5"
         >
           {value === undefined && <option value="" disabled>장면을 골라 주세요</option>}
           {scenes.map((s) => (
@@ -34,7 +34,7 @@ export default function SceneSelect({ label, scenes, value, onChange }: Props) {
       </label>
       {adding && (
         <Modal title="새 장면 추가하기" onClose={() => setAdding(false)}>
-          <p className="text-sm text-mauve">카메라를 둔 자리마다 장면을 하나씩 만들어 주세요. 같은 자리에서 찍으면 이전 외출과 비교하기 쉬워요.</p>
+          <p className="text-sm text-muted">카메라를 둔 자리마다 장면을 하나씩 만들어 주세요. 같은 자리에서 찍으면 이전 외출과 비교하기 쉬워요.</p>
           <AddScene onAdded={(id) => { setAdding(false); onChange(id) }} onCancel={() => setAdding(false)} />
         </Modal>
       )}

@@ -38,7 +38,7 @@ export default function FramePicker({ onPick }: { onPick: (dataUrl: string) => v
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-plum">
+      <label className="block text-sm font-medium text-ink">
         배경 영상 또는 사진
         <input
           type="file"
@@ -48,10 +48,10 @@ export default function FramePicker({ onPick }: { onPick: (dataUrl: string) => v
             if (file) open(file)
             e.target.value = ''
           }}
-          className="field mt-1"
+          className="field mt-2.5"
         />
       </label>
-      <p className="text-xs text-mauve">배경은 이 기기에서만 보여 주고 서버로 보내지 않아요.</p>
+      <p className="text-xs text-muted">배경은 이 기기에서만 보여 주고 서버로 보내지 않아요.</p>
       {video && (
         <div className="space-y-2">
           <video
@@ -63,7 +63,7 @@ export default function FramePicker({ onPick }: { onPick: (dataUrl: string) => v
             preload="auto"
             onLoadedData={() => setReady(true)}
             onError={() => setError('이 브라우저에서 열 수 없는 영상이에요. 사진을 골라 주세요')}
-            className="w-full rounded-3xl bg-plum"
+            className="w-full pixel-clip bg-ink"
           />
           <button type="button" onClick={capture} disabled={!ready} className="btn-soft w-full">
             이 장면을 배경으로 쓰기

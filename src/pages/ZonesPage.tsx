@@ -5,12 +5,13 @@ import { useScenes } from '../hooks/useScenes'
 import { useZones } from '../hooks/useZones'
 import { setLeaveGuard } from '../utils/layout'
 import { toDraft } from '../utils/zones'
+import Loading from '../components/common/Loading'
 
 function SceneZones({ sceneId, onDirtyChange }: { sceneId: number; onDirtyChange: (dirty: boolean) => void }) {
   const { data, error } = useZones(sceneId)
   if (data) return <ZoneEditor sceneId={sceneId} initialZones={data.map(toDraft)} onDirtyChange={onDirtyChange} />
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
-  return <p className="text-mauve">불러오는 중…</p>
+  return <Loading />
 }
 
 export default function ZonesPage() {
@@ -29,10 +30,10 @@ export default function ZonesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <h1 className="title">구역 지정</h1>
 
-      {scenes.isLoading && <p className="text-mauve">불러오는 중…</p>}
+      {scenes.isLoading && <Loading />}
       {scenes.error && <p role="alert" className="text-sm text-danger">{scenes.error.message}</p>}
       {scenes.data && (
         <div className="lg:max-w-md">

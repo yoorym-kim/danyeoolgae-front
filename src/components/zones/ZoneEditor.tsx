@@ -61,7 +61,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
   }
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6">
+    <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6">
       <div className="space-y-4">
         <FramePicker onPick={setBackground} />
         <ZoneCanvas
@@ -73,11 +73,11 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
 
         {background ? (
           <div className="space-y-2">
-            <p className="text-sm text-mauve">
+            <p className="text-sm text-muted">
               {target ? `"${target.name}" 다시 그리기: ` : ''}
               화면을 눌러 점 {MIN_POINTS}~{MAX_POINTS}개를 찍어 주세요. 지금 {points.length}개
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-4">
               <button type="button" onClick={() => setPoints(points.slice(0, -1))} disabled={!points.length} className={small}>마지막 점 취소</button>
               <button type="button" onClick={stopDrawing} disabled={!points.length && !target} className={small}>그리기 취소</button>
             </div>
@@ -97,7 +97,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
             </button>
           </div>
         ) : (
-          <p className="text-sm text-mauve">새로 그리거나 모양을 바꾸려면 배경을 먼저 골라 주세요.</p>
+          <p className="text-sm text-muted">새로 그리거나 모양을 바꾸려면 배경을 먼저 골라 주세요.</p>
         )}
       </div>
       <div className="space-y-4">
@@ -114,7 +114,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
                 error={zoneNameError(z.name)}
                 hint={isDoorZone(z.name) ? doorHint : undefined}
               />
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-4">
                 <button type="button" onClick={() => { stopDrawing(); setRedrawing(z.key) }} disabled={!background} className={small}>다시 그리기</button>
                 <button
                   type="button"
@@ -131,10 +131,10 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
           ))}
         </section>
 
-        {points.length > 0 && <p className="text-sm text-mauve">그리던 구역을 추가하거나 취소한 뒤 저장해 주세요.</p>}
-        {unsaved && points.length === 0 && <p className="text-sm text-mauve">저장하지 않은 변경이 있어요.</p>}
+        {points.length > 0 && <p className="text-sm text-muted">그리던 구역을 추가하거나 취소한 뒤 저장해 주세요.</p>}
+        {unsaved && points.length === 0 && <p className="text-sm text-muted">저장하지 않은 변경이 있어요.</p>}
         {save.error && <p role="alert" className="text-sm text-danger">{save.error.message}</p>}
-        {save.isSuccess && !unsaved && <p role="status" className="text-sm text-mauve">저장했어요.</p>}
+        {save.isSuccess && !unsaved && <p role="status" className="text-sm text-muted">저장했어요.</p>}
         <button
           type="button"
           onClick={() => save.mutate(zones.map(toInput), { onSuccess: () => setDirty(false) })}

@@ -8,20 +8,21 @@ import { usePeriodReport } from '../hooks/useShare'
 import { fill } from '../utils/progress'
 import { petOf } from '../utils/pet'
 import { weekKeys } from '../utils/share'
+import Loading from '../components/common/Loading'
 
 function PeriodReport({ reportId }: { reportId: number }) {
   const { data, error } = usePeriodReport(reportId)
   const pets = useAllPets()
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
-  if (!data) return <p className="text-mauve">불러오는 중…</p>
+  if (!data) return <Loading />
   return (
     <>
-      <p className="flex flex-wrap items-center gap-2 text-mauve">
+      <p className="flex flex-wrap items-center gap-2 text-muted">
         <PetTag pet={petOf(pets.data, data.petId)} large />
         {data.fromDate} ~ {data.toDate} · 기록 {data.sessionCount}회
       </p>
       <TrendCharts rows={fill(weekKeys(data.fromDate, data.toDate), data.trend)} period="그 주의 월요일" />
-      <p role="note" className="text-xs text-mauve">{data.disclaimer}</p>
+      <p role="note" className="text-xs text-muted">{data.disclaimer}</p>
       <ShareLinks reportId={reportId} />
     </>
   )
@@ -30,7 +31,7 @@ function PeriodReport({ reportId }: { reportId: number }) {
 export default function PeriodReportPage() {
   const reportId = Number(useParams().reportId)
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <Link to={ROUTES.reports} className="back">‹ 전문가 공유</Link>
       <h1 className="title">기간 리포트</h1>
       {Number.isInteger(reportId) && reportId > 0 ? (

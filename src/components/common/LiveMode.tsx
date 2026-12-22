@@ -7,8 +7,8 @@ export default function LiveMode() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="btn-line mt-4 w-full gap-2">
-        <Icon name="camera" className="size-5" />
+      <button type="button" onClick={() => setOpen(true)} className="btn-line mt-7 w-full gap-2">
+        <Icon name="camera" className="size-4.5" />
         실시간으로 보기 (준비 중)
       </button>
       {open && (
