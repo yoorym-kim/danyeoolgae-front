@@ -18,7 +18,7 @@ const center = (points: Point[]): Point => [
 /** 좌표가 0~1이라 배경 크기에 맞춰 그대로 늘어난다. 구역은 번호와 이름으로 구분한다. */
 export default function ZoneCanvas({ background, zones, points, onAddPoint }: Props) {
   return (
-    <div className="relative select-none overflow-hidden rounded-3xl bg-mint-soft">
+    <div className="relative select-none overflow-hidden rounded-3xl bg-plum-soft">
       {background ? (
         <img src={background} alt="구역을 그릴 배경" className="block w-full" draggable={false} />
       ) : (
@@ -35,7 +35,7 @@ export default function ZoneCanvas({ background, zones, points, onAddPoint }: Pr
         }}
       >
         {zones.map((z) => (
-          <polygon key={z.key} points={toSvg(z.polygon)} vectorEffect="non-scaling-stroke" className="fill-mint/40 stroke-plum stroke-2" />
+          <polygon key={z.key} points={toSvg(z.polygon)} vectorEffect="non-scaling-stroke" className="fill-white/40 stroke-plum stroke-2" />
         ))}
         {points.length > 1 && (
           <polyline points={toSvg(points)} vectorEffect="non-scaling-stroke" strokeDasharray="6 4" className="fill-none stroke-coral stroke-3" />

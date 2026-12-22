@@ -62,7 +62,7 @@ export default function NotificationsPage() {
           const name = petName(pets.data, n.petId)
           return (
             <li key={n.notificationId}>
-              <button type="button" onClick={() => open(n)} className={`w-full space-y-1 rounded-3xl border border-line px-5 py-4 text-left transition-colors hover:bg-mint-soft ${n.read ? '' : 'bg-white shadow-card'}`}>
+              <button type="button" onClick={() => open(n)} className={`w-full space-y-1 rounded-3xl border border-line px-5 py-4 text-left transition-colors hover:bg-plum-soft ${n.read ? '' : 'bg-white shadow-card'}`}>
                 <span className="flex justify-between gap-2">
                   <span className="font-semibold">
                     <span aria-hidden="true">{kind.symbol} </span>

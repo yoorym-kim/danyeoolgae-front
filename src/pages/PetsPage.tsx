@@ -22,7 +22,7 @@ export default function PetsPage() {
             {pets.map((p) => (
               <li key={p.petId}>
                 <Link to={generatePath(ROUTES.pet, { petId: String(p.petId) })} className="card card-link flex items-center justify-between gap-3 px-5 py-4">
-                  <span className="flex items-center gap-3 font-medium"><span className="flex size-10 items-center justify-center rounded-full bg-mint"><Icon name="pet" /></span>{p.name}</span>
+                  <span className="flex items-center gap-3 font-medium"><span className="flex size-10 items-center justify-center rounded-full bg-plum-soft"><Icon name="pet" /></span>{p.name}</span>
                   <Icon name="next" className="size-5 text-mauve" />
                 </Link>
               </li>

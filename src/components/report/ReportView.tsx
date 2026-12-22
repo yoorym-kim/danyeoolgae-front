@@ -20,16 +20,16 @@ export default function ReportView({ report, summary, summaryError }: Props) {
 
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto] lg:items-start">
-      <section className="flex flex-wrap items-center gap-5 rounded-4xl bg-plum p-6 text-cream lg:col-start-1 lg:row-start-1">
+      <section className="flex flex-wrap items-center gap-5 on-plum rounded-4xl p-6 lg:col-start-1 lg:row-start-1">
         {!unknown && <ScoreRing value={anxietyIndex} />}
         <div className="min-w-32 flex-1 space-y-2">
           {unknown ? <p className="font-display text-3xl">판단 불가</p> : <p className="font-display text-xl">불안지수</p>}
           <div className="flex flex-wrap items-center gap-2">
             {!unknown && <GradeBadge grade={grade} />}
-            {learning && <span className="rounded-full border border-dashed border-mint px-3 py-1 text-sm">학습 중 · 잠정</span>}
+            {learning && <span className="rounded-full border border-dashed border-mauve px-3 py-1 text-sm">학습 중 · 잠정</span>}
           </div>
           {!unknown && (
-            <p className="text-sm text-mint">
+            <p className="text-sm text-mauve">
               {learning ? '기록이 쌓이기 전에는 일반 기준값과 비교한 잠정 값이에요.' : '이 아이의 평소와 비교한 상대 지표예요.'}
             </p>
           )}
@@ -40,11 +40,11 @@ export default function ReportView({ report, summary, summaryError }: Props) {
         <h2 className="heading">시간 흐름</h2>
         {timing ? (
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl bg-mint-soft p-4">
+            <div className="rounded-2xl bg-plum-soft p-4">
               <dt className="text-mauve">안정까지 걸린 시간</dt>
               <dd className="mt-1 text-base font-bold">{timing.calm}</dd>
             </div>
-            <div className="rounded-2xl bg-mint-soft p-4">
+            <div className="rounded-2xl bg-plum-soft p-4">
               <dt className="text-mauve">불안 신호가 시작된 시점</dt>
               <dd className="mt-1 text-base font-bold">{timing.onset}</dd>
             </div>
@@ -97,7 +97,7 @@ export default function ReportView({ report, summary, summaryError }: Props) {
       <section className="card space-y-3 p-5 lg:col-start-1 lg:row-start-3">
         <h2 className="heading">다음 외출 제안</h2>
         {recommendations.map((r, i) => (
-          <div key={i} className="rounded-2xl bg-mint-soft p-4 text-sm">
+          <div key={i} className="rounded-2xl bg-plum-soft p-4 text-sm">
             <p>{r.text}</p>
             {r.plannedMinutes !== undefined && <p className="mt-1 font-semibold">제안 시간 {r.plannedMinutes}분</p>}
           </div>
