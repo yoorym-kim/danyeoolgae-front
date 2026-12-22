@@ -14,8 +14,8 @@ import { videoError } from '../utils/upload'
 import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
 import { readDuration } from '../utils/video'
 
-const primary = 'w-full rounded-lg bg-amber-500 py-2 font-semibold text-white disabled:opacity-50'
-const secondary = 'w-full rounded-lg border border-gray-300 py-2 text-sm disabled:opacity-50'
+const primary = 'btn w-full'
+const secondary = 'btn-line w-full'
 
 function UploadForm() {
   const begin = useUploadStore((s) => s.begin)
@@ -31,13 +31,13 @@ function UploadForm() {
   // 길이를 읽는 동안 다른 파일을 고르거나 직접 입력하면 늦게 온 제안을 버린다.
   const suggestion = useRef(0)
 
-  if (pets.isLoading || scenes.isLoading) return <p className="mt-4 text-gray-500">불러오는 중…</p>
+  if (pets.isLoading || scenes.isLoading) return <p className="mt-4 text-mauve">불러오는 중…</p>
   const loadError = pets.error ?? scenes.error
-  if (loadError) return <p role="alert" className="mt-4 text-sm text-red-600">{loadError.message}</p>
+  if (loadError) return <p role="alert" className="mt-4 text-sm text-danger">{loadError.message}</p>
   if (!pets.data?.length) {
     return (
-      <p className="mt-4 text-gray-600">
-        먼저 <Link to={ROUTES.pets} className="font-semibold text-amber-600 underline">우리 아이를 등록</Link>해 주세요.
+      <p className="mt-4 text-mauve">
+        먼저 <Link to={ROUTES.pets} className="link">우리 아이를 등록</Link>해 주세요.
       </p>
     )
   }
@@ -69,13 +69,13 @@ function UploadForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 space-y-6">
-      {notice && <p role="status" className="text-sm text-gray-600">{notice}</p>}
+    <form onSubmit={submit} className="card mt-4 space-y-6 p-5">
+      {notice && <p role="status" className="text-sm text-mauve">{notice}</p>}
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-gray-700">영상에 나오는 아이</legend>
+        <legend className="text-sm font-medium text-plum">영상에 나오는 아이</legend>
         {pets.data.map((p) => (
-          <label key={p.petId} className="flex items-center gap-2">
+          <label key={p.petId} className="flex min-h-11 items-center gap-3">
             <input
               type="checkbox"
               checked={selectedPets.includes(p.petId!)}
@@ -90,12 +90,12 @@ function UploadForm() {
 
       <div className="space-y-2">
         {!!scenes.data?.length && (
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-plum">
             촬영한 장면
             <select
               value={selectedScene}
               onChange={(e) => setSceneId(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
+              className="field mt-1"
             >
               {scenes.data.map((s) => (
                 <option key={s.sceneId} value={s.sceneId}>{s.name}</option>
@@ -147,7 +147,7 @@ function ResumeForm({ record }: { record: UploadRecord }) {
   const uploaded = Math.floor((record.parts.length / record.upload.totalParts) * 100)
 
   return (
-    <section className="mt-4 space-y-4">
+    <section className="card mt-4 space-y-4 p-5">
       <p className="break-all">
         올리다 만 영상이 있어요: <strong>{record.fileName}</strong> (약 {uploaded}% 올림)
       </p>
@@ -183,12 +183,12 @@ function AnalysisStatus() {
   const { data, error } = useSessionStatus(sessionId)
 
   return (
-    <section className="mt-4 space-y-4">
+    <section className="card mt-4 space-y-4 p-5">
       <p role="status">{data ? statusText[data.status] : '상태를 확인하는 중…'}</p>
       {data?.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={data.progress ?? 0} />}
-      {error && <p role="alert" className="text-sm text-red-600">상태를 불러오지 못했어요. {error.message}</p>}
+      {error && <p role="alert" className="text-sm text-danger">상태를 불러오지 못했어요. {error.message}</p>}
       {sessionId !== null && (
-        <Link to={generatePath(ROUTES.session, { sessionId: String(sessionId) })} className={`block text-center ${secondary}`}>
+        <Link to={generatePath(ROUTES.session, { sessionId: String(sessionId) })} className={secondary}>
           이 기록 보기
         </Link>
       )}
@@ -208,16 +208,16 @@ function UploadProgress() {
   }[phase as 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'failed']
 
   return (
-    <section className="mt-4 space-y-4">
+    <section className="card mt-4 space-y-4 p-5">
       <p className="break-all font-medium">{fileName}</p>
       <ProgressBar label={label} ratio={uploadedBytes / totalBytes} />
       {phase === 'failed' ? (
         <>
-          <p role="alert" className="text-sm text-red-600">{error}</p>
+          <p role="alert" className="text-sm text-danger">{error}</p>
           <button type="button" onClick={retry} className={primary}>다시 시도</button>
         </>
       ) : (
-        <p className="text-xs text-gray-500">창을 닫으면 멈춰요. 같은 파일을 다시 고르면 이어서 올릴 수 있어요.</p>
+        <p className="text-xs text-mauve">창을 닫으면 멈춰요. 같은 파일을 다시 고르면 이어서 올릴 수 있어요.</p>
       )}
       <button type="button" onClick={cancel} disabled={phase === 'completing' || phase === 'cancelling'} className={secondary}>
         취소
@@ -231,7 +231,7 @@ export default function UploadPage() {
   const resumable = useUploadStore((s) => s.resumable)
   return (
     <main className="mx-auto max-w-md lg:max-w-lg p-6">
-      <h1 className="text-2xl font-bold">영상 올리기</h1>
+      <h1 className="title">영상 올리기</h1>
       {phase === 'done' ? <AnalysisStatus /> : phase !== 'idle' ? <UploadProgress /> : resumable ? <ResumeForm record={resumable} /> : <UploadForm />}
     </main>
   )

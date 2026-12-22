@@ -5,10 +5,14 @@ import { useConfirmedLogout } from '../../hooks/useConfirmedLogout'
 import { useUnreadCount } from '../../hooks/useNotifications'
 import { useUploadStore } from '../../stores/uploadStore'
 import { canLeave, MORE, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
+import Icon from './Icon'
+import Logo from './Logo'
 
-// 아래쪽 메뉴의 현재 위치는 윗선으로, 넓은 화면의 왼쪽 메뉴에서는 왼선으로 표시한다.
+// 현재 위치는 색만이 아니라 굵은 글자와 채운 배경으로도 표시한다.
 const link =
-  'flex h-14 flex-col items-center justify-center whitespace-nowrap border-t-4 border-transparent text-sm text-gray-600 aria-[current]:border-amber-700 aria-[current]:font-bold aria-[current]:text-gray-900 lg:h-12 lg:flex-row lg:justify-start lg:gap-2 lg:border-l-4 lg:border-t-0 lg:px-5'
+  'group flex min-h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-mauve aria-[current]:font-bold aria-[current]:text-plum lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-5 lg:text-base lg:hover:bg-mint-soft lg:aria-[current]:bg-mint'
+const pill = 'flex h-8 w-14 items-center justify-center rounded-full group-aria-[current]:bg-mint lg:h-auto lg:w-auto lg:group-aria-[current]:bg-transparent'
+const uploadPill = 'flex h-8 w-14 items-center justify-center rounded-full bg-coral text-plum lg:h-auto lg:w-auto lg:bg-transparent lg:text-inherit'
 
 /** 로그인 후 화면의 공통 헤더와 메뉴. 메뉴는 좁으면 아래, 1024px부터 왼쪽에 둔다. */
 export default function AppLayout() {
@@ -38,45 +42,57 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="pb-16 lg:pb-0 lg:pl-56">
-      <header className="border-b border-gray-200">
-        <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-6 py-2 lg:max-w-[1100px]">
-          <Link to={ROUTES.home} onClick={guard} className="py-2 text-lg font-bold">다녀올개!</Link>
-          <Link
-            to={ROUTES.notifications}
-            onClick={guard}
-            aria-current={pathname === ROUTES.notifications ? 'page' : undefined}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm aria-[current]:border-gray-900 aria-[current]:font-bold"
-          >
-            <span aria-hidden="true">🔔 </span>알림
-            {!!unread && (
-              <span className="ml-2 rounded-full bg-amber-700 px-2 py-0.5 text-xs font-semibold text-white">읽지 않음 {unread}</span>
-            )}
-          </Link>
-        </div>
+    <div className="pb-20 lg:pb-0 lg:pl-64">
+      <header className="mx-auto flex max-w-md items-center justify-between gap-2 px-6 pt-4 lg:max-w-[1100px] lg:justify-end">
+        <Link to={ROUTES.home} onClick={guard} className="rounded-full py-1 lg:hidden">
+          <Logo />
+        </Link>
+        <Link
+          to={ROUTES.notifications}
+          onClick={guard}
+          aria-current={pathname === ROUTES.notifications ? 'page' : undefined}
+          className="btn-small gap-1.5 border-line aria-[current]:border-plum aria-[current]:bg-mint"
+        >
+          <Icon name="bell" className="size-5" />
+          알림
+          {!!unread && (
+            <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-plum">
+              <span className="sr-only">읽지 않음 </span>
+              {unread}
+            </span>
+          )}
+        </Link>
       </header>
       <Outlet />
-      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-10 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:right-auto lg:top-0 lg:w-56 lg:overflow-y-auto lg:border-r lg:border-t-0 lg:pt-4">
-        <ul className="mx-auto flex max-w-md lg:block">
+      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-10 rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_24px_rgb(52_0_104/0.1)] lg:right-auto lg:top-0 lg:w-64 lg:overflow-y-auto lg:rounded-none lg:rounded-r-4xl lg:p-5 lg:shadow-card">
+        <Link to={ROUTES.home} onClick={guard} className="mb-6 hidden rounded-full px-3 py-2 lg:block">
+          <Logo />
+        </Link>
+        <ul className="mx-auto flex max-w-md px-2 lg:block lg:space-y-1 lg:px-0">
           {NAV.map((tab) => (
             <li key={tab.to} className={tab.to === ROUTES.more ? 'flex-1 lg:hidden' : 'flex-1'}>
               <Link to={tab.to} onClick={guard} aria-current={navCurrent(tab, pathname)} className={link}>
+                <span className={tab.to === ROUTES.upload ? uploadPill : pill}>
+                  <Icon name={tab.icon} />
+                </span>
                 {tab.label}
                 {tab.to === ROUTES.upload && status && <span className="text-[11px] leading-tight">{status}</span>}
               </Link>
             </li>
           ))}
         </ul>
-        <ul className="hidden border-t border-gray-200 lg:block">
+        <ul className="mt-4 hidden space-y-1 border-t border-line pt-4 lg:block">
           {MORE.map((item) => (
             <li key={item.to}>
               <Link to={item.to} onClick={guard} aria-current={navCurrent(item, pathname)} className={link}>
+                <Icon name={item.icon} />
                 {item.label}
               </Link>
             </li>
           ))}
           <li>
             <button type="button" onClick={() => canLeave() && logout()} className={`w-full ${link}`}>
+              <Icon name="logout" />
               로그아웃
             </button>
           </li>

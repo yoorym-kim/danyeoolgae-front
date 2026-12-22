@@ -15,12 +15,14 @@ export default defineConfig({
         description: '외출한 시간을 읽어 주는 반려견 케어 기록',
         lang: 'ko',
         display: 'standalone',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        theme_color: '#fffcf9',
+        background_color: '#fffcf9',
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
       },
     }),
   ],
+  // 작은 글꼴 조각이 CSS에 끼워 넣어져 첫 화면이 무거워지지 않게 한다. 필요한 조각만 따로 받는다.
+  build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
   server: {
     proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: true } },
   },

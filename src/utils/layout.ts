@@ -1,30 +1,32 @@
 import { ROUTES } from '../constants'
+import type { IconName } from '../components/common/Icon'
 import type { UploadPhase } from '../stores/uploadStore'
 
 interface Tab {
   to: string
   label: string
+  icon: IconName
   /** 이 메뉴에 속한 다른 화면 */
   also: string[]
 }
 
 /** 좁은 화면에서는 '더보기' 안에, 넓은 화면에서는 왼쪽 메뉴에 바로 보이는 화면 */
 export const MORE: Tab[] = [
-  { to: ROUTES.pets, label: '우리 아이 관리', also: [] },
-  { to: ROUTES.zones, label: '구역 지정', also: [] },
-  { to: ROUTES.reports, label: '전문가 공유', also: [] },
+  { to: ROUTES.pets, label: '우리 아이 관리', icon: 'pet', also: [] },
+  { to: ROUTES.zones, label: '구역 지정', icon: 'zone', also: [] },
+  { to: ROUTES.reports, label: '전문가 공유', icon: 'share', also: [] },
 ]
 
 export const NAV: Tab[] = [
-  { to: ROUTES.home, label: '홈', also: [] },
-  { to: ROUTES.sessions, label: '기록', also: [] },
-  { to: ROUTES.upload, label: '올리기', also: [] },
-  { to: ROUTES.progress, label: '진척', also: [] },
-  { to: ROUTES.more, label: '더보기', also: MORE.map((m) => m.to) },
+  { to: ROUTES.home, label: '홈', icon: 'home', also: [] },
+  { to: ROUTES.sessions, label: '기록', icon: 'record', also: [] },
+  { to: ROUTES.upload, label: '올리기', icon: 'upload', also: [] },
+  { to: ROUTES.progress, label: '진척', icon: 'trend', also: [] },
+  { to: ROUTES.more, label: '더보기', icon: 'more', also: MORE.map((m) => m.to) },
 ]
 
 /** aria-current 값 */
-export function navCurrent({ to, also }: Tab, pathname: string) {
+export function navCurrent({ to, also }: Pick<Tab, 'to' | 'also'>, pathname: string) {
   if (pathname === to) return 'page' as const
   const inside = [to, ...also].some((base) => base !== ROUTES.home && (pathname === base || pathname.startsWith(`${base}/`)))
   return inside ? ('true' as const) : undefined

@@ -15,6 +15,6 @@ export default function ProtectedRoute() {
   }, [accessToken])
 
   if (accessToken) return <Outlet />
-  if (restoring) return <p className="p-6 text-gray-500">불러오는 중…</p>
+  if (restoring) return <p className="p-6 text-mauve">불러오는 중…</p>
   return <Navigate to={ROUTES.login} replace />
 }

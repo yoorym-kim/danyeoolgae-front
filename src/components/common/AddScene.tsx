@@ -33,11 +33,11 @@ export default function AddScene({ onAdded }: { onAdded: (sceneId: number) => vo
             }}
           />
         </div>
-        <button type="button" onClick={add} disabled={!name.trim() || createScene.isPending} className="rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:opacity-50">
+        <button type="button" onClick={add} disabled={!name.trim() || createScene.isPending} className="btn-small">
           추가
         </button>
       </div>
-      {createScene.error && <p role="alert" className="text-sm text-red-600">{createScene.error.message}</p>}
+      {createScene.error && <p role="alert" className="text-sm text-danger">{createScene.error.message}</p>}
     </>
   )
 }

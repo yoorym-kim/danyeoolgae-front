@@ -9,8 +9,8 @@ function Pet({ petId }: { petId: number }) {
   const { data, error } = usePet(petId)
   const update = useUpdatePet(petId)
   const [editing, setEditing] = useState(false)
-  if (error) return <p role="alert" className="text-sm text-red-600">{error.message}</p>
-  if (!data) return <p className="text-gray-500">불러오는 중…</p>
+  if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
+  if (!data) return <p className="text-mauve">불러오는 중…</p>
   const close = () => {
     update.reset()
     setEditing(false)
@@ -31,16 +31,16 @@ function Pet({ petId }: { petId: number }) {
   }
   return (
     <>
-      <h1 className="text-2xl font-bold">{data.name}</h1>
-      <dl className="divide-y divide-gray-100 rounded-lg border border-gray-200 px-4">
+      <h1 className="title">{data.name}</h1>
+      <dl className="card divide-y divide-line px-5">
         {petRows(data).map((row) => (
           <div key={row.label} className="flex justify-between gap-4 py-3">
-            <dt className="text-gray-600">{row.label}</dt>
+            <dt className="text-mauve">{row.label}</dt>
             <dd className="break-all text-right font-medium">{row.value}</dd>
           </div>
         ))}
       </dl>
-      <button type="button" onClick={() => setEditing(true)} className="w-full rounded-lg border border-amber-500 py-2 font-semibold text-amber-700">
+      <button type="button" onClick={() => setEditing(true)} className="btn-soft w-full">
         수정
       </button>
     </>
@@ -51,11 +51,11 @@ export default function PetPage() {
   const petId = Number(useParams().petId)
   return (
     <main className="mx-auto max-w-md space-y-4 p-6 lg:max-w-lg">
-      <Link to={ROUTES.pets} className="text-sm text-gray-500">← 우리 아이</Link>
+      <Link to={ROUTES.pets} className="back">‹ 우리 아이</Link>
       {Number.isInteger(petId) && petId > 0 ? (
         <Pet key={petId} petId={petId} />
       ) : (
-        <p role="alert" className="text-sm text-red-600">아이를 찾을 수 없어요.</p>
+        <p role="alert" className="text-sm text-danger">아이를 찾을 수 없어요.</p>
       )}
     </main>
   )
