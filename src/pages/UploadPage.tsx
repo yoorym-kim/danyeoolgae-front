@@ -9,6 +9,7 @@ import { useSessionStatus } from '../hooks/useSession'
 import { useUploadStore } from '../stores/uploadStore'
 import type { SessionStatus } from '../types/upload'
 import { videoError } from '../utils/upload'
+import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
 
 const primary = 'w-full rounded-lg bg-amber-500 py-2 font-semibold text-white disabled:opacity-50'
 const secondary = 'w-full rounded-lg border border-gray-300 py-2 text-sm disabled:opacity-50'
@@ -130,6 +131,34 @@ function UploadForm() {
   )
 }
 
+function ResumeForm({ record }: { record: UploadRecord }) {
+  const resume = useUploadStore((s) => s.resume)
+  const discard = useUploadStore((s) => s.discard)
+  const [wrongFile, setWrongFile] = useState(false)
+  const uploaded = Math.floor((record.parts.length / record.upload.totalParts) * 100)
+
+  return (
+    <section className="mt-4 space-y-4">
+      <p className="break-all">
+        올리다 만 영상이 있어요: <strong>{record.fileName}</strong> (약 {uploaded}% 올림)
+      </p>
+      <TextField
+        label="같은 파일을 고르면 이어서 올려요"
+        name="video"
+        type="file"
+        accept="video/mp4,video/quicktime,.mp4,.mov"
+        error={wrongFile ? '올리던 파일과 이름이나 크기가 달라요' : ''}
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          setWrongFile(!!file && !isSameFile(record, file))
+          if (file) resume(file)
+        }}
+      />
+      <button type="button" onClick={discard} className={secondary}>버리고 새로 올리기</button>
+    </section>
+  )
+}
+
 const statusText: Record<SessionStatus, string> = {
   PLANNED: '업로드를 확인하고 있어요',
   ACTIVE: '기록 중이에요',
@@ -174,7 +203,7 @@ function UploadProgress() {
           <button type="button" onClick={retry} className={primary}>다시 시도</button>
         </>
       ) : (
-        <p className="text-xs text-gray-500">다 올라갈 때까지 새로고침하거나 창을 닫지 마세요.</p>
+        <p className="text-xs text-gray-500">창을 닫으면 멈춰요. 같은 파일을 다시 고르면 이어서 올릴 수 있어요.</p>
       )}
       <button type="button" onClick={cancel} disabled={phase === 'completing' || phase === 'cancelling'} className={secondary}>
         취소
@@ -185,6 +214,7 @@ function UploadProgress() {
 
 export default function UploadPage() {
   const phase = useUploadStore((s) => s.phase)
+  const resumable = useUploadStore((s) => s.resumable)
   const active = phase !== 'idle' && phase !== 'done'
 
   useEffect(() => {
@@ -198,7 +228,7 @@ export default function UploadPage() {
     <main className="mx-auto max-w-md p-6">
       <Link to={ROUTES.home} className="text-sm text-gray-500">← 홈</Link>
       <h1 className="mt-2 text-2xl font-bold">영상 올리기</h1>
-      {phase === 'idle' ? <UploadForm /> : phase === 'done' ? <AnalysisStatus /> : <UploadProgress />}
+      {phase === 'done' ? <AnalysisStatus /> : phase !== 'idle' ? <UploadProgress /> : resumable ? <ResumeForm record={resumable} /> : <UploadForm />}
     </main>
   )
 }

@@ -4,17 +4,20 @@ import { createSession } from '../lib/api/sessions'
 import { cancelUpload, completeUpload, getPartUrls, putPart, startUpload } from '../lib/api/upload'
 import type { StartedUpload } from '../types/upload'
 import { uploadParts, videoContentType, withRetry } from '../utils/upload'
+import { isSameFile, loadRecord, removeRecord, saveRecord, type UploadRecord } from '../utils/uploadRecord'
 import { useAuthStore } from './authStore'
 
 export type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'failed' | 'done'
 
 interface Job {
   file: File
-  sceneId: number
-  petIds: number[]
+  /** 새 세션을 만들 때 쓴다. 기록에서 이어 올리는 작업에는 없다. */
+  target?: { sceneId: number; petIds: number[] }
   sessionId?: number
   upload?: StartedUpload
   etags: Map<number, string>
+  /** 저장된 기록에서 가져와 이번에는 올리지 않은 파트 */
+  restored: number[]
 }
 
 interface UploadState {
@@ -25,7 +28,11 @@ interface UploadState {
   sessionId: number | null
   error: string
   notice: string
+  /** 새로고침 전에 올리다 만 업로드 */
+  resumable: UploadRecord | null
   begin: (input: { file: File; sceneId: number; petIds: number[] }) => void
+  resume: (file: File) => void
+  discard: () => Promise<void>
   retry: () => void
   cancel: () => Promise<void>
   reset: () => void
@@ -39,15 +46,34 @@ const initial = {
   sessionId: null,
   error: '',
   notice: '',
+  resumable: null,
 }
 
 // 화면을 벗어나도 업로드가 이어지도록 진행 중인 작업은 컴포넌트 밖에 둔다.
-// 새로고침하면 사라진다(올린 파트를 조회하는 API가 없어 이어 올릴 수 없다).
+// 새로고침하면 작업은 사라지고, 저장한 기록과 같은 파일을 다시 골라 이어 올린다.
 let job: Job | null = null
 let controller: AbortController | null = null
 let running: Promise<void> = Promise.resolve()
 
 const hasCode = (e: unknown, ...codes: string[]) => e instanceof ApiError && codes.includes(e.code)
+
+function persist({ file, sessionId, upload, etags }: Job) {
+  if (sessionId === undefined || !upload) return removeRecord()
+  saveRecord({ sessionId, fileName: file.name, fileSize: file.size, upload, parts: [...etags] })
+}
+
+/** 서버의 업로드를 중단한다. 조각이 남았을 수 있으면 false. */
+async function abortOnServer(sessionId: number) {
+  try {
+    await cancelUpload(sessionId)
+    return true
+  } catch (e) {
+    return hasCode(e, 'UPLOAD_NOT_FOUND', 'INVALID_SESSION_STATE', 'SESSION_NOT_FOUND')
+  }
+}
+
+const cancelNotice = (cleaned: boolean) =>
+  cleaned ? '업로드를 취소했어요' : '업로드는 멈췄지만 서버에 올라간 조각은 정리하지 못했어요'
 
 export const useUploadStore = create<UploadState>((set, get) => {
   async function run(current: Job, signal: AbortSignal) {
@@ -57,7 +83,7 @@ export const useUploadStore = create<UploadState>((set, get) => {
     try {
       update({ phase: 'preparing', error: '', notice: '' })
       if (current.sessionId === undefined) {
-        const s = await createSession({ sceneId: current.sceneId, petIds: current.petIds, mode: 'UPLOAD' })
+        const s = await createSession({ ...current.target!, mode: 'UPLOAD' })
         current.sessionId = s.sessionId
         update({ sessionId: s.sessionId })
       }
@@ -75,6 +101,7 @@ export const useUploadStore = create<UploadState>((set, get) => {
         })
       }
       signal.throwIfAborted()
+      persist(current)
 
       update({ phase: 'uploading' })
       await uploadParts({
@@ -86,6 +113,9 @@ export const useUploadStore = create<UploadState>((set, get) => {
         getUrls: (numbers) => getPartUrls(sessionId, numbers),
         put: putPart,
         onProgress: (uploadedBytes) => update({ uploadedBytes }),
+        onPartDone: () => {
+          if (!signal.aborted) persist(current)
+        },
       })
 
       update({ phase: 'completing' })
@@ -94,13 +124,24 @@ export const useUploadStore = create<UploadState>((set, get) => {
         .map(([partNumber, etag]) => ({ partNumber, etag }))
       // complete는 멱등이라 응답을 못 받아도 다시 보낼 수 있다.
       await withRetry(() => completeUpload(sessionId, parts), signal)
+      if (!signal.aborted) removeRecord()
       update({ phase: 'done' })
     } catch (e) {
       if (signal.aborted) return
-      // 어느 파트가 문제인지 계약에 없으므로 다시 시도할 때 전부 새로 올린다.
-      if (hasCode(e, 'PART_MISSING', 'ETAG_MISMATCH')) current.etags.clear()
+      if (!current.target && hasCode(e, 'SESSION_NOT_FOUND')) {
+        removeRecord()
+        job = null
+        set({ ...initial, notice: '이전 업로드를 찾을 수 없어요. 처음부터 다시 올려 주세요' })
+        return
+      }
+      // 서버가 어느 파트인지 알려 주지 않는다. 기록에서 가져온 파트를 먼저 의심하고, 없으면 전부 새로 올린다.
+      if (hasCode(e, 'ETAG_MISMATCH') && current.restored.length) {
+        current.restored.forEach((n) => current.etags.delete(n))
+      } else if (hasCode(e, 'PART_MISSING', 'ETAG_MISMATCH')) current.etags.clear()
+      if (hasCode(e, 'PART_MISSING', 'ETAG_MISMATCH')) current.restored = []
       if (hasCode(e, 'INVALID_SESSION_STATE', 'SESSION_NOT_FOUND')) current.upload = undefined
       if (hasCode(e, 'SESSION_NOT_FOUND')) current.sessionId = undefined
+      persist(current)
       const error = e instanceof TypeError ? '네트워크 연결을 확인해 주세요' : (e as Error).message
       set({ phase: 'failed', error })
     }
@@ -114,11 +155,31 @@ export const useUploadStore = create<UploadState>((set, get) => {
 
   return {
     ...initial,
+    resumable: loadRecord(),
     begin: ({ file, sceneId, petIds }) => {
       if (get().phase !== 'idle') return
-      job = { file, sceneId, petIds, etags: new Map() }
+      removeRecord()
+      job = { file, target: { sceneId, petIds }, etags: new Map(), restored: [] }
       set({ ...initial, phase: 'preparing', fileName: file.name, totalBytes: file.size })
       launch()
+    },
+    resume: (file) => {
+      const { phase, resumable } = get()
+      if (phase !== 'idle' || !resumable || !isSameFile(resumable, file)) return
+      const { sessionId, upload, parts } = resumable
+      job = { file, sessionId, upload, etags: new Map(parts), restored: parts.map(([n]) => n) }
+      set({ ...initial, phase: 'preparing', sessionId, fileName: file.name, totalBytes: file.size })
+      launch()
+    },
+    discard: async () => {
+      const { phase, resumable } = get()
+      if (phase !== 'idle' || !resumable) return
+      set({ phase: 'cancelling', fileName: resumable.fileName, totalBytes: resumable.fileSize })
+      const cleaned = await abortOnServer(resumable.sessionId)
+      // 그사이 로그아웃했으면 화면 상태는 이미 비워졌다.
+      if (get().phase !== 'cancelling') return
+      removeRecord()
+      set({ ...initial, notice: cancelNotice(cleaned) })
     },
     retry: () => {
       if (get().phase !== 'failed') return
@@ -132,29 +193,22 @@ export const useUploadStore = create<UploadState>((set, get) => {
       controller?.abort()
       await running
       const current = job
-      let notice = '업로드를 취소했어요'
-      if (current?.sessionId !== undefined) {
-        try {
-          await cancelUpload(current.sessionId)
-        } catch (e) {
-          if (!hasCode(e, 'UPLOAD_NOT_FOUND', 'INVALID_SESSION_STATE', 'SESSION_NOT_FOUND')) {
-            notice = '업로드는 멈췄지만 서버에 올라간 조각은 정리하지 못했어요'
-          }
-        }
-      }
+      const cleaned = current?.sessionId === undefined || (await abortOnServer(current.sessionId))
       if (job !== current) return
       job = null
-      set({ ...initial, notice })
+      removeRecord()
+      set({ ...initial, notice: cancelNotice(cleaned) })
     },
     reset: () => {
       controller?.abort()
       job = null
+      removeRecord()
       set(initial)
     },
   }
 })
 
-// 로그아웃하면 이전 사용자의 업로드를 버린다.
+// 로그아웃하면 이전 사용자의 업로드와 기록을 버린다.
 useAuthStore.subscribe((s) => {
-  if (!s.refreshToken && job) useUploadStore.getState().reset()
+  if (!s.refreshToken) useUploadStore.getState().reset()
 })

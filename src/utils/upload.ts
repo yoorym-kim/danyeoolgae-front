@@ -63,6 +63,7 @@ interface UploadPartsOptions {
   getUrls: (partNumbers: number[]) => Promise<PartUrl[]>
   put: (url: string, body: Blob, signal: AbortSignal, onProgress: (loaded: number) => void) => Promise<string>
   onProgress: (uploadedBytes: number) => void
+  onPartDone?: () => void
   delay?: (attempt: number) => Promise<void>
 }
 
@@ -114,6 +115,7 @@ export async function uploadParts(o: UploadPartsOptions) {
           )
           o.etags.set(part, etag)
           done += size(part)
+          o.onPartDone?.()
         } catch (error) {
           failure ??= { error }
           stop.abort()
