@@ -9,8 +9,8 @@ import { toDraft } from '../utils/zones'
 function SceneZones({ sceneId, onDirtyChange }: { sceneId: number; onDirtyChange: (dirty: boolean) => void }) {
   const { data, error } = useZones(sceneId)
   if (data) return <ZoneEditor sceneId={sceneId} initialZones={data.map(toDraft)} onDirtyChange={onDirtyChange} />
-  if (error) return <p role="alert" className="text-sm text-red-600">{error.message}</p>
-  return <p className="text-gray-500">불러오는 중…</p>
+  if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
+  return <p className="text-mauve">불러오는 중…</p>
 }
 
 export default function ZonesPage() {
@@ -30,14 +30,14 @@ export default function ZonesPage() {
 
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
-      <h1 className="text-2xl font-bold">구역 지정</h1>
+      <h1 className="title">구역 지정</h1>
 
-      {scenes.isLoading && <p className="text-gray-500">불러오는 중…</p>}
-      {scenes.error && <p role="alert" className="text-sm text-red-600">{scenes.error.message}</p>}
+      {scenes.isLoading && <p className="text-mauve">불러오는 중…</p>}
+      {scenes.error && <p role="alert" className="text-sm text-danger">{scenes.error.message}</p>}
       {!!scenes.data?.length && (
-        <label className="block text-sm font-medium text-gray-700 lg:max-w-md">
+        <label className="block text-sm font-medium text-plum lg:max-w-md">
           장면
-          <select value={sceneId} onChange={(e) => select(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2">
+          <select value={sceneId} onChange={(e) => select(Number(e.target.value))} className="field mt-1">
             {scenes.data.map((s) => (
               <option key={s.sceneId} value={s.sceneId}>{s.name}</option>
             ))}

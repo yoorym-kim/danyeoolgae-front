@@ -16,6 +16,11 @@
 - 쓴다: React Router, TanStack Query, Zustand, Tailwind, vite-plugin-pwa.
 - 쓰지 않는다: Next.js, 별도 차트·UI 라이브러리(그래프는 직접 만든 컴포넌트를 쓴다). 새 라이브러리는 이유를 이슈나 PR에 적고 추가한다.
 
+## 디자인
+- 색과 공통 모양(`btn`, `btn-soft`, `btn-line`, `btn-small`, `card`, `field`, `chip`, `title`, `heading`)은 `src/index.css`에서만 정한다. 화면에서 Tailwind 기본 색(`gray-500` 등)을 쓰지 않는다.
+- 색 역할: plum 글자·강조 배경, coral 주요 버튼·막대, mint 선택·안정, mauve 보조 글자, cream 바탕. coral 위 글자는 대비 때문에 흰색이 아니라 plum을 쓴다.
+- 상태는 색만으로 구분하지 않고 기호나 글자를 함께 쓴다. 아이콘은 `components/common/Icon`.
+
 ## 규칙
 - API 응답 형식은 `{"code","message","data"}`, 경로는 `/api/v1`. 요청·응답 타입은 백엔드 OpenAPI에서 생성한다(`npm run gen:api`, 백엔드를 `localhost:8080`에 띄운 상태). 생성 파일 `src/types/openapi.d.ts`는 직접 고치지 않는다.
 - 액세스 토큰은 메모리(zustand)에만 둔다. 리프레시 토큰만 localStorage에 두며(서버가 회전·해시 저장), 401이면 한 번만 재발급해 재시도한다.

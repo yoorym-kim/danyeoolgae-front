@@ -9,8 +9,8 @@ import { sessionPath } from '../utils/tracks'
 import { dateTime } from '../utils/report'
 
 const PAGE_SIZE = 20
-const pager = 'rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:opacity-50'
-const select = 'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2'
+const pager = 'btn-small'
+const select = 'field mt-1'
 
 export default function NotificationsPage() {
   const navigate = useNavigate()
@@ -30,10 +30,10 @@ export default function NotificationsPage() {
 
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
-      <h1 className="text-2xl font-bold">알림</h1>
+      <h1 className="title">알림</h1>
 
       <div className="grid grid-cols-2 gap-2 lg:max-w-md">
-        <label className="text-sm font-medium text-gray-700">
+        <label className="text-sm font-medium text-plum">
           종류
           <select value={type} onChange={(e) => { setType(e.target.value); setPage(0) }} className={select}>
             <option value="">전체</option>
@@ -42,7 +42,7 @@ export default function NotificationsPage() {
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium text-gray-700">
+        <label className="text-sm font-medium text-plum">
           읽음
           <select value={status} onChange={(e) => { setStatus(e.target.value as NotificationFilter['status']); setPage(0) }} className={select}>
             <option value="">전체</option>
@@ -52,9 +52,9 @@ export default function NotificationsPage() {
         </label>
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-600">{error.message}</p>}
-      {!data && !error && <p className="text-gray-500">불러오는 중…</p>}
-      {data && !data.items.length && <p className="text-gray-600">알림이 없어요.</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
+      {!data && !error && <p className="text-mauve">불러오는 중…</p>}
+      {data && !data.items.length && <p className="text-mauve">알림이 없어요.</p>}
 
       <ul className="space-y-2">
         {data?.items.map((n) => {
@@ -62,17 +62,20 @@ export default function NotificationsPage() {
           const name = petName(pets.data, n.petId)
           return (
             <li key={n.notificationId}>
-              <button type="button" onClick={() => open(n)} className={`w-full space-y-1 rounded-lg border px-4 py-3 text-left ${n.read ? 'border-gray-200' : 'border-amber-500 bg-amber-50'}`}>
+              <button type="button" onClick={() => open(n)} className={`w-full space-y-1 rounded-3xl border border-line px-5 py-4 text-left transition-colors hover:bg-mint-soft ${n.read ? '' : 'bg-white shadow-card'}`}>
                 <span className="flex justify-between gap-2">
                   <span className="font-semibold">
                     <span aria-hidden="true">{kind.symbol} </span>
                     {kind.label}
                   </span>
-                  <span className="text-xs text-gray-600">{n.read ? '읽음' : '읽지 않음'}</span>
+                  <span className={`flex shrink-0 items-center gap-1.5 text-xs ${n.read ? 'text-mauve' : 'font-semibold'}`}>
+                    {!n.read && <span aria-hidden="true" className="size-2 rounded-full bg-coral" />}
+                    {n.read ? '읽음' : '읽지 않음'}
+                  </span>
                 </span>
                 <span className="block text-sm">{name && <span className="font-medium">{name} · </span>}{kind.message}</span>
-                <span className="block text-xs text-gray-500">{dateTime(n.createdAt)}</span>
-                {kind.disclaimer && <span className="block text-xs text-gray-600">{DISCLAIMER}</span>}
+                <span className="block text-xs text-mauve">{dateTime(n.createdAt)}</span>
+                {kind.disclaimer && <span className="block text-xs text-mauve">{DISCLAIMER}</span>}
               </button>
             </li>
           )
@@ -82,7 +85,7 @@ export default function NotificationsPage() {
       {pages > 1 && (
         <nav className="flex items-center justify-between">
           <button type="button" onClick={() => setPage(page - 1)} disabled={page === 0} className={pager}>이전</button>
-          <span className="text-sm text-gray-500">{page + 1} / {pages}</span>
+          <span className="text-sm text-mauve">{page + 1} / {pages}</span>
           <button type="button" onClick={() => setPage(page + 1)} disabled={isPlaceholderData || page + 1 >= pages} className={pager}>다음</button>
         </nav>
       )}

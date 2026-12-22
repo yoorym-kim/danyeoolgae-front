@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import Logo from '../components/common/Logo'
 import TextField from '../components/common/TextField'
 import { ROUTES } from '../constants'
 import { useSignup } from '../hooks/useAuth'
@@ -29,19 +30,20 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="text-2xl font-bold">회원가입</h1>
-      <form onSubmit={submit} noValidate className="mt-8 space-y-4">
+    <main className="mx-auto max-w-md space-y-6 p-6 lg:pt-16">
+      <Logo />
+      <h1 className="title">회원가입</h1>
+      <form onSubmit={submit} noValidate className="card space-y-5 p-6">
         <TextField label="이메일" name="email" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={touched ? errors.email : ''} />
         <TextField label="비밀번호" name="password" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} error={touched ? errors.password : ''} hint={PASSWORD_HINT} />
         <TextField label="닉네임" name="nickname" autoComplete="nickname" value={form.nickname} onChange={set('nickname')} error={touched ? errors.nickname : ''} />
-        {error && <p role="alert" className="text-sm text-red-600">{error.message}</p>}
-        <button type="submit" disabled={isPending} className="w-full rounded-lg bg-amber-500 py-2 font-semibold text-white disabled:opacity-50">
+        {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
+        <button type="submit" disabled={isPending} className="btn w-full">
           {isPending ? '가입 중…' : '가입하기'}
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-gray-600">
-        이미 계정이 있나요? <Link to={ROUTES.login} className="font-medium text-amber-600">로그인</Link>
+      <p className="text-center text-sm text-mauve">
+        이미 계정이 있나요? <Link to={ROUTES.login} className="link">로그인</Link>
       </p>
     </main>
   )

@@ -1,14 +1,126 @@
+@import "@fontsource/jua/400.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
-/* 노치·홈 표시줄을 피하고, 키보드로 옮긴 초점이 하단 메뉴에 가리지 않게 한다. */
-html {
-  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+/* 색은 여기에서만 정한다. 화면에서는 bg-plum, text-mauve처럼 이름으로 쓴다. */
+@theme {
+  --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: "Jua", "Pretendard Variable", "Malgun Gothic", sans-serif;
+
+  --color-plum: #340068;
+  --color-coral: #ff6978;
+  --color-cream: #fffcf9;
+  --color-mint: #b1ede8;
+  --color-mauve: #6d435a;
+
+  /* 위 다섯 색에서 밝기만 바꾼 색 */
+  --color-coral-soft: #ffe6e8;
+  --color-mint-soft: #e8f9f7;
+  --color-line: #efe4e8;
+  --color-edge: #9a7c8b;
+  --color-danger: #b3203a;
+
+  --shadow-card: 0 1px 2px rgb(52 0 104 / 0.04), 0 8px 24px rgb(52 0 104 / 0.06);
 }
-@media (width >= 64rem) {
+
+@layer base {
+  /* 노치·홈 표시줄을 피하고, 키보드로 옮긴 초점이 하단 메뉴에 가리지 않게 한다. */
   html {
-    scroll-padding-bottom: 0;
+    color-scheme: light;
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-bottom: 0;
+    }
+  }
+  body {
+    @apply bg-cream text-plum;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-plum);
+    outline-offset: 2px;
+  }
+  button,
+  select,
+  [type="checkbox"],
+  [type="radio"],
+  [type="file"] {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  [type="checkbox"] {
+    @apply size-6 shrink-0 appearance-none rounded-lg border border-edge bg-white bg-center bg-no-repeat checked:border-plum checked:bg-plum;
+  }
+  [type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffcf9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 12.5 3.5 3.5L17 9'/%3E%3C/svg%3E");
   }
 }
-body {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+
+/* 여러 화면이 함께 쓰는 모양 */
+@layer components {
+  .title {
+    @apply font-display text-3xl;
+  }
+  .heading {
+    @apply font-display text-lg;
+  }
+  .link {
+    @apply font-semibold text-plum underline decoration-coral decoration-2 underline-offset-4;
+  }
+  .back {
+    @apply inline-block py-1 text-sm font-medium text-mauve hover:text-plum;
+  }
+  .card {
+    @apply rounded-3xl border border-line bg-white shadow-card;
+  }
+  .card-link {
+    @apply transition-colors hover:border-mint hover:bg-mint-soft;
+  }
+  .btn,
+  .btn-soft,
+  .btn-line,
+  .btn-small {
+    @apply inline-flex items-center justify-center rounded-full text-center font-semibold text-plum transition-colors disabled:opacity-50;
+  }
+  .btn,
+  .btn-soft,
+  .btn-line {
+    @apply min-h-12 px-6 py-2.5;
+  }
+  .btn {
+    @apply bg-coral enabled:hover:bg-[#ff8490] [a&]:hover:bg-[#ff8490];
+  }
+  .btn-soft {
+    @apply bg-mint enabled:hover:bg-[#9be5df];
+  }
+  .btn-line,
+  .btn-small {
+    @apply border border-edge bg-white enabled:hover:bg-mint-soft [a&]:hover:bg-mint-soft;
+  }
+  .btn-small {
+    @apply min-h-11 px-4 py-2 text-sm;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-2xl border border-edge bg-white px-4 py-2.5 text-base font-normal text-plum placeholder:text-mauve/70 aria-[invalid=true]:border-danger;
+    @apply file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-plum;
+  }
+  select.field {
+    @apply appearance-none bg-no-repeat pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23340068' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 1.25rem;
+  }
+  /* 라디오 버튼을 알약 모양으로 보여 준다. */
+  .chip {
+    @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border border-edge bg-white px-5 text-sm font-medium has-checked:border-plum has-checked:bg-plum has-checked:font-semibold has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-plum;
+  }
+  .bar {
+    @apply h-3.5 rounded-full bg-coral-soft;
+  }
 }

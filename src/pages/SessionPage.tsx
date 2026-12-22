@@ -25,12 +25,12 @@ function Session({ sessionId }: { sessionId: number }) {
   const summary = useSummary(sessionId, load, multi ? petId : undefined)
   const sessionPets = (pets.data ?? []).filter((p) => petIds.includes(p.petId!))
 
-  const startedAt = session.data && <p className="text-sm text-gray-600">외출 시작 {dateTime(session.data.startedAt)}</p>
+  const startedAt = session.data && <p className="text-sm text-mauve">외출 시작 {dateTime(session.data.startedAt)}</p>
   const unassigned = report.error instanceof ApiError && report.error.code === 'PETS_NOT_ASSIGNED'
 
   if (needsAssignment || unassigned || reassigning) {
-    if (pets.error) return <p role="alert" className="text-sm text-red-600">{pets.error.message}</p>
-    if (!pets.data) return <p className="text-gray-500">불러오는 중…</p>
+    if (pets.error) return <p role="alert" className="text-sm text-danger">{pets.error.message}</p>
+    if (!pets.data) return <p className="text-mauve">불러오는 중…</p>
     return (
       <>
         {startedAt}
@@ -54,38 +54,38 @@ function Session({ sessionId }: { sessionId: number }) {
             <fieldset className="flex flex-wrap gap-2">
               <legend className="sr-only">아이 선택</legend>
               {sessionPets.map((p) => (
-                <label key={p.petId} className="cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-sm has-checked:border-gray-900 has-checked:font-bold">
-                  <input type="radio" name="pet" className="mr-1" checked={p.petId === petId} onChange={() => setParams({ petId: String(p.petId) }, { replace: true })} />
+                <label key={p.petId} className="chip">
+                  <input type="radio" name="pet" className="sr-only" checked={p.petId === petId} onChange={() => setParams({ petId: String(p.petId) }, { replace: true })} />
                   {p.name}
                 </label>
               ))}
             </fieldset>
-            <button type="button" onClick={() => setReassigning(true)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">다시 지정</button>
+            <button type="button" onClick={() => setReassigning(true)} className="btn-small">다시 지정</button>
           </div>
         )}
         {multi && !found ? (
-          <p role="status" className="text-gray-700">이 외출에서 찾지 못했어요.</p>
+          <p role="status" className="text-plum">이 외출에서 찾지 못했어요.</p>
         ) : report.data ? (
           <ReportView report={report.data} summary={summary.data} summaryError={summary.error?.message} />
         ) : error ? (
-          <p role="alert" className="text-sm text-red-600">{error.message}</p>
+          <p role="alert" className="text-sm text-danger">{error.message}</p>
         ) : (
-          <p className="text-gray-500">불러오는 중…</p>
+          <p className="text-mauve">불러오는 중…</p>
         )}
       </>
     )
   }
   if (error) {
-    return <p role="alert" className="text-sm text-red-600">{error.message}</p>
+    return <p role="alert" className="text-sm text-danger">{error.message}</p>
   }
-  if (!session.data) return <p className="text-gray-500">불러오는 중…</p>
+  if (!session.data) return <p className="text-mauve">불러오는 중…</p>
 
   return (
-    <section className="space-y-3">
+    <section className="card space-y-4 p-5">
       {startedAt}
-      <p role="status">{STATUS_LABEL[session.data.status]}</p>
+      <p role="status" className="heading">{STATUS_LABEL[session.data.status]}</p>
       {session.data.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={session.data.progress ?? 0} />}
-      {session.data.status !== 'FAILED' && <p className="text-sm text-gray-500">분석이 끝나면 리포트가 여기에 나타나요.</p>}
+      {session.data.status !== 'FAILED' && <p className="text-sm text-mauve">분석이 끝나면 리포트가 여기에 나타나요.</p>}
     </section>
   )
 }
@@ -94,12 +94,12 @@ export default function SessionPage() {
   const sessionId = Number(useParams().sessionId)
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
-      <Link to={ROUTES.sessions} className="text-sm text-gray-500">← 외출 기록</Link>
-      <h1 className="text-2xl font-bold">세션 리포트</h1>
+      <Link to={ROUTES.sessions} className="back">‹ 외출 기록</Link>
+      <h1 className="title">세션 리포트</h1>
       {Number.isInteger(sessionId) && sessionId > 0 ? (
         <Session key={sessionId} sessionId={sessionId} />
       ) : (
-        <p role="alert" className="text-sm text-red-600">세션을 찾을 수 없어요.</p>
+        <p role="alert" className="text-sm text-danger">세션을 찾을 수 없어요.</p>
       )}
     </main>
   )

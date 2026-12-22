@@ -1,4 +1,5 @@
 import { generatePath, Link } from 'react-router-dom'
+import Icon from '../components/common/Icon'
 import PetForm from '../components/pets/PetForm'
 import { ROUTES } from '../constants'
 import { useCreatePet, usePets } from '../hooks/usePets'
@@ -10,29 +11,29 @@ export default function PetsPage() {
   const { mutate, isPending, error } = useCreatePet()
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-lg p-6">
-      <h1 className="mt-2 text-2xl font-bold">우리 아이</h1>
+    <main className="mx-auto max-w-md space-y-4 p-6 lg:max-w-lg">
+      <h1 className="title">우리 아이</h1>
 
-      <section className="mt-4">
+      <section>
         {isLoading ? (
-          <p className="text-gray-500">불러오는 중…</p>
+          <p className="text-mauve">불러오는 중…</p>
         ) : pets && pets.length > 0 ? (
           <ul className="space-y-2">
             {pets.map((p) => (
               <li key={p.petId}>
-                <Link to={generatePath(ROUTES.pet, { petId: String(p.petId) })} className="flex justify-between gap-2 rounded-lg border border-gray-200 px-4 py-3">
-                  <span>🐶 {p.name}</span>
-                  <span aria-hidden="true" className="text-gray-400">›</span>
+                <Link to={generatePath(ROUTES.pet, { petId: String(p.petId) })} className="card card-link flex items-center justify-between gap-3 px-5 py-4">
+                  <span className="flex items-center gap-3 font-medium"><span className="flex size-10 items-center justify-center rounded-full bg-mint"><Icon name="pet" /></span>{p.name}</span>
+                  <Icon name="next" className="size-5 text-mauve" />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-gray-500">아직 등록된 아이가 없어요. 아래에서 등록해 주세요.</p>
+          <p className="text-mauve">아직 등록된 아이가 없어요. 아래에서 등록해 주세요.</p>
         )}
       </section>
 
-      <div className="mt-8">
+      <div className="pt-2">
         <PetForm
           title="반려견 등록"
           note="현재는 강아지만 등록할 수 있어요."
