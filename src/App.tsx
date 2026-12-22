@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import MorePage from './pages/MorePage'
 import NotFoundPage from './pages/NotFoundPage'
 import NotificationsPage from './pages/NotificationsPage'
+import PetPage from './pages/PetPage'
 import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
 import ProgressPage from './pages/ProgressPage'
@@ -28,6 +29,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path={ROUTES.home} element={<HomePage />} />
           <Route path={ROUTES.pets} element={<PetsPage />} />
+          <Route path={ROUTES.pet} element={<PetPage />} />
           <Route path={ROUTES.upload} element={<UploadPage />} />
           <Route path={ROUTES.zones} element={<ZonesPage />} />
           <Route path={ROUTES.sessions} element={<SessionsPage />} />

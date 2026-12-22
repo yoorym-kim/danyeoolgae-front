@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createPet, getProgress, listPets } from '../lib/api/pets'
+import { createPet, getPet, getProgress, listPets } from '../lib/api/pets'
 import type { ProgressUnit } from '../types/report'
 
 export const PETS_KEY = ['pets'] as const
 
 export const usePets = () => useQuery({ queryKey: PETS_KEY, queryFn: listPets })
+
+export const usePet = (petId: number) =>
+  useQuery({ queryKey: [...PETS_KEY, petId], queryFn: () => getPet(petId) })
 
 export function useCreatePet() {
   const qc = useQueryClient()
