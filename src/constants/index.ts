@@ -4,4 +4,5 @@ export const ROUTES = {
   home: '/',
   login: '/login',
   signup: '/signup',
+  pets: '/pets',
 } as const

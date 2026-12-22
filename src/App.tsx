@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import { ROUTES } from './constants'
 import HomePage from './pages/HomePage'
+import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 
@@ -12,6 +13,7 @@ export default function App() {
       <Route path={ROUTES.signup} element={<SignupPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path={ROUTES.home} element={<HomePage />} />
+        <Route path={ROUTES.pets} element={<PetsPage />} />
       </Route>
     </Routes>
   )
