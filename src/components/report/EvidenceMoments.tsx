@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useEvidence } from '../../hooks/useSession'
 import type { EvidenceMoment } from '../../types/report'
 import { clock, REASON_LABEL } from '../../utils/report'
+import { shortDate } from '../../utils/progress'
 import Icon from '../common/Icon'
 
 const frame = 'aspect-video w-full bg-plum object-cover'
@@ -86,7 +87,11 @@ export default function EvidenceMoments({ sessionId, petId }: { sessionId: numbe
         <p className="text-sm text-mauve">따로 짚어 볼 장면이 없었어요.</p>
       ) : (
         <>
-          <p className="text-xs text-mauve">장면을 누르면 그 구간의 영상이 재생돼요.</p>
+          <p className="text-xs text-mauve">
+            {data.videoDeleted
+              ? '보관 기간이 지나 영상과 캡처를 지웠어요. 분석 결과는 그대로 볼 수 있어요.'
+              : `장면을 누르면 그 구간의 영상이 재생돼요. 영상은 ${shortDate(data.videoExpiresAt.slice(0, 10))}에 지워져요.`}
+          </p>
           <ul className={`grid gap-4 sm:grid-cols-2 ${data.moments.length > 2 ? 'lg:grid-cols-3' : ''}`}>
             {data.moments.map((m) => <Moment key={`${m.startSec}-${m.endSec}`} moment={m} videoUrl={data.videoUrl} />)}
           </ul>

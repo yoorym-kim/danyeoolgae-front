@@ -350,7 +350,7 @@ export interface paths {
         get: operations["me"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["withdraw"];
         options?: never;
         head?: never;
         patch: operations["update"];
@@ -826,7 +826,25 @@ export interface components {
             /** Format: int32 */
             sessionCount: number;
         };
+        ApiResponseStartResponse: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["StartResponse"];
+        };
         JsonNode: Record<string, never>;
+        StartResponse: {
+            /** Format: int64 */
+            sessionId?: number;
+            /** @enum {string} */
+            status?: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
+            /** Format: int32 */
+            petCount?: number;
+            zones?: components["schemas"]["WorkerZone"][];
+        };
+        WorkerZone: {
+            name?: string;
+            polygon?: components["schemas"]["JsonNode"];
+        };
         ResultRequest: {
             idempotencyKey: string;
             modelVersion: string;
@@ -1150,8 +1168,15 @@ export interface components {
             snapshotUrl: string | null;
         };
         SessionEvidence: {
-            /** @description 외출 영상 주소(1시간 유효) */
+            /** @description 외출 영상 주소(1시간 유효). 보관 기간이 지나 지웠으면 null */
             videoUrl: string | null;
+            /**
+             * Format: date-time
+             * @description 영상과 캡처를 지우는(또는 지운) 시각. 한국 시각
+             */
+            videoExpiresAt: string;
+            /** @description 보관 기간이 지나 영상과 캡처를 지웠다 */
+            videoDeleted: boolean;
             moments: components["schemas"]["EvidenceMoment"][];
         };
         ApiResponseListEvent: {
@@ -1329,6 +1354,9 @@ export interface components {
             data?: {
                 [key: string]: string;
             };
+        };
+        Withdraw: {
+            password: string;
         };
     };
     responses: never;
@@ -1884,7 +1912,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseStartResponse"];
                 };
             };
         };
@@ -2057,6 +2085,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMe"];
+                };
+            };
+        };
+    };
+    withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Withdraw"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };

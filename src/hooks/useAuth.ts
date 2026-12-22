@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { withdraw } from '../lib/api/users'
 import { login, logout, signup } from '../lib/api/auth'
 import { useAuthStore } from '../stores/authStore'
 import type { LoginRequest } from '../types/auth'
@@ -28,4 +29,10 @@ export function useLogout() {
     },
     onSettled: clear,
   })
+}
+
+/** 탈퇴하면 서버가 토큰을 모두 폐기하므로 로컬에서도 바로 비운다. 로그인 화면으로는 ProtectedRoute가 보낸다. */
+export function useWithdraw() {
+  const clear = useAuthStore((s) => s.clear)
+  return useMutation({ mutationFn: withdraw, onSuccess: clear })
 }

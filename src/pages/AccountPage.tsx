@@ -1,0 +1,23 @@
+import DataPolicy from '../components/account/DataPolicy'
+import Withdraw from '../components/account/Withdraw'
+import { useMe } from '../hooks/useMe'
+
+export default function AccountPage() {
+  const { data } = useMe()
+  return (
+    <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-lg">
+      <h1 className="title">내 계정</h1>
+      {data?.nickname && (
+        <section className="card p-5">
+          <h2 className="text-sm text-mauve">닉네임</h2>
+          <p className="font-semibold">{data.nickname}</p>
+        </section>
+      )}
+      <section className="card space-y-3 p-5">
+        <h2 className="heading">영상과 개인정보 보관</h2>
+        <DataPolicy />
+      </section>
+      <Withdraw />
+    </main>
+  )
+}

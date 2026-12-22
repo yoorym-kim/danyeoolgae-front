@@ -1,0 +1,13 @@
+import { ACCOUNT_DAYS, VIDEO_DAYS } from '../../constants'
+
+/** 영상과 개인정보를 어떻게 보관하고 지우는지. 가입 화면과 내 계정이 함께 쓴다. */
+export default function DataPolicy() {
+  return (
+    <ul className="list-disc space-y-1 pl-5 text-sm">
+      <li>이메일, 닉네임, 아이 정보와 올린 영상을 불안지수 리포트를 만드는 데 써요.</li>
+      <li>영상과 캡처 화면은 올린 지 {VIDEO_DAYS}일이 지나면 지워요. 분석 결과와 리포트는 남아요.</li>
+      <li>탈퇴하면 영상과 사진은 바로, 계정과 기록은 {ACCOUNT_DAYS}일 뒤에 지워요.</li>
+      <li>영상에 사람이 나오면 그대로 저장돼요. 함께 사는 사람에게 미리 알려 주세요.</li>
+    </ul>
+  )
+}
