@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update"];
+        trace?: never;
+    };
     "/api/v1/users/me/notifications": {
         parameters: {
             query?: never;
@@ -460,22 +476,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["alerts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pets/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["detail_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -719,9 +719,9 @@ export interface components {
         };
         PetSummary: {
             /** Format: int64 */
-            petId?: number;
-            name?: string;
-            species?: string;
+            petId: number;
+            name: string;
+            species: string;
         };
         CreateReport: {
             /** Format: date */
@@ -793,6 +793,33 @@ export interface components {
         LoginRequest: {
             email: string;
             password: string;
+        };
+        UpdatePetRequest: {
+            name?: string;
+            breed?: string;
+            /** Format: date */
+            birthDate?: string;
+            weightKg?: number;
+            neutered?: boolean;
+        };
+        ApiResponsePetDetail: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PetDetail"];
+        };
+        PetDetail: {
+            /** Format: int64 */
+            petId: number;
+            name: string;
+            species: string;
+            breed: string | null;
+            /** Format: date */
+            birthDate: string | null;
+            /** Format: int32 */
+            ageYears: number | null;
+            weightKg: number | null;
+            neutered: boolean | null;
+            photoKey: string | null;
         };
         ApiResponseNotificationPage: {
             code?: string;
@@ -1155,25 +1182,6 @@ export interface components {
             code?: string;
             message?: string;
             data?: components["schemas"]["AlertPage"];
-        };
-        ApiResponsePetDetail: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["PetDetail"];
-        };
-        PetDetail: {
-            /** Format: int64 */
-            petId?: number;
-            name?: string;
-            species?: string;
-            breed?: string;
-            /** Format: date */
-            birthDate?: string;
-            /** Format: int32 */
-            ageYears?: number;
-            weightKg?: number;
-            neutered?: boolean;
-            photoKey?: string;
         };
         ApiResponseHouseholdDto: {
             code?: string;
@@ -1844,6 +1852,54 @@ export interface operations {
             };
         };
     };
+    detail_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePetDetail"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePetRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePetDetail"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: {
@@ -2077,28 +2133,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAlertPage"];
-                };
-            };
-        };
-    };
-    detail_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponsePetDetail"];
                 };
             };
         };
