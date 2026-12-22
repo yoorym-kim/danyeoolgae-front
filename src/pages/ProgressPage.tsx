@@ -4,7 +4,8 @@ import ColumnChart from '../components/report/ColumnChart'
 import { ROUTES } from '../constants'
 import { usePets, useProgress } from '../hooks/usePets'
 import type { ProgressPoint, ProgressUnit } from '../types/report'
-import { buckets, fill, isoDate, shortDate, WINDOW } from '../utils/progress'
+import { toKst } from '../utils/kst'
+import { buckets, fill, shortDate, WINDOW } from '../utils/progress'
 import { duration, percent } from '../utils/report'
 
 const units: { value: ProgressUnit; label: string }[] = [
@@ -13,9 +14,9 @@ const units: { value: ProgressUnit; label: string }[] = [
 ]
 
 function Charts({ petId, unit }: { petId: number; unit: ProgressUnit }) {
-  const [today] = useState(() => new Date())
-  const keys = buckets(unit, today)
-  const { data, error } = useProgress(petId, keys[0], isoDate(today), unit)
+  const [now] = useState(() => Date.now())
+  const keys = buckets(unit, now)
+  const { data, error } = useProgress(petId, keys[0], toKst(now).slice(0, 10), unit)
 
   if (error) return <p role="alert" className="text-sm text-red-600">{error.message}</p>
   if (!data) return <p className="text-gray-500">불러오는 중…</p>

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../lib/api/client'
+import { createSession } from '../lib/api/sessions'
 import * as upload from '../lib/api/upload'
 import { loadRecord, saveRecord, type UploadRecord } from '../utils/uploadRecord'
 
@@ -65,8 +66,9 @@ describe('업로드 이어 올리기', () => {
       return `etag-${url}`
     })
     const store = await load()
-    store.getState().begin({ file, sceneId: 1, petIds: [1] })
+    store.getState().begin({ file, sceneId: 1, petIds: [1], startedAt: '2026-12-22T09:00:00' })
     await settled(store, 'failed')
+    expect(createSession).toHaveBeenCalledWith({ sceneId: 1, petIds: [1], startedAt: '2026-12-22T09:00:00', mode: 'UPLOAD' })
     expect(loadRecord()).toMatchObject({ sessionId: 7, fileName: 'walk.mp4', fileSize: 25 })
     expect(loadRecord()?.parts.map(([n]) => n).sort()).toEqual([1, 2])
 
@@ -83,6 +85,7 @@ describe('업로드 이어 올리기', () => {
 
     store.getState().resume(file)
     await settled(store, 'done')
+    expect(createSession).not.toHaveBeenCalled()
     expect(upload.startUpload).not.toHaveBeenCalled()
     expect(uploadedParts()).toEqual(['u2', 'u3'])
     expect(upload.completeUpload).toHaveBeenCalledWith(3, [

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { generatePath, Link } from 'react-router-dom'
 import AddScene from '../components/common/AddScene'
 import ProgressBar from '../components/common/ProgressBar'
@@ -9,8 +9,10 @@ import { useScenes } from '../hooks/useScenes'
 import { useSessionStatus } from '../hooks/useSession'
 import { useUploadStore } from '../stores/uploadStore'
 import type { SessionStatus } from '../types/upload'
+import { fromKst, startedAtError, suggestStartedAt, toKst, toKstInput } from '../utils/kst'
 import { videoError } from '../utils/upload'
 import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
+import { readDuration } from '../utils/video'
 
 const primary = 'w-full rounded-lg bg-amber-500 py-2 font-semibold text-white disabled:opacity-50'
 const secondary = 'w-full rounded-lg border border-gray-300 py-2 text-sm disabled:opacity-50'
@@ -23,6 +25,11 @@ function UploadForm() {
   const [petIds, setPetIds] = useState<number[]>([])
   const [sceneId, setSceneId] = useState<number>()
   const [file, setFile] = useState<File>()
+  const [startedAt, setStartedAt] = useState('')
+  const [estimated, setEstimated] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+  // 길이를 읽는 동안 다른 파일을 고르거나 직접 입력하면 늦게 온 제안을 버린다.
+  const suggestion = useRef(0)
 
   if (pets.isLoading || scenes.isLoading) return <p className="mt-4 text-gray-500">불러오는 중…</p>
   const loadError = pets.error ?? scenes.error
@@ -39,11 +46,26 @@ function UploadForm() {
   const selectedPets = petIds.length ? petIds : pets.data.length === 1 ? [pets.data[0].petId!] : []
   const selectedScene = sceneId ?? scenes.data?.[0]?.sceneId
   const fileError = file ? videoError(file) : ''
+  const timeError = startedAt ? startedAtError(startedAt, now) : ''
+
+  const pickFile = async (picked: File | undefined) => {
+    const request = ++suggestion.current
+    setFile(picked)
+    setStartedAt('')
+    setEstimated(false)
+    if (!picked || videoError(picked)) return
+    const duration = await readDuration(picked)
+    if (request !== suggestion.current) return
+    setNow(Date.now())
+    setStartedAt(suggestStartedAt(picked.lastModified, duration))
+    setEstimated(true)
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!file || fileError || !selectedScene || !selectedPets.length) return
-    begin({ file, sceneId: selectedScene, petIds: selectedPets })
+    if (startedAtError(startedAt, Date.now())) return setNow(Date.now())
+    begin({ file, sceneId: selectedScene, petIds: selectedPets, startedAt: toKst(fromKst(startedAt)) })
   }
 
   return (
@@ -91,10 +113,27 @@ function UploadForm() {
         accept="video/mp4,video/quicktime,.mp4,.mov"
         hint="mp4·mov, 최대 5GB"
         error={fileError}
-        onChange={(e) => setFile(e.target.files?.[0])}
+        onChange={(e) => void pickFile(e.target.files?.[0])}
       />
 
-      <button type="submit" disabled={!file || !!fileError || !selectedScene || !selectedPets.length} className={primary}>
+      <TextField
+        label="외출 시작 시각 (한국 시각)"
+        name="startedAt"
+        type="datetime-local"
+        required
+        max={toKstInput(now)}
+        value={startedAt}
+        error={timeError}
+        hint={estimated ? '파일 정보로 추정한 값이에요. 맞는지 확인하고 다르면 고쳐 주세요.' : '영상을 고르면 추정한 시각을 채워 드려요.'}
+        onChange={(e) => {
+          suggestion.current++
+          setEstimated(false)
+          setNow(Date.now())
+          setStartedAt(e.target.value)
+        }}
+      />
+
+      <button type="submit" disabled={!file || !!fileError || !startedAt || !!timeError || !selectedScene || !selectedPets.length} className={primary}>
         올리기
       </button>
     </form>

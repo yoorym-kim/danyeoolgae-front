@@ -5,14 +5,14 @@ const point = { sessions: 1, avgAnxietyOnsetSec: null, avgAnxietyIndex: 30, stab
 
 describe('R006 주간 진척', () => {
   it('R006 주 단위는 이번 주를 포함한 월요일 8개다', () => {
-    const keys = buckets('WEEK', new Date(2026, 11, 27)) // 일요일
+    const keys = buckets('WEEK', Date.parse('2026-12-27T23:30:00+09:00')) // 일요일
     expect(keys).toHaveLength(8)
     expect(keys[0]).toBe('2026-11-02')
     expect(keys.at(-1)).toBe('2026-12-21')
   })
 
   it('R006 일 단위는 해를 넘겨도 이어진다', () => {
-    const keys = buckets('DAY', new Date(2027, 0, 2))
+    const keys = buckets('DAY', Date.parse('2027-01-02T00:30:00+09:00')) // UTC로는 1월 1일
     expect(keys).toHaveLength(14)
     expect(keys[0]).toBe('2026-12-20')
     expect(keys.at(-1)).toBe('2027-01-02')

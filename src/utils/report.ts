@@ -1,5 +1,6 @@
 import type { Grade, MetricName } from '../types/report'
 import type { SessionStatus } from '../types/upload'
+import { fromKst } from './kst'
 
 // 색만으로 구분하지 않도록 기호와 글자를 함께 쓴다.
 export const GRADES: Record<Grade, { symbol: string; label: string; className: string }> = {
@@ -45,5 +46,5 @@ export function deltaText(delta: number | null) {
 
 export function dateTime(value: string | undefined) {
   if (!value) return ''
-  return new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+  return new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' }).format(fromKst(value))
 }

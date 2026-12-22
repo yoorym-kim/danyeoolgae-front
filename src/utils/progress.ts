@@ -1,20 +1,18 @@
 import type { ProgressPoint, ProgressUnit } from '../types/report'
+import { toKst } from './kst'
 
 export const WINDOW: Record<ProgressUnit, number> = { WEEK: 8, DAY: 14 }
 
-/** 현지 날짜를 YYYY-MM-DD로. toISOString은 UTC라 날짜가 밀릴 수 있다. */
-export const isoDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-/** 오늘까지의 모든 구간 시작일. 주 단위는 월요일부터다. */
-export function buckets(unit: ProgressUnit, today: Date) {
+/** 오늘(한국 날짜)까지의 모든 구간 시작일. 주 단위는 월요일부터다. */
+export function buckets(unit: ProgressUnit, now: number) {
   const step = unit === 'WEEK' ? 7 : 1
-  const last = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  if (unit === 'WEEK') last.setDate(last.getDate() - ((last.getDay() + 6) % 7))
+  // 한국 날짜를 UTC 자정으로 두고 계산하면 기기 시간대의 영향이 없다.
+  const last = new Date(`${toKst(now).slice(0, 10)}T00:00:00Z`)
+  if (unit === 'WEEK') last.setUTCDate(last.getUTCDate() - ((last.getUTCDay() + 6) % 7))
   return Array.from({ length: WINDOW[unit] }, (_, i) => {
     const d = new Date(last)
-    d.setDate(d.getDate() - (WINDOW[unit] - 1 - i) * step)
-    return isoDate(d)
+    d.setUTCDate(d.getUTCDate() - (WINDOW[unit] - 1 - i) * step)
+    return d.toISOString().slice(0, 10)
   })
 }
 

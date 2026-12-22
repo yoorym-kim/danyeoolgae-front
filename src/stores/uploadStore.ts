@@ -12,7 +12,7 @@ export type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'completing' | 'c
 interface Job {
   file: File
   /** 새 세션을 만들 때 쓴다. 기록에서 이어 올리는 작업에는 없다. */
-  target?: { sceneId: number; petIds: number[] }
+  target?: { sceneId: number; petIds: number[]; startedAt: string }
   sessionId?: number
   upload?: StartedUpload
   etags: Map<number, string>
@@ -30,7 +30,7 @@ interface UploadState {
   notice: string
   /** 새로고침 전에 올리다 만 업로드 */
   resumable: UploadRecord | null
-  begin: (input: { file: File; sceneId: number; petIds: number[] }) => void
+  begin: (input: { file: File; sceneId: number; petIds: number[]; startedAt: string }) => void
   resume: (file: File) => void
   discard: () => Promise<void>
   retry: () => void
@@ -156,10 +156,10 @@ export const useUploadStore = create<UploadState>((set, get) => {
   return {
     ...initial,
     resumable: loadRecord(),
-    begin: ({ file, sceneId, petIds }) => {
+    begin: ({ file, sceneId, petIds, startedAt }) => {
       if (get().phase !== 'idle') return
       removeRecord()
-      job = { file, target: { sceneId, petIds }, etags: new Map(), restored: [] }
+      job = { file, target: { sceneId, petIds, startedAt }, etags: new Map(), restored: [] }
       set({ ...initial, phase: 'preparing', fileName: file.name, totalBytes: file.size })
       launch()
     },
