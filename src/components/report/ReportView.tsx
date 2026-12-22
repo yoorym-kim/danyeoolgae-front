@@ -1,7 +1,7 @@
-import { generatePath, Link } from 'react-router-dom'
-import { ROUTES } from '../../constants'
+import { Link } from 'react-router-dom'
 import type { Report, Summary } from '../../types/report'
 import { deltaText, timingTexts } from '../../utils/report'
+import { sessionPath } from '../../utils/tracks'
 import GradeBadge from './GradeBadge'
 import MetricBars from './MetricBars'
 import ZoneStayBars from './ZoneStayBars'
@@ -90,7 +90,7 @@ export default function ReportView({ report, summary, summaryError }: Props) {
                   <li key={c.zone}>{c.zone}: {c.note}</li>
                 ))}
               </ul>
-              <Link to={generatePath(ROUTES.session, { sessionId: String(comparison.previousSessionId) })} className="text-sm text-amber-700 underline">
+              <Link to={sessionPath(comparison.previousSessionId, report.petId)} className="text-sm text-amber-700 underline">
                 이전 기록 보기
               </Link>
             </>

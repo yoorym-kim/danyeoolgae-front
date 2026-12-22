@@ -2,7 +2,7 @@ import { useQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { generatePath, Link } from 'react-router-dom'
 import ColumnChart from '../components/report/ColumnChart'
-import GradeBadge from '../components/report/GradeBadge'
+import SessionGrades from '../components/report/SessionGrades'
 import { ROUTES } from '../constants'
 import { usePets, useProgress } from '../hooks/usePets'
 import { useScenes } from '../hooks/useScenes'
@@ -45,6 +45,7 @@ function FirstSteps() {
 
 function LatestSession() {
   const { data, error } = useSessions(0)
+  const pets = usePets()
   if (error) return <p role="alert" className="text-sm text-red-600">{error.message}</p>
   if (!data) return <p className="text-gray-500">불러오는 중…</p>
   const latest = latestSession(data.items)
@@ -57,7 +58,7 @@ function LatestSession() {
           <span className="block font-medium">{dateTime(latest.startedAt)}</span>
           <span className="text-sm text-gray-500">{latest.status && STATUS_LABEL[latest.status]}</span>
         </span>
-        <GradeBadge grade={latest.grade} />
+        <SessionGrades session={latest} pets={pets.data} />
       </Link>
     </section>
   )
