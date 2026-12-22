@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { generatePath, Link } from 'react-router-dom'
+import LiveMode from '../components/common/LiveMode'
 import ProgressBar from '../components/common/ProgressBar'
 import SceneSelect from '../components/common/SceneSelect'
 import Spinner from '../components/common/Spinner'
@@ -222,7 +223,7 @@ export default function UploadPage() {
   return (
     <main className="mx-auto max-w-md lg:max-w-lg p-6">
       <h1 className="title">영상 올리기</h1>
-      {phase === 'done' ? <AnalysisStatus /> : phase !== 'idle' ? <UploadProgress /> : resumable ? <ResumeForm record={resumable} /> : <UploadForm />}
+      {phase === 'done' ? <AnalysisStatus /> : phase !== 'idle' ? <UploadProgress /> : resumable ? <ResumeForm record={resumable} /> : <><UploadForm /><LiveMode /></>}
     </main>
   )
 }

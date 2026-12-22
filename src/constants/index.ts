@@ -1,8 +1,13 @@
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
 
+/** 안내 문구에 쓰는 보관 기간(일). 서버의 VIDEO_RETENTION_DAYS, DataCleanup.ACCOUNT_DAYS와 같게 둔다. */
+export const VIDEO_DAYS = 30
+export const ACCOUNT_DAYS = 30
+
 export const ROUTES = {
   home: '/',
   more: '/more',
+  account: '/account',
   login: '/login',
   signup: '/signup',
   welcome: '/welcome',

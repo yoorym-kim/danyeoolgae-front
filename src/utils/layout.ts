@@ -16,6 +16,7 @@ export const MORE: Tab[] = [
   { to: ROUTES.pets, label: '우리 아이 관리', icon: 'pet', also: [] },
   { to: ROUTES.zones, label: '구역 지정', icon: 'zone', also: [] },
   { to: ROUTES.reports, label: '전문가 공유', icon: 'share', also: [] },
+  { to: ROUTES.account, label: '내 계정', icon: 'account', also: [] },
 ]
 
 export const NAV: Tab[] = [

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import DataPolicy from '../components/account/DataPolicy'
 import AuthLayout from '../components/common/AuthLayout'
 import Logo from '../components/common/Logo'
 import TextField from '../components/common/TextField'
@@ -48,6 +49,10 @@ export default function SignupPage() {
           {isPending ? '가입 중…' : '가입하기'}
         </button>
       </form>
+      <section className="space-y-2 text-mauve">
+        <h2 className="text-sm font-semibold">영상과 개인정보는 이렇게 보관해요</h2>
+        <DataPolicy />
+      </section>
       <p className="text-center text-sm text-mauve">
         이미 계정이 있나요? <Link to={ROUTES.login} className="link">로그인</Link>
       </p>

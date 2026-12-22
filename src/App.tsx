@@ -4,6 +4,7 @@ import ProtectedRoute from './components/common/ProtectedRoute'
 import OnboardingGate from './components/onboarding/OnboardingGate'
 import { ROUTES } from './constants'
 import HomePage from './pages/HomePage'
+import AccountPage from './pages/AccountPage'
 import MorePage from './pages/MorePage'
 import NotFoundPage from './pages/NotFoundPage'
 import NotificationsPage from './pages/NotificationsPage'
@@ -42,6 +43,7 @@ export default function App() {
             <Route path={ROUTES.report} element={<PeriodReportPage />} />
             <Route path={ROUTES.notifications} element={<NotificationsPage />} />
             <Route path={ROUTES.progress} element={<ProgressPage />} />
+            <Route path={ROUTES.account} element={<AccountPage />} />
             <Route path={ROUTES.more} element={<MorePage />} />
           </Route>
         </Route>
