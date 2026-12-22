@@ -1,14 +1,21 @@
 import { generatePath, Link } from 'react-router-dom'
 import { ROUTES } from '../../constants'
-import type { Report } from '../../types/report'
-import { deltaText } from '../../utils/report'
+import type { Report, Summary } from '../../types/report'
+import { deltaText, timingTexts } from '../../utils/report'
 import GradeBadge from './GradeBadge'
 import MetricBars from './MetricBars'
 import ZoneStayBars from './ZoneStayBars'
 
-export default function ReportView({ report }: { report: Report }) {
+interface Props {
+  report: Report
+  summary?: Summary
+  summaryError?: string
+}
+
+export default function ReportView({ report, summary, summaryError }: Props) {
   const { grade, anxietyIndex, learning, charts, comparison, recommendations, disclaimer } = report
   const unknown = grade === 'UNKNOWN' || anxietyIndex === null
+  const timing = summary && timingTexts(summary.metrics, summary.grade)
 
   return (
     <div className="space-y-6">
@@ -31,6 +38,27 @@ export default function ReportView({ report }: { report: Report }) {
             {learning ? '기록이 쌓이기 전에는 일반 기준값과 비교한 잠정 값이에요.' : '이 아이의 평소와 비교한 상대 지표예요.'}
           </p>
         )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">시간 흐름</h2>
+        {timing ? (
+          <dl className="space-y-2 text-sm">
+            <div>
+              <dt className="text-gray-600">안정까지 걸린 시간</dt>
+              <dd className="font-semibold">{timing.calm}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-600">불안 신호가 시작된 시점</dt>
+              <dd className="font-semibold">{timing.onset}</dd>
+            </div>
+          </dl>
+        ) : summaryError ? (
+          <p role="alert" className="text-sm text-red-600">{summaryError}</p>
+        ) : (
+          <p className="text-sm text-gray-500">불러오는 중…</p>
+        )}
+        <p className="text-xs text-gray-500">영상 시작부터 잰 시간이에요.</p>
       </section>
 
       {!unknown && (

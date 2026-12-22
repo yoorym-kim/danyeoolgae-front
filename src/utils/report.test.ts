@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { dateTime, deltaText, duration, gradeOf, GRADES, percent } from './report'
+import { dateTime, deltaText, duration, gradeOf, GRADES, percent, timingTexts } from './report'
 
 describe('R005 등급', () => {
   it('R005 등급마다 기호와 이름이 달라 색 없이도 구분된다', () => {
     const all = Object.values(GRADES)
     expect(new Set(all.map((g) => g.symbol)).size).toBe(4)
     expect(new Set(all.map((g) => g.label)).size).toBe(4)
+  })
+
+  it('R005 MILD는 요구사항정의서와 같이 경미로 표시한다', () => {
+    expect(GRADES.MILD.label).toBe('경미')
   })
 
   it('S006 등급이 null이거나 모르는 값이면 표시하지 않는다', () => {
@@ -36,5 +40,21 @@ describe('R009 세션 리포트 표시', () => {
     expect(deltaText(3)).toContain('▲ 3점 높아요')
     expect(deltaText(0)).toContain('같아요')
     expect(deltaText(null)).toContain('비교할 수 없어요')
+  })
+})
+
+describe('R001 R002 안정·불안 신호 시점', () => {
+  it('R001 R002 초를 시간으로 보여 준다', () => {
+    expect(timingTexts({ calmAfterSec: 125, anxietyOnsetSec: 0 }, 'MILD')).toEqual({ calm: '2분 5초', onset: '0초' })
+  })
+
+  it('R001 R002 null이면 그 상태가 없었다고 알린다', () => {
+    const t = timingTexts({ calmAfterSec: null, anxietyOnsetSec: null }, 'STABLE')
+    expect(t.calm).toContain('없었어요')
+    expect(t.onset).toContain('없었어요')
+  })
+
+  it('R001 R002 판단 불가면 없었다고 단정하지 않는다', () => {
+    expect(timingTexts({ calmAfterSec: null, anxietyOnsetSec: null }, 'UNKNOWN')).toEqual({ calm: '판단 불가', onset: '판단 불가' })
   })
 })

@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import ProgressBar from '../components/common/ProgressBar'
 import ReportView from '../components/report/ReportView'
 import { ROUTES } from '../constants'
-import { useReport, useSessionStatus } from '../hooks/useSession'
+import { useReport, useSessionStatus, useSummary } from '../hooks/useSession'
 import { ApiError } from '../lib/api/client'
 import { STATUS_LABEL } from '../utils/report'
 
@@ -10,8 +10,9 @@ function Session({ sessionId }: { sessionId: number }) {
   const session = useSessionStatus(sessionId)
   const analyzed = session.data?.status === 'ANALYZED'
   const report = useReport(sessionId, analyzed)
+  const summary = useSummary(sessionId, analyzed)
 
-  if (report.data) return <ReportView report={report.data} />
+  if (report.data) return <ReportView report={report.data} summary={summary.data} summaryError={summary.error?.message} />
   const error = session.data ? report.error : session.error
   if (error) {
     const notReady = error instanceof ApiError && error.code === 'INVALID_SESSION_STATE'

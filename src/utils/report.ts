@@ -1,11 +1,11 @@
-import type { Grade, MetricName } from '../types/report'
+import type { Grade, MetricName, SummaryMetrics } from '../types/report'
 import type { SessionStatus } from '../types/upload'
 import { fromKst } from './kst'
 
 // 색만으로 구분하지 않도록 기호와 글자를 함께 쓴다.
 export const GRADES: Record<Grade, { symbol: string; label: string; className: string }> = {
   STABLE: { symbol: '●', label: '안정', className: 'border-green-600 bg-green-50' },
-  MILD: { symbol: '▲', label: '약간 불안', className: 'border-amber-600 bg-amber-50' },
+  MILD: { symbol: '▲', label: '경미', className: 'border-amber-600 bg-amber-50' },
   ANXIOUS: { symbol: '■', label: '불안', className: 'border-red-600 bg-red-50' },
   UNKNOWN: { symbol: '?', label: '판단 불가', className: 'border-gray-400 bg-gray-50' },
 }
@@ -36,6 +36,16 @@ export function duration(seconds: number) {
   const m = Math.floor(seconds / 60)
   const s = Math.round(seconds % 60)
   return m ? `${m}분${s ? ` ${s}초` : ''}` : `${s}초`
+}
+
+/** 영상 시작부터 걸린 시간. 판단 불가인 기록은 null이어도 "없었다"고 할 수 없다. */
+export function timingTexts({ calmAfterSec, anxietyOnsetSec }: SummaryMetrics, grade: Grade) {
+  const text = (sec: number | null, missing: string) =>
+    sec !== null ? duration(sec) : grade === 'UNKNOWN' ? '판단 불가' : missing
+  return {
+    calm: text(calmAfterSec, '눕거나 앉아 5분 이상 이어진 때가 없었어요'),
+    onset: text(anxietyOnsetSec, '불안 신호가 없었어요'),
+  }
 }
 
 export function deltaText(delta: number | null) {

@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getReport, getSession, listSessions } from '../lib/api/sessions'
+import { getReport, getSession, getSummary, listSessions } from '../lib/api/sessions'
 
 const POLL_MS = 3000
 
@@ -22,3 +22,6 @@ export const useSessions = (page: number) =>
 
 export const useReport = (sessionId: number, enabled: boolean) =>
   useQuery({ queryKey: ['report', sessionId], queryFn: () => getReport(sessionId), enabled })
+
+export const useSummary = (sessionId: number, enabled: boolean) =>
+  useQuery({ queryKey: ['summary', sessionId], queryFn: () => getSummary(sessionId), enabled })

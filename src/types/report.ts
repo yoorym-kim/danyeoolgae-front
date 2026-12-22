@@ -57,3 +57,16 @@ export interface ProgressPoint {
   /** 0~1 */
   stableRatio: number
 }
+
+export interface SummaryMetrics {
+  /** 눕기·앉기가 5분 이상 이어지기 시작한 시각(영상 시작 기준 초). 없으면 null */
+  calmAfterSec: number | null
+  anxietyOnsetSec: number | null
+}
+
+/** GET /sessions/{id}/summary 중 화면에서 쓰는 부분 */
+export interface Summary {
+  sessionId: number
+  grade: Grade
+  metrics: SummaryMetrics
+}
