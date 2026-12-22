@@ -1,0 +1,17 @@
+# 다녀올개! 프론트 — Claude 작업 규칙
+
+백엔드·워커는 별도 레포 `danyeoolgae`. 이 레포는 React 19 + Vite + TypeScript PWA(Vercel 배포)다. 스택 선택 근거: danyeoolgae 레포 이슈 3.
+
+## 구조
+`src/{pages, components, constants, hooks, lib, providers, stores, types, utils}`. 서버 데이터는 TanStack Query, 클라이언트 상태는 Zustand, 라우팅은 React Router, 스타일은 Tailwind. API 호출은 `lib/api`만 거친다.
+
+## 규칙
+- API 응답 형식은 `{"code","message","data"}`, 경로는 `/api/v1`. 타입은 백엔드 OpenAPI 문서에서 생성하는 것을 목표로 하고, 그 전에는 `types/`에 직접 둔다.
+- 액세스 토큰은 메모리(zustand)에만 둔다. localStorage에 토큰을 저장하지 않는다.
+- 비밀 값(`.env`)은 커밋하지 않는다. 새 환경 변수는 `.env.example`에 키만 추가한다.
+- 브랜치: `main` 직접 푸시 금지(초기 뼈대 제외), `feat/기능명`, `fix/버그명`. 커밋 접두사 `feat:` `fix:` `docs:` `style:` `refactor:`.
+- 진단·치료·약물 안내 문구를 만들지 않는다. 불안지수는 그 아이의 평소 대비 상대 지표다.
+
+## 커밋 작성자
+- 커밋 작성자는 레포 주인(`yoorym-kim`)뿐이다. `git config user.email`은 `187170198+yoorym-kim@users.noreply.github.com`.
+- 커밋 메시지와 PR 본문에 `Co-Authored-By`, 세션 링크, AI 도구·모델 표기를 넣지 않는다.
