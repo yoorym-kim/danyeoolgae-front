@@ -35,6 +35,7 @@ export default function PetsPage() {
       <div className="mt-8">
         <PetForm
           title="반려견 등록"
+          note="현재는 강아지만 등록할 수 있어요."
           initial={empty}
           submitLabel="등록하기"
           pendingLabel="등록 중…"

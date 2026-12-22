@@ -28,10 +28,14 @@ describe('P001 P003 등록과 수정이 함께 쓰는 입력', () => {
     })
   })
   it('이름은 1~20자, 몸무게는 0.1~100kg', () => {
-    expect(petErrors({ ...empty, name: '보리' })).toEqual({ name: '', weightKg: '' })
+    expect(petErrors({ ...empty, name: '보리' })).toEqual({ name: '', breed: '', weightKg: '' })
     expect(petErrors(empty).name).not.toBe('')
     expect(petErrors({ ...empty, name: '가'.repeat(21) }).name).not.toBe('')
     expect(petErrors({ ...empty, name: '보리', weightKg: '101' }).weightKg).not.toBe('')
+  })
+  it('견종은 50자까지', () => {
+    expect(petErrors({ ...empty, name: '보리', breed: '가'.repeat(50) }).breed).toBe('')
+    expect(petErrors({ ...empty, name: '보리', breed: '가'.repeat(51) }).breed).not.toBe('')
   })
   it('비운 선택 값은 null이다', () => {
     expect(petValues({ ...empty, name: ' 보리 ', breed: '  ' })).toEqual({ name: '보리', breed: null, birthDate: null, weightKg: null, neutered: null })
