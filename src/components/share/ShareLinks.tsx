@@ -15,7 +15,7 @@ function IssuedUrl({ url }: { url: string }) {
       .then(() => setCopied(true), () => setCopied(false))
   }
   return (
-    <div className="space-y-2 rounded-3xl bg-mint-soft p-5">
+    <div className="space-y-2 rounded-3xl bg-plum-soft p-5">
       <p className="text-sm font-semibold">이 주소는 지금만 볼 수 있어요. 화면을 벗어나기 전에 복사해 주세요.</p>
       <input aria-label="공유 주소" readOnly value={url} onFocus={(e) => e.target.select()} className="w-full field text-sm" />
       <button type="button" onClick={copy} className={button}>주소 복사</button>

@@ -97,7 +97,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <h1 className="sr-only">홈</h1>
-      <section className="overflow-hidden rounded-4xl bg-mint sm:flex sm:items-end sm:justify-between">
+      <section className="on-plum overflow-hidden rounded-4xl sm:flex sm:items-end sm:justify-between">
         <div className="space-y-4 p-6 sm:pb-8 lg:p-10">
           <p className="font-display text-3xl leading-snug lg:text-4xl">혼자 있던 시간,<br />오늘은 어땠을까요?</p>
           <p className="text-mauve">외출한 시간을 읽어 주는 반려견 케어 기록</p>

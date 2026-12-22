@@ -18,7 +18,7 @@
 
 ## 디자인
 - 색과 공통 모양(`btn`, `btn-soft`, `btn-line`, `btn-small`, `card`, `field`, `chip`, `title`, `heading`)은 `src/index.css`에서만 정한다. 화면에서 Tailwind 기본 색(`gray-500` 등)을 쓰지 않는다.
-- 색 역할: plum 글자·강조 배경, coral 주요 버튼·막대, mint 선택·안정, mauve 보조 글자, cream 바탕. coral 위 글자는 대비 때문에 흰색이 아니라 plum을 쓴다.
+- 색 역할: plum 글자·강조 배경, plum-soft 선택·옅은 바탕, coral 주요 버튼·막대, mauve 보조 글자, cream 바탕. mint는 `안정` 등급과 진보라 바탕(`on-plum`) 위의 링크·초점에만 쓴다. coral 위 글자는 대비 때문에 흰색이 아니라 plum을 쓴다.
 - 상태는 색만으로 구분하지 않고 기호나 글자를 함께 쓴다. 아이콘은 `components/common/Icon`.
 
 ## 규칙

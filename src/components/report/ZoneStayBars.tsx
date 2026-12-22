@@ -11,8 +11,8 @@ export default function ZoneStayBars({ zones }: { zones: ZoneStay[] }) {
             <span className="font-medium">{z.zone}</span>
             <span className="text-mauve">{duration(z.seconds)}</span>
           </div>
-          <div aria-hidden="true" className="h-3.5 rounded-full bg-mint-soft">
-            <div className="h-full rounded-full bg-mint" style={{ width: `${(z.seconds / max) * 100}%` }} />
+          <div aria-hidden="true" className="h-3.5 rounded-full bg-plum-soft">
+            <div className="h-full rounded-full bg-plum/70" style={{ width: `${(z.seconds / max) * 100}%` }} />
           </div>
         </li>
       ))}

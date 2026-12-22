@@ -15,15 +15,34 @@
 
   /* 위 다섯 색에서 밝기만 바꾼 색 */
   --color-coral-soft: #ffe6e8;
-  --color-mint-soft: #e8f9f7;
+  --color-plum-soft: #f4eff8;
   --color-line: #efe4e8;
   --color-edge: #9a7c8b;
   --color-danger: #b3203a;
 
+  /* 크기가 클수록 더 둥글게: 입력칸 12, 버튼 16, 카드 20, 큰 배너 28 */
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.75rem;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.3, 0, 0, 1);
+
   --shadow-card: 0 1px 2px rgb(52 0 104 / 0.04), 0 8px 24px rgb(52 0 104 / 0.06);
 }
 
+/* 진보라 바탕 위의 색. 안쪽 요소는 같은 이름을 그대로 쓴다. */
+.on-plum {
+  --color-mauve: #d6c8e6;
+  --color-danger: #ffa3ac;
+  --color-edge: #8d6bb0;
+  background: #340068;
+  color: #fffcf9;
+}
+
 @layer base {
+  body:has(> #root > .on-plum) {
+    background: #340068;
+  }
   /* 노치·홈 표시줄을 피하고, 키보드로 옮긴 초점이 하단 메뉴에 가리지 않게 한다. */
   html {
     color-scheme: light;
@@ -80,13 +99,13 @@
     @apply rounded-3xl border border-line bg-white shadow-card;
   }
   .card-link {
-    @apply transition-colors hover:border-mint hover:bg-mint-soft;
+    @apply transition-colors hover:bg-plum-soft;
   }
   .btn,
   .btn-soft,
   .btn-line,
   .btn-small {
-    @apply inline-flex items-center justify-center rounded-full text-center font-semibold text-plum transition-colors disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-2xl text-center font-semibold text-plum transition-colors disabled:opacity-40;
   }
   .btn,
   .btn-soft,
@@ -97,18 +116,33 @@
     @apply bg-coral enabled:hover:bg-[#ff8490] [a&]:hover:bg-[#ff8490];
   }
   .btn-soft {
-    @apply bg-mint enabled:hover:bg-[#9be5df];
+    @apply bg-plum-soft enabled:hover:bg-[#e9dff1];
   }
   .btn-line,
   .btn-small {
-    @apply border border-edge bg-white enabled:hover:bg-mint-soft [a&]:hover:bg-mint-soft;
+    @apply border border-edge bg-white enabled:hover:bg-plum-soft [a&]:hover:bg-plum-soft;
   }
   .btn-small {
-    @apply min-h-11 px-4 py-2 text-sm;
+    @apply min-h-11 rounded-xl px-4 py-2 text-sm;
   }
   .field {
-    @apply block min-h-12 w-full rounded-2xl border border-edge bg-white px-4 py-2.5 text-base font-normal text-plum placeholder:text-mauve/70 aria-[invalid=true]:border-danger;
-    @apply file:mr-3 file:rounded-full file:border-0 file:bg-mint file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-plum;
+    @apply block min-h-12 w-full rounded-xl border border-edge bg-white px-4 py-2.5 text-base font-normal text-plum placeholder:text-mauve/70 aria-[invalid=true]:border-danger;
+    @apply file:mr-3 file:rounded-lg file:border-0 file:bg-plum-soft file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-plum;
+  }
+  .on-plum .field {
+    @apply border-edge bg-white/10 text-cream focus-visible:border-mint focus-visible:outline-mint aria-[invalid=true]:border-danger;
+  }
+  /* 브라우저 자동 완성이 칸을 밝은 색으로 덮지 않게 한다. */
+  .on-plum .field:autofill {
+    -webkit-text-fill-color: #fffcf9;
+    box-shadow: inset 0 0 0 100px #48197a;
+    caret-color: #fffcf9;
+  }
+  .on-plum .link {
+    @apply text-mint decoration-mint;
+  }
+  .on-plum :focus-visible {
+    @apply outline-mint;
   }
   select.field {
     @apply appearance-none bg-no-repeat pr-11;

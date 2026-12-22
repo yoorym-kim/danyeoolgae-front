@@ -16,7 +16,7 @@ interface Props {
 function Thumbnail({ url, label }: { url: string | null; label: string }) {
   const [broken, setBroken] = useState(false)
   if (!url || broken) {
-    return <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-mint-soft text-xs text-mauve">사진 없음</div>
+    return <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-plum-soft text-xs text-mauve">사진 없음</div>
   }
   return <img src={url} alt={label} onError={() => setBroken(true)} className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
 }

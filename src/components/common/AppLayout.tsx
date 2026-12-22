@@ -10,8 +10,8 @@ import Logo from './Logo'
 
 // 현재 위치는 색만이 아니라 굵은 글자와 채운 배경으로도 표시한다.
 const link =
-  'group flex min-h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-mauve aria-[current]:font-bold aria-[current]:text-plum lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-5 lg:text-base lg:hover:bg-mint-soft lg:aria-[current]:bg-mint'
-const pill = 'flex h-8 w-14 items-center justify-center rounded-full group-aria-[current]:bg-mint lg:h-auto lg:w-auto lg:group-aria-[current]:bg-transparent'
+  'group flex min-h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-mauve aria-[current]:font-bold aria-[current]:text-plum lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-5 lg:text-base lg:hover:bg-plum-soft lg:aria-[current]:bg-plum-soft'
+const pill = 'flex h-8 w-14 items-center justify-center rounded-full group-aria-[current]:bg-plum-soft lg:h-auto lg:w-auto lg:group-aria-[current]:bg-transparent'
 const uploadPill = 'flex h-8 w-14 items-center justify-center rounded-full bg-coral text-plum lg:h-auto lg:w-auto lg:bg-transparent lg:text-inherit'
 
 /** 로그인 후 화면의 공통 헤더와 메뉴. 메뉴는 좁으면 아래, 1024px부터 왼쪽에 둔다. */
@@ -51,7 +51,7 @@ export default function AppLayout() {
           to={ROUTES.notifications}
           onClick={guard}
           aria-current={pathname === ROUTES.notifications ? 'page' : undefined}
-          className="btn-small gap-1.5 border-line aria-[current]:border-plum aria-[current]:bg-mint"
+          className="btn-small gap-1.5 border-line aria-[current]:border-plum aria-[current]:bg-plum-soft"
         >
           <Icon name="bell" className="size-5" />
           알림
