@@ -6,6 +6,9 @@ import NotificationsPage from './pages/NotificationsPage'
 import PetsPage from './pages/PetsPage'
 import LoginPage from './pages/LoginPage'
 import ProgressPage from './pages/ProgressPage'
+import PeriodReportPage from './pages/PeriodReportPage'
+import PeriodReportsPage from './pages/PeriodReportsPage'
+import SharedPage from './pages/SharedPage'
 import SessionPage from './pages/SessionPage'
 import SessionsPage from './pages/SessionsPage'
 import SignupPage from './pages/SignupPage'
@@ -17,6 +20,7 @@ export default function App() {
     <Routes>
       <Route path={ROUTES.login} element={<LoginPage />} />
       <Route path={ROUTES.signup} element={<SignupPage />} />
+      <Route path={ROUTES.share} element={<SharedPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path={ROUTES.home} element={<HomePage />} />
         <Route path={ROUTES.pets} element={<PetsPage />} />
@@ -24,6 +28,8 @@ export default function App() {
         <Route path={ROUTES.zones} element={<ZonesPage />} />
         <Route path={ROUTES.sessions} element={<SessionsPage />} />
         <Route path={ROUTES.session} element={<SessionPage />} />
+        <Route path={ROUTES.reports} element={<PeriodReportsPage />} />
+        <Route path={ROUTES.report} element={<PeriodReportPage />} />
         <Route path={ROUTES.notifications} element={<NotificationsPage />} />
         <Route path={ROUTES.progress} element={<ProgressPage />} />
       </Route>

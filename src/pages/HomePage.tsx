@@ -28,6 +28,9 @@ export default function HomePage() {
       <Link to={ROUTES.progress} className="mt-3 block rounded-lg border border-amber-500 px-4 py-2 text-center font-semibold text-amber-600">
         진척 보기
       </Link>
+      <Link to={ROUTES.reports} className="mt-3 block rounded-lg border border-amber-500 px-4 py-2 text-center font-semibold text-amber-600">
+        전문가 공유
+      </Link>
       <Link to={ROUTES.zones} className="mt-3 block rounded-lg border border-amber-500 px-4 py-2 text-center font-semibold text-amber-600">
         구역 지정
       </Link>

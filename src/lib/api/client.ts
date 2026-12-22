@@ -30,6 +30,9 @@ async function send<T>(path: string, init: RequestInit, token: string | null): P
   return body.data
 }
 
+/** 로그인 없이 여는 화면용. 토큰·쿠키를 보내지 않고, 재발급도 하지 않으며, 응답을 캐시에 남기지 않는다. */
+export const publicApi = <T>(path: string) => send<T>(path, { credentials: 'omit', cache: 'no-store' }, null)
+
 // 동시에 여러 요청이 401을 받아도 리프레시는 한 번만 보낸다(토큰이 회전되므로 중요).
 let refreshing: Promise<boolean> | null = null
 
