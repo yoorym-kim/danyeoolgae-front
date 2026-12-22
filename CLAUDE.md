@@ -13,7 +13,7 @@
 - 진단·치료·약물 안내 문구를 만들지 않는다. 불안지수는 그 아이의 평소 대비 상대 지표다.
 
 ## 커밋 작성자
-- 커밋 작성자는 레포 주인(`yoorym-kim`)뿐이다. `git config user.email`은 `187170198+yoorym-kim@users.noreply.github.com`.
+- 커밋 작성자는 레포 주인(`yoorym-kim`)뿐이다. `git config user.email`은 `twilight99me@gmail.com`(noreply 주소는 쓰지 않는다).
 - 커밋 메시지와 PR 본문에 `Co-Authored-By`, 세션 링크, AI 도구·모델 표기를 넣지 않는다.
 
 ## 오케스트레이션
