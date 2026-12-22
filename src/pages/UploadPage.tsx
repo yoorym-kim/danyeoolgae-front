@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { generatePath, Link } from 'react-router-dom'
 import AddScene from '../components/common/AddScene'
 import ProgressBar from '../components/common/ProgressBar'
@@ -229,15 +229,6 @@ function UploadProgress() {
 export default function UploadPage() {
   const phase = useUploadStore((s) => s.phase)
   const resumable = useUploadStore((s) => s.resumable)
-  const active = phase !== 'idle' && phase !== 'done'
-
-  useEffect(() => {
-    if (!active) return
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [active])
-
   return (
     <main className="mx-auto max-w-md p-6">
       <h1 className="text-2xl font-bold">영상 올리기</h1>

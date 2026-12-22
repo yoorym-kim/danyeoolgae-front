@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { canLeave, latestSession, NAV, navCurrent, setLeaveGuard } from './layout'
+import { canLeave, latestSession, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
 
 const tab = (label: string) => NAV.find((t) => t.label === label)!
 
@@ -40,5 +40,22 @@ describe('C001 홈의 최근 외출', () => {
     expect(latestSession(items)?.sessionId).toBe(2)
     expect(latestSession([])).toBeUndefined()
     expect(latestSession(undefined)).toBeUndefined()
+  })
+})
+
+describe('S003 업로드 상태 표시', () => {
+  it('진행 중인 단계를 글자로, 올리는 중에는 진행률과 함께 알린다', () => {
+    expect(uploadStatus('preparing', 0, 100)).toBe('준비 중')
+    expect(uploadStatus('uploading', 409, 1000)).toBe('올리는 중 40%')
+    expect(uploadStatus('completing', 100, 100)).toBe('마무리 중')
+    expect(uploadStatus('cancelling', 50, 100)).toBe('취소 중')
+    expect(uploadStatus('failed', 50, 100)).toBe('올리기 실패')
+  })
+  it('올리는 것이 없거나 끝났으면 표시하지도 경고하지도 않는다', () => {
+    for (const phase of ['idle', 'done'] as const) {
+      expect(uploadStatus(phase, 0, 0)).toBe('')
+      expect(uploadInProgress(phase)).toBe(false)
+    }
+    for (const phase of ['preparing', 'uploading', 'completing', 'cancelling', 'failed'] as const) expect(uploadInProgress(phase)).toBe(true)
   })
 })

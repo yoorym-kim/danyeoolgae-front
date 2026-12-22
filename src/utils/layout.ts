@@ -1,4 +1,5 @@
 import { ROUTES } from '../constants'
+import type { UploadPhase } from '../stores/uploadStore'
 
 interface Tab {
   to: string
@@ -37,3 +38,24 @@ export const canLeave = () => leaveGuard?.() ?? true
 /** 목록은 등록 순서라서 외출 시작 시각으로 다시 고른다. */
 export const latestSession = <T extends { startedAt?: string }>(items: T[] | undefined) =>
   items?.reduce<T | undefined>((best, s) => (!best || (s.startedAt ?? '') > (best.startedAt ?? '') ? s : best), undefined)
+
+/** 끝나지 않은 업로드가 있다. 실패한 것도 다시 시도할 수 있어 포함한다. */
+export const uploadInProgress = (phase: UploadPhase) => phase !== 'idle' && phase !== 'done'
+
+/** 하단 '올리기' 메뉴에 덧붙이는 글자 */
+export function uploadStatus(phase: UploadPhase, uploadedBytes: number, totalBytes: number) {
+  switch (phase) {
+    case 'preparing':
+      return '준비 중'
+    case 'uploading':
+      return `올리는 중 ${Math.floor((uploadedBytes / totalBytes) * 100) || 0}%`
+    case 'completing':
+      return '마무리 중'
+    case 'cancelling':
+      return '취소 중'
+    case 'failed':
+      return '올리기 실패'
+    default:
+      return ''
+  }
+}
