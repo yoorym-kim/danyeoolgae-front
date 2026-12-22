@@ -9,6 +9,7 @@ import { DISCLAIMER, kindOf, KINDS } from '../utils/notification'
 import { petOf } from '../utils/pet'
 import { sessionPath } from '../utils/tracks'
 import { dateTime } from '../utils/report'
+import Loading from '../components/common/Loading'
 
 const PAGE_SIZE = 20
 const pager = 'btn-small'
@@ -37,14 +38,14 @@ export default function NotificationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="title">알림</h1>
         <button type="button" onClick={() => readAll.mutate()} disabled={!unread || readAll.isPending} className="btn-small gap-1.5">
-          <Icon name="check" className="size-5" />
+          <Icon name="check" className="size-4.5" />
           {unread ? `${unread}개 모두 읽음` : '모두 읽었어요'}
         </button>
       </div>
       {readAll.error && <p role="alert" className="text-sm text-danger">{readAll.error.message}</p>}
 
       <div className="grid grid-cols-2 gap-2 lg:max-w-md">
-        <label className="text-sm font-medium text-plum">
+        <label className="text-sm font-medium text-ink">
           종류
           <select value={type} onChange={(e) => { setType(e.target.value); setPage(0) }} className={select}>
             <option value="">전체</option>
@@ -53,7 +54,7 @@ export default function NotificationsPage() {
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium text-plum">
+        <label className="text-sm font-medium text-ink">
           읽음
           <select value={status} onChange={(e) => { setStatus(e.target.value as NotificationFilter['status']); setPage(0) }} className={select}>
             <option value="">전체</option>
@@ -64,28 +65,28 @@ export default function NotificationsPage() {
       </div>
 
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
-      {!data && !error && <p className="text-mauve">불러오는 중…</p>}
-      {data && !data.items.length && <p className="text-mauve">알림이 없어요.</p>}
+      {!data && !error && <Loading />}
+      {data && !data.items.length && <p className="text-muted">알림이 없어요.</p>}
 
-      <ul className="space-y-2">
+      <ul className="space-y-3">
         {data?.items.map((n) => {
           const kind = kindOf(n.type)
           return (
             <li key={n.notificationId}>
-              <button type="button" onClick={() => open(n)} className={`w-full space-y-1 rounded-3xl border border-line px-5 py-4 text-left transition-colors hover:bg-plum-soft ${n.read ? '' : 'bg-white shadow-card'}`}>
+              <button type="button" onClick={() => open(n)} className={`card w-full space-y-1 px-5 py-4 text-left transition-colors hover:bg-lavender-soft ${n.read ? 'bg-transparent [--drop:0_0_0_0_transparent]' : ''}`}>
                 <span className="flex justify-between gap-2">
                   <span className="font-semibold">
                     <span aria-hidden="true">{kind.symbol} </span>
                     {kind.label}
                   </span>
-                  <span className={`flex shrink-0 items-center gap-1.5 text-xs ${n.read ? 'text-mauve' : 'font-semibold'}`}>
-                    {!n.read && <span aria-hidden="true" className="size-2 rounded-full bg-coral" />}
+                  <span className={`flex shrink-0 items-center gap-1.5 text-xs ${n.read ? 'text-muted' : 'font-semibold'}`}>
+                    {!n.read && <span aria-hidden="true" className="size-2 bg-grape" />}
                     {n.read ? '읽음' : '읽지 않음'}
                   </span>
                 </span>
                 <span className="block text-sm"><PetTag pet={petOf(pets.data, n.petId)} /> {kind.message}</span>
-                <span className="block text-xs text-mauve">{dateTime(n.createdAt)}</span>
-                {kind.disclaimer && <span className="block text-xs text-mauve">{DISCLAIMER}</span>}
+                <span className="block text-xs text-muted">{dateTime(n.createdAt)}</span>
+                {kind.disclaimer && <span className="block text-xs text-muted">{DISCLAIMER}</span>}
               </button>
             </li>
           )
@@ -95,7 +96,7 @@ export default function NotificationsPage() {
       {pages > 1 && (
         <nav className="flex items-center justify-between">
           <button type="button" onClick={() => setPage(page - 1)} disabled={page === 0} className={pager}>이전</button>
-          <span className="text-sm text-mauve">{page + 1} / {pages}</span>
+          <span className="text-sm text-muted">{page + 1} / {pages}</span>
           <button type="button" onClick={() => setPage(page + 1)} disabled={isPlaceholderData || page + 1 >= pages} className={pager}>다음</button>
         </nav>
       )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import Logo from '../components/common/Logo'
-import WaitingDog from '../components/common/WaitingDog'
+import WaitingPets from '../components/common/WaitingPets'
 import NicknameForm from '../components/onboarding/NicknameForm'
 import PetTag from '../components/pets/PetTag'
 import RegisterPet from '../components/pets/RegisterPet'
@@ -10,6 +10,7 @@ import { useConfirmedLogout } from '../hooks/useConfirmedLogout'
 import { useMe } from '../hooks/useMe'
 import { usePets } from '../hooks/usePets'
 import type { PetProfile } from '../types/pet'
+import Loading from '../components/common/Loading'
 
 type Step = 'pet' | 'name' | 'done'
 
@@ -34,7 +35,7 @@ function PetStep({ pets, onNext }: { pets: PetProfile[]; onNext: () => void }) {
     <div className="card space-y-5 p-5">
       <p className="font-semibold">등록한 아이</p>
       <div className="flex flex-wrap gap-2">{pets.map((p) => <PetTag key={p.petId} pet={p} large />)}</div>
-      {notice && <p role="status" className="text-sm text-mauve">{notice}</p>}
+      {notice && <p role="status" className="text-sm text-muted">{notice}</p>}
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
         <button type="button" onClick={onNext} className="btn flex-1">다음</button>
         <button type="button" onClick={() => setAdding(true)} className="btn-line flex-1">아이 더 등록하기</button>
@@ -45,10 +46,10 @@ function PetStep({ pets, onNext }: { pets: PetProfile[]; onNext: () => void }) {
 
 function Done({ nickname, pets }: { nickname: string; pets: PetProfile[] }) {
   return (
-    <main className="on-plum flex min-h-dvh flex-col items-center justify-center gap-6 px-6 py-10 text-center">
-      <WaitingDog className="w-full max-w-80 lg:max-w-md" />
+    <main className="on-lavender flex min-h-dvh flex-col items-center justify-center gap-6 px-6 py-10 text-center">
+      <WaitingPets className="w-full max-w-80 lg:max-w-md" />
       <h1 className="font-display text-4xl lg:text-5xl">환영합니다!</h1>
-      <p className="text-lg"><strong className="text-coral">{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
+      <p className="text-lg"><strong className="mark">{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
       <div className="flex flex-wrap justify-center gap-2">{pets.map((p) => <PetTag key={p.petId} pet={p} large />)}</div>
       <Link to={ROUTES.home} replace className="btn w-full max-w-xs">시작하기</Link>
     </main>
@@ -70,7 +71,7 @@ export default function WelcomePage() {
 
   const error = me.error ?? pets.error
   if (error) return <p role="alert" className="p-6 text-danger">{error.message}</p>
-  if (!me.data || !pets.data) return <p className="p-6 text-mauve">불러오는 중…</p>
+  if (!me.data || !pets.data) return <Loading className="p-6" />
   if (chosen === 'done') return <Done nickname={me.data.nickname ?? ''} pets={pets.data} />
   // 이미 마친 사용자가 주소로 들어온 경우
   if (!chosen && me.data.onboarded) return <Navigate to={ROUTES.home} replace />
@@ -83,14 +84,14 @@ export default function WelcomePage() {
         <button type="button" onClick={logout} className="btn-small">로그아웃</button>
       </div>
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-mauve">{step === 'pet' ? 1 : 2} / 2</p>
+        <p className="text-sm font-semibold text-muted">{step === 'pet' ? 1 : 2} / 2</p>
         <div aria-hidden="true" className="grid grid-cols-2 gap-2">
-          <span className="h-1.5 rounded-full bg-coral" />
-          <span className={`h-1.5 rounded-full ${step === 'name' ? 'bg-coral' : 'bg-coral-soft'}`} />
+          <span className="h-2 bg-grape" />
+          <span className={`h-2 ${step === 'name' ? 'bg-grape' : 'bg-lavender'}`} />
         </div>
       </div>
       <h1 ref={title} tabIndex={-1} className="title outline-none">{step === 'pet' ? '반려견을 소개해 주세요' : '어떻게 불러드릴까요?'}</h1>
-      <p className="text-mauve">{step === 'pet' ? '한 마리 이상 등록하면 시작할 수 있어요.' : '홈 화면에서 이 이름으로 인사드릴게요.'}</p>
+      <p className="text-muted">{step === 'pet' ? '한 마리 이상 등록하면 시작할 수 있어요.' : '홈 화면에서 이 이름으로 인사드릴게요.'}</p>
       {step === 'pet' ? (
         <PetStep pets={pets.data} onNext={() => setStep('name')} />
       ) : (

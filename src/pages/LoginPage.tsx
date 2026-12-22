@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/common/AuthLayout'
 import Logo from '../components/common/Logo'
 import TextField from '../components/common/TextField'
-import WaitingDog from '../components/common/WaitingDog'
+import WaitingPets from '../components/common/WaitingPets'
 import { ROUTES } from '../constants'
 import { useLogin } from '../hooks/useAuth'
 import { useAuthStore } from '../stores/authStore'
@@ -27,8 +27,8 @@ export default function LoginPage() {
       intro={
         <>
           <h1><Logo className="text-4xl lg:text-5xl" /></h1>
-          <p className="mt-2 text-mauve lg:text-lg">외출 영상으로 확인하는 우리 아이 불안지수 리포트</p>
-          <WaitingDog className="mx-auto mt-4 w-full max-w-72 lg:mt-8 lg:max-w-lg" />
+          <p className="mt-2 text-muted lg:text-lg">외출 영상으로 확인하는 우리 아이 불안지수 리포트</p>
+          <WaitingPets className="mx-auto mt-4 w-full max-w-72 lg:mt-8 lg:max-w-lg" />
         </>
       }
     >
@@ -40,7 +40,7 @@ export default function LoginPage() {
           {isPending ? '로그인 중…' : '로그인'}
         </button>
       </form>
-      <p className="text-center text-sm text-mauve">
+      <p className="text-center text-sm text-muted">
         처음이신가요? <Link to={ROUTES.signup} className="link">회원가입</Link>
       </p>
     </AuthLayout>

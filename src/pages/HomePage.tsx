@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Greeting from '../components/common/Greeting'
 import Icon from '../components/common/Icon'
-import WaitingDog from '../components/common/WaitingDog'
+import WaitingPets from '../components/common/WaitingPets'
 import PetCard from '../components/pets/PetCard'
 import PetTag from '../components/pets/PetTag'
 import GradeBadge from '../components/report/GradeBadge'
@@ -17,6 +17,7 @@ import { getZones } from '../lib/api/scenes'
 import { toKst } from '../utils/kst'
 import { latestGrade, latestSession } from '../utils/layout'
 import { buckets, fill, shortDate } from '../utils/progress'
+import Loading from '../components/common/Loading'
 
 /** 기록이 없을 때 처음 할 일 */
 function FirstSteps() {
@@ -33,13 +34,13 @@ function FirstSteps() {
   return (
     <section className="space-y-3">
       <h2 className="heading">처음 할 일</h2>
-      <p className="text-sm text-mauve">아직 외출 기록이 없어요. 아래 순서로 시작해 보세요.</p>
-      <ol className="space-y-2">
+      <p className="text-sm text-muted">아직 외출 기록이 없어요. 아래 순서로 시작해 보세요.</p>
+      <ol className="space-y-3">
         {steps.map((step, i) => (
           <li key={step.to}>
             <Link to={step.to} className="card card-link flex items-center justify-between gap-3 px-5 py-4">
               <span className="font-medium">{i + 1}. {step.label}</span>
-              {step.done && <span className="text-sm text-mauve"><span aria-hidden="true">✓ </span>완료</span>}
+              {step.done && <span className="text-sm text-muted"><span aria-hidden="true">✓ </span>완료</span>}
             </Link>
           </li>
         ))}
@@ -52,7 +53,7 @@ function LatestSession() {
   const { data, error } = useSessions(0)
   const pets = useAllPets()
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
-  if (!data) return <p className="text-mauve">불러오는 중…</p>
+  if (!data) return <Loading />
   const latest = latestSession(data.items)
   if (!latest) return <FirstSteps />
   return (
@@ -69,14 +70,14 @@ function OurPets() {
   const pets = usePets()
   const { data } = useSessions(0)
   if (pets.error) return <p role="alert" className="text-sm text-danger">{pets.error.message}</p>
-  if (!pets.data) return <p className="text-mauve">불러오는 중…</p>
+  if (!pets.data) return <Loading />
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="heading">우리 아이들</h2>
         <Link to={ROUTES.pets} className="link text-sm">관리하기</Link>
       </div>
-      {!pets.data.length && <p className="text-sm text-mauve">등록된 아이가 없어요. 관리하기에서 등록해 주세요.</p>}
+      {!pets.data.length && <p className="text-sm text-muted">등록된 아이가 없어요. 관리하기에서 등록해 주세요.</p>}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 lg:gap-4">
         {pets.data.map((p) => {
           const last = latestGrade(data?.items, p.petId)
@@ -84,7 +85,7 @@ function OurPets() {
             <li key={p.petId}>
               <PetCard pet={p}>
                 {last && (
-                  <span className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-mauve">
+                  <span className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted">
                     {shortDate(last.startedAt.slice(0, 10))} 외출 <GradeBadge grade={last.grade} />
                   </span>
                 )}
@@ -109,7 +110,7 @@ function RecentProgress() {
     <section className="hidden space-y-3 lg:block">
       <h2 className="heading">최근 진척 <PetTag pet={pet} /></h2>
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
-      {data && !data.points.length && <p className="text-sm text-mauve">이 기간에는 점수가 있는 기록이 없어요.</p>}
+      {data && !data.points.length && <p className="text-sm text-muted">이 기간에는 점수가 있는 기록이 없어요.</p>}
       {!!data?.points.length && (
         <LineChart
           color="anxiety"
@@ -128,16 +129,16 @@ function RecentProgress() {
 export default function HomePage() {
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
-      <section className="on-plum overflow-hidden rounded-4xl sm:flex sm:items-end sm:justify-between">
+      <section className="on-lavender pixel-box sm:flex sm:items-end sm:justify-between">
         <div className="space-y-4 p-6 sm:pb-8 lg:p-10">
           <Greeting />
-          <p className="text-mauve">외출 영상을 올리면 우리 아이가 언제 불안해하고 언제 편안했는지 리포트로 알려 드려요.</p>
+          <p className="text-muted">외출 영상을 올리면 우리 아이가 언제 불안해하고 언제 편안했는지 리포트로 알려 드려요.</p>
           <Link to={ROUTES.upload} className="btn w-full gap-2 sm:w-auto">
-            <Icon name="upload" className="size-5" />
+            <Icon name="upload" className="size-4.5" />
             영상 올리기
           </Link>
         </div>
-        <WaitingDog className="mx-auto w-full max-w-72 sm:mx-0 sm:max-w-80 lg:mr-8 lg:max-w-96" />
+        <WaitingPets className="mx-auto w-full max-w-72 sm:mx-0 sm:max-w-80 lg:mr-8 lg:max-w-96" />
       </section>
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
         <OurPets />

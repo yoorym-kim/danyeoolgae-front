@@ -42,7 +42,7 @@ export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel, 
         <input type="checkbox" checked={!!form.neutered} onChange={(e) => setForm({ ...form, neutered: e.target.checked })} />
         중성화했어요
       </label>
-      {note && <p className="text-xs text-mauve">{note}</p>}
+      {note && <p className="text-xs text-muted">{note}</p>}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">
         {onCancel && <button type="button" onClick={onCancel} disabled={isPending} className="btn-line flex-1">취소</button>}

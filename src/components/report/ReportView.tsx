@@ -9,6 +9,7 @@ import NextOuting from './NextOuting'
 import PreviousComparison from './PreviousComparison'
 import ScoreRing from './ScoreRing'
 import ZoneStayBars from './ZoneStayBars'
+import Loading from '../common/Loading'
 
 interface Props {
   report: Report
@@ -25,16 +26,16 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-      <section className="flex flex-wrap items-center gap-5 on-plum rounded-4xl p-6 lg:col-start-1 lg:row-start-1">
+      <section className="flex flex-wrap items-center gap-5 on-lavender pixel-box p-6 lg:col-start-1 lg:row-start-1">
         {!unknown && <ScoreRing value={anxietyIndex} />}
         <div className="min-w-32 flex-1 space-y-2">
-          {unknown ? <p className="font-display text-3xl">판단 불가</p> : <p className="font-display text-xl">불안지수</p>}
+          {unknown ? <p className="font-display text-3xl">판단 불가</p> : <p className="font-display text-lg">불안지수</p>}
           <div className="flex flex-wrap items-center gap-2">
             {!unknown && <GradeBadge grade={grade} />}
-            {learning && <span className="rounded-full border border-dashed border-mauve px-3 py-1 text-sm">학습 중 · 잠정</span>}
+            {learning && <span className="border-2 border-dashed border-muted px-3 py-1 text-sm">학습 중 · 잠정</span>}
           </div>
           {!unknown && (
-            <p className="text-sm text-mauve">
+            <p className="text-sm text-muted">
               {learning ? '기록이 쌓이기 전에는 일반 기준값과 비교한 잠정 값이에요.' : '이 아이의 평소와 비교한 상대 지표예요.'}
             </p>
           )}
@@ -45,28 +46,28 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
         <h2 className="heading">시간 흐름</h2>
         {timing ? (
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl bg-plum-soft p-4">
-              <dt className="text-mauve">안정까지 걸린 시간</dt>
+            <div className="pixel-clip bg-lavender-soft p-4">
+              <dt className="text-muted">안정까지 걸린 시간</dt>
               <dd className="mt-1 text-base font-bold">{timing.calm}</dd>
             </div>
-            <div className="rounded-2xl bg-plum-soft p-4">
-              <dt className="text-mauve">불안 신호가 시작된 시점</dt>
+            <div className="pixel-clip bg-lavender-soft p-4">
+              <dt className="text-muted">불안 신호가 시작된 시점</dt>
               <dd className="mt-1 text-base font-bold">{timing.onset}</dd>
             </div>
           </dl>
         ) : summaryError ? (
           <p role="alert" className="text-sm text-danger">{summaryError}</p>
         ) : (
-          <p className="text-sm text-mauve">불러오는 중…</p>
+          <Loading />
         )}
-        <p className="text-xs text-mauve">영상 시작부터 잰 시간이에요.</p>
+        <p className="text-xs text-muted">영상 시작부터 잰 시간이에요.</p>
       </section>
 
       {!unknown && (
         <section className="card space-y-4 p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div>
             <h2 className="heading">행동 지표</h2>
-            <p className="text-xs text-mauve">
+            <p className="text-xs text-muted">
               막대가 길수록 불안 쪽이에요. {charts.metrics.some((m) => m.baseline !== null) ? '평소는 이 아이의 지난 기록 평균이에요.' : '기록이 쌓이면 평소 값과 나란히 보여 드려요.'}
             </p>
           </div>
@@ -81,7 +82,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
         {charts.zoneStay.length ? (
           <ZoneStayBars zones={charts.zoneStay} otherSec={charts.otherSec} />
         ) : (
-          <p className="text-sm text-mauve">
+          <p className="text-sm text-muted">
             구역 기록이 없어요. <Link to={ROUTES.zones} className="link">구역을 지정</Link>하면 다음 외출부터 어디에 머물렀는지 보여 드려요.
           </p>
         )}
@@ -94,7 +95,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
       <div className="lg:col-span-2"><NextOuting items={recommendations} /></div>
 
-      <p role="note" className="px-1 text-xs text-mauve lg:col-span-2">{disclaimer}</p>
+      <p role="note" className="px-1 text-xs text-muted lg:col-span-2">{disclaimer}</p>
     </div>
   )
 }

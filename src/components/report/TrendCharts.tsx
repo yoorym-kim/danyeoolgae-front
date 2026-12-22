@@ -18,7 +18,7 @@ export default function TrendCharts({ rows, period }: Props) {
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3">
       {rows.filter((r) => r.point).length === 1 && (
-        <p role="status" className="text-sm text-mauve lg:col-span-3">기록이 있는 구간이 하나뿐이라 변화는 아직 알 수 없어요.</p>
+        <p role="status" className="text-sm text-muted lg:col-span-3">기록이 있는 구간이 하나뿐이라 변화는 아직 알 수 없어요.</p>
       )}
       <LineChart color="anxiety" title="평균 불안지수" hint="0~100. 이 아이의 평소와 비교한 상대 지표예요." max={100} format={String} points={points((p) => p.avgAnxietyIndex)} />
       <LineChart color="stable" title="안정 비율" hint="안정 등급이었던 기록의 비율" max={1} format={percent} points={points((p) => p.stableRatio)} />
@@ -30,7 +30,7 @@ export default function TrendCharts({ rows, period }: Props) {
           <thead>
             <tr className="border-b border-line">
               {['날짜', '기록', '불안지수', '안정 비율', '신호 시점'].map((h) => (
-                <th key={h} scope="col" className="py-2 pr-2 font-medium text-mauve">{h}</th>
+                <th key={h} scope="col" className="py-2 pr-2 font-medium text-muted">{h}</th>
               ))}
             </tr>
           </thead>

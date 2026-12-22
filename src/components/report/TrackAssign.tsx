@@ -5,6 +5,7 @@ import type { Track } from '../../types/track'
 import PetTag from '../pets/PetTag'
 import { duration } from '../../utils/report'
 import { IGNORE, initialChoices, toAssignments } from '../../utils/tracks'
+import Loading from '../common/Loading'
 
 interface Props {
   sessionId: number
@@ -17,9 +18,9 @@ interface Props {
 function Thumbnail({ url, label }: { url: string | null; label: string }) {
   const [broken, setBroken] = useState(false)
   if (!url || broken) {
-    return <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-plum-soft text-xs text-mauve">사진 없음</div>
+    return <div className="flex h-24 w-24 shrink-0 items-center justify-center pixel-clip bg-lavender-soft text-xs text-muted">사진 없음</div>
   }
-  return <img src={url} alt={label} onError={() => setBroken(true)} className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+  return <img src={url} alt={label} onError={() => setBroken(true)} className="h-24 w-24 shrink-0 pixel-clip object-cover" />
 }
 
 function AssignForm({ sessionId, pets, tracks, onDone, onCancel }: Props & { tracks: Track[] }) {
@@ -39,19 +40,19 @@ function AssignForm({ sessionId, pets, tracks, onDone, onCancel }: Props & { tra
     <form onSubmit={submit} className="space-y-4 lg:max-w-lg">
       <h2 className="heading">어느 아이인지 알려 주세요</h2>
       <p className="flex flex-wrap items-center gap-1.5 text-sm">함께 외출한 아이 {pets.map((p) => <PetTag key={p.petId} pet={p} />)}</p>
-      <p className="text-sm text-mauve">영상에서 찾은 개체마다 아이를 골라 주세요. {again && '다시 지정하면 점수가 새로 계산돼요.'}</p>
+      <p className="text-sm text-muted">영상에서 찾은 개체마다 아이를 골라 주세요. {again && '다시 지정하면 점수가 새로 계산돼요.'}</p>
       {tracks.some((t) => !t.thumbnailUrl) && (
-        <p className="text-sm text-mauve">사진이 없는 개체는 구분하기 어려워요. 처음 보인 시각을 영상에서 확인한 뒤 골라 주세요.</p>
+        <p className="text-sm text-muted">사진이 없는 개체는 구분하기 어려워요. 처음 보인 시각을 영상에서 확인한 뒤 골라 주세요.</p>
       )}
       {tracks.map((t, i) => (
         <fieldset key={t.trackId} className="card p-4">
-          <legend className="heading px-2">개체 {i + 1}</legend>
-          <div className="flex gap-3">
+          <legend className="heading float-left mb-2 w-full">개체 {i + 1}</legend>
+          <div className="clear-both flex gap-3">
             <Thumbnail url={t.thumbnailUrl} label={`개체 ${i + 1} 사진`} />
             <div className="min-w-0 flex-1 space-y-2 text-sm">
               <p>처음 보인 시각: 영상 시작 후 {duration(t.firstSeenSec)}</p>
               <p>보인 시간: {duration(t.visibleSec)}</p>
-              <label className="block font-medium text-plum">
+              <label className="block font-medium text-ink">
                 누구인가요
                 <select
                   value={choices[t.trackId]}
@@ -72,7 +73,7 @@ function AssignForm({ sessionId, pets, tracks, onDone, onCancel }: Props & { tra
           </div>
         </fieldset>
       ))}
-      {'error' in result && <p className="text-sm text-mauve">{result.error}</p>}
+      {'error' in result && <p className="text-sm text-muted">{result.error}</p>}
       {save.error && <p role="alert" className="text-sm text-danger">{save.error.message}</p>}
       <button type="submit" disabled={'error' in result || save.isPending} className="btn w-full">
         {save.isPending ? '저장 중…' : '저장하기'}
@@ -87,11 +88,11 @@ function AssignForm({ sessionId, pets, tracks, onDone, onCancel }: Props & { tra
 export default function TrackAssign(props: Props) {
   const { data, error } = useTracks(props.sessionId)
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
-  if (!data) return <p className="text-mauve">불러오는 중…</p>
+  if (!data) return <Loading />
   if (!data.length) {
     return (
       <div className="space-y-2 text-sm">
-        <p className="text-mauve">영상에서 찾은 개체가 없어요.</p>
+        <p className="text-muted">영상에서 찾은 개체가 없어요.</p>
         {props.onCancel && <button type="button" onClick={props.onCancel} className="btn-small">돌아가기</button>}
       </div>
     )

@@ -18,7 +18,7 @@ const center = (points: Point[]): Point => [
 /** 좌표가 0~1이라 배경 크기에 맞춰 그대로 늘어난다. 구역은 번호와 이름으로 구분한다. */
 export default function ZoneCanvas({ background, zones, points, onAddPoint }: Props) {
   return (
-    <div className="relative select-none overflow-hidden rounded-3xl bg-plum-soft">
+    <div className="relative select-none overflow-hidden pixel-clip bg-lavender-soft">
       {background ? (
         <img src={background} alt="구역을 그릴 배경" className="block w-full" draggable={false} />
       ) : (
@@ -35,19 +35,19 @@ export default function ZoneCanvas({ background, zones, points, onAddPoint }: Pr
         }}
       >
         {zones.map((z) => (
-          <polygon key={z.key} points={toSvg(z.polygon)} vectorEffect="non-scaling-stroke" className="fill-white/40 stroke-plum stroke-2" />
+          <polygon key={z.key} points={toSvg(z.polygon)} vectorEffect="non-scaling-stroke" className="fill-white/40 stroke-ink stroke-2" />
         ))}
         {points.length > 1 && (
-          <polyline points={toSvg(points)} vectorEffect="non-scaling-stroke" strokeDasharray="6 4" className="fill-none stroke-coral stroke-3" />
+          <polyline points={toSvg(points)} vectorEffect="non-scaling-stroke" strokeDasharray="6 4" className="fill-none stroke-grape stroke-3" />
         )}
       </svg>
       {zones.map((z, i) => (
-        <span key={z.key} style={at(center(z.polygon))} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold">
+        <span key={z.key} style={at(center(z.polygon))} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap pixel-clip-sm bg-white/90 px-2.5 py-0.5 text-xs font-semibold">
           {i + 1}. {z.name}
         </span>
       ))}
       {points.map((p, i) => (
-        <span key={i} style={at(p)} className="pointer-events-none absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-coral text-[11px] font-bold text-plum ring-2 ring-white">
+        <span key={i} style={at(p)} className="pointer-events-none absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-butter text-[11px] font-bold text-ink ring-2 ring-ink">
           {i + 1}
         </span>
       ))}

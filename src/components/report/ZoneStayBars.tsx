@@ -6,10 +6,10 @@ function Row({ name, seconds, total, fill }: { name: string; seconds: number; to
     <li className="space-y-1">
       <div className="flex justify-between gap-3 text-sm">
         <span className="font-medium">{name}</span>
-        <span className="shrink-0 text-mauve">{duration(seconds)} · {percent(seconds / total)}</span>
+        <span className="shrink-0 text-muted">{duration(seconds)} · {percent(seconds / total)}</span>
       </div>
-      <div aria-hidden="true" className="h-3.5 rounded-full bg-plum-soft">
-        <div className={`h-full rounded-full ${fill}`} style={{ width: percent(seconds / total) }} />
+      <div aria-hidden="true" className="bar">
+        <div className={`${fill}`} style={{ width: percent(seconds / total) }} />
       </div>
     </li>
   )
@@ -22,11 +22,11 @@ export default function ZoneStayBars({ zones, otherSec }: { zones: ZoneStay[]; o
     <>
       <ul className="space-y-4">
         {[...zones].sort((a, b) => b.seconds - a.seconds).map((z) => (
-          <Row key={z.zone} name={z.zone} seconds={z.seconds} total={total} fill="bg-plum/70" />
+          <Row key={z.zone} name={z.zone} seconds={z.seconds} total={total} fill="bg-grape" />
         ))}
-        {otherSec !== null && <Row name="그 외 장소" seconds={otherSec} total={total} fill="bg-edge/60" />}
+        {otherSec !== null && <Row name="그 외 장소" seconds={otherSec} total={total} fill="bg-edge/50" />}
       </ul>
-      {otherSec !== null && <p className="text-xs text-mauve">그 외 장소에는 지정한 구역 밖에 있던 시간과 화면에 보이지 않은 시간이 들어 있어요.</p>}
+      {otherSec !== null && <p className="text-xs text-muted">그 외 장소에는 지정한 구역 밖에 있던 시간과 화면에 보이지 않은 시간이 들어 있어요.</p>}
     </>
   )
 }

@@ -17,7 +17,7 @@ export default function DeletePet({ pet, className, onDeleted }: { pet: PetProfi
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>
-        <Icon name="trash" className="mr-1.5 size-5" />
+        <Icon name="trash" className="mr-1.5 size-4.5" />
         삭제<span className="sr-only">: {pet.name}</span>
       </button>
       {open && (

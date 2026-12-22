@@ -4,7 +4,7 @@ import DataPolicy from '../components/account/DataPolicy'
 import AuthLayout from '../components/common/AuthLayout'
 import Logo from '../components/common/Logo'
 import TextField from '../components/common/TextField'
-import WaitingDog from '../components/common/WaitingDog'
+import WaitingPets from '../components/common/WaitingPets'
 import { ROUTES } from '../constants'
 import { useSignup } from '../hooks/useAuth'
 import { EMAIL_PATTERN, PASSWORD_HINT, PASSWORD_PATTERN } from '../utils/validation'
@@ -36,7 +36,7 @@ export default function SignupPage() {
       intro={
         <>
           <Logo className="text-2xl lg:text-5xl" />
-          <WaitingDog className="mx-auto mt-8 hidden w-full max-w-lg lg:block" />
+          <WaitingPets className="mx-auto mt-8 hidden w-full max-w-lg lg:block" />
         </>
       }
     >
@@ -49,11 +49,11 @@ export default function SignupPage() {
           {isPending ? '가입 중…' : '가입하기'}
         </button>
       </form>
-      <section className="space-y-2 text-mauve">
+      <section className="space-y-2 text-muted">
         <h2 className="text-sm font-semibold">영상과 개인정보는 이렇게 보관해요</h2>
         <DataPolicy />
       </section>
-      <p className="text-center text-sm text-mauve">
+      <p className="text-center text-sm text-muted">
         이미 계정이 있나요? <Link to={ROUTES.login} className="link">로그인</Link>
       </p>
     </AuthLayout>

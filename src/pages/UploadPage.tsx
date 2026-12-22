@@ -3,7 +3,7 @@ import { generatePath, Link } from 'react-router-dom'
 import LiveMode from '../components/common/LiveMode'
 import ProgressBar from '../components/common/ProgressBar'
 import SceneSelect from '../components/common/SceneSelect'
-import Spinner from '../components/common/Spinner'
+import PawTrail from '../components/common/PawTrail'
 import TextField from '../components/common/TextField'
 import PetTag from '../components/pets/PetTag'
 import { ROUTES } from '../constants'
@@ -17,6 +17,7 @@ import { inProgress } from '../utils/report'
 import { videoError } from '../utils/upload'
 import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
 import { readDuration } from '../utils/video'
+import Loading from '../components/common/Loading'
 
 const primary = 'btn w-full'
 const secondary = 'btn-line w-full'
@@ -35,12 +36,12 @@ function UploadForm() {
   // 길이를 읽는 동안 다른 파일을 고르거나 직접 입력하면 늦게 온 제안을 버린다.
   const suggestion = useRef(0)
 
-  if (pets.isLoading || scenes.isLoading) return <p className="mt-4 text-mauve">불러오는 중…</p>
+  if (pets.isLoading || scenes.isLoading) return <Loading className="mt-4" />
   const loadError = pets.error ?? scenes.error
   if (loadError) return <p role="alert" className="mt-4 text-sm text-danger">{loadError.message}</p>
   if (!pets.data?.length) {
     return (
-      <p className="mt-4 text-mauve">
+      <p className="mt-4 text-muted">
         먼저 <Link to={ROUTES.pets} className="link">우리 아이를 등록</Link>해 주세요.
       </p>
     )
@@ -74,10 +75,10 @@ function UploadForm() {
 
   return (
     <form onSubmit={submit} className="card mt-4 space-y-6 p-5">
-      {notice && <p role="status" className="text-sm text-mauve">{notice}</p>}
+      {notice && <p role="status" className="text-sm text-muted">{notice}</p>}
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-plum">영상에 나오는 아이</legend>
+        <legend className="text-sm font-medium text-ink">영상에 나오는 아이</legend>
         {pets.data.map((p) => (
           <label key={p.petId} className="flex min-h-11 items-center gap-3">
             <input
@@ -172,8 +173,8 @@ function AnalysisStatus() {
 
   return (
     <section className="card mt-4 space-y-4 p-5">
-      <p role="status" className="flex items-center gap-2 font-semibold">
-        {(!data || data.status === 'PLANNED' || inProgress(data.status)) && !error && <Spinner className="size-6" />}
+      <p role="status" className="space-y-2 font-semibold">
+        {(!data || data.status === 'PLANNED' || inProgress(data.status)) && !error && <PawTrail className="mb-2 h-12" />}
         {data ? statusText[data.status] : '상태를 확인하는 중…'}
       </p>
       {data?.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={data.progress ?? 0} />}
@@ -200,7 +201,7 @@ function UploadProgress() {
 
   return (
     <section className="card mt-4 space-y-4 p-5">
-      <p className="flex items-center gap-2 break-all font-medium">{phase !== 'failed' && <Spinner className="size-6" />}{fileName}</p>
+      <p className="space-y-2 break-all font-medium">{phase !== 'failed' && <PawTrail className="mb-2 h-12" />}{fileName}</p>
       <ProgressBar label={label} ratio={uploadedBytes / totalBytes} />
       {phase === 'failed' ? (
         <>
@@ -208,7 +209,7 @@ function UploadProgress() {
           <button type="button" onClick={retry} className={primary}>다시 시도</button>
         </>
       ) : (
-        <p className="text-xs text-mauve">창을 닫으면 멈춰요. 같은 파일을 다시 고르면 이어서 올릴 수 있어요.</p>
+        <p className="text-xs text-muted">창을 닫으면 멈춰요. 같은 파일을 다시 고르면 이어서 올릴 수 있어요.</p>
       )}
       <button type="button" onClick={cancel} disabled={phase === 'completing' || phase === 'cancelling'} className={secondary}>
         취소

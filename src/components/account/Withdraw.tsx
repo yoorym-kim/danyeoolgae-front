@@ -23,7 +23,7 @@ export default function Withdraw() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="btn-small text-danger">
-        <Icon name="trash" className="mr-1.5 size-5" />
+        <Icon name="trash" className="mr-1.5 size-4.5" />
         회원 탈퇴
       </button>
       {open && (

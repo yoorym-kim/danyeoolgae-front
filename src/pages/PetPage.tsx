@@ -6,6 +6,7 @@ import PetForm from '../components/pets/PetForm'
 import { ROUTES } from '../constants'
 import { usePet, useUpdatePet } from '../hooks/usePets'
 import { petIntro, petRows, toPetForm } from '../utils/pet'
+import Loading from '../components/common/Loading'
 
 function Pet({ petId }: { petId: number }) {
   const navigate = useNavigate()
@@ -15,7 +16,7 @@ function Pet({ petId }: { petId: number }) {
   const [editing, setEditing] = useState(!!state?.edit)
   const [photoFailed, setPhotoFailed] = useState(false)
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
-  if (!data) return <p className="text-mauve">불러오는 중…</p>
+  if (!data) return <Loading />
   const close = () => {
     update.reset()
     setEditing(false)
@@ -43,11 +44,11 @@ function Pet({ petId }: { petId: number }) {
         <PetAvatar pet={data} className="aspect-square w-full" />
         <div className="p-5">
           <h1 className="font-display text-3xl break-all">{data.name}</h1>
-          <p className="text-mauve">{petIntro(data)}</p>
+          <p className="text-muted">{petIntro(data)}</p>
           <dl className="mt-3 divide-y divide-line border-t border-line">
             {petRows(data).map((row) => (
               <div key={row.label} className="flex justify-between gap-4 py-3">
-                <dt className="text-mauve">{row.label}</dt>
+                <dt className="text-muted">{row.label}</dt>
                 <dd className="break-all text-right font-medium">{row.value}</dd>
               </div>
             ))}

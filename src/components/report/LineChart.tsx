@@ -31,25 +31,25 @@ export default function LineChart({ title, hint, color, points, max, format }: P
     <figure className="card flex h-full flex-col gap-3 p-5">
       <figcaption>
         <span className="flex items-center gap-2">
-          <span aria-hidden="true" className={`h-1.5 w-5 rounded-full ${dot}`} />
+          <span aria-hidden="true" className={`h-1.5 w-5 ${dot}`} />
           <span className="heading">{title}</span>
         </span>
-        <span className="block text-xs text-mauve">{hint}</span>
+        <span className="block text-xs text-muted">{hint}</span>
       </figcaption>
       <div aria-hidden="true" className="mt-auto">
-        <p className="h-6 text-sm text-mauve">
+        <p className="h-6 text-sm text-muted">
           {shown !== undefined && (
-            <>{points[shown].label} <strong className="text-base text-plum">{current ? format(current.value) : '기록 없음'}</strong></>
+            <>{points[shown].label} <strong className="text-base text-ink">{current ? format(current.value) : '기록 없음'}</strong></>
           )}
         </p>
         <div className="flex gap-2 pt-3">
-          <div className="flex h-36 w-9 shrink-0 flex-col justify-between text-right text-[11px] leading-none whitespace-nowrap text-mauve">
+          <div className="flex h-36 w-9 shrink-0 flex-col justify-between text-right text-[11px] leading-none whitespace-nowrap text-muted">
             {[max, max / 2, 0].map((v) => <span key={v} className="-my-1.5">{format(v)}</span>)}
           </div>
           <div className="min-w-0 flex-1">
             <div className="relative h-36" onPointerLeave={() => setActive(undefined)}>
               {['top-0', 'top-1/2', 'bottom-0'].map((pos) => <div key={pos} className={`absolute inset-x-0 h-px bg-line ${pos}`} />)}
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-0 size-full overflow-visible fill-none ${stroke}`} strokeLinecap="round">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-0 size-full overflow-visible fill-none ${stroke}`} strokeLinecap="square">
                 {at.slice(1).map((p, n) => {
                   const from = at[n]
                   const gap = p.i - from.i > 1
@@ -57,16 +57,16 @@ export default function LineChart({ title, hint, color, points, max, format }: P
                 })}
               </svg>
               {at.map((p) => (
-                <span key={p.i} className={`absolute -translate-1/2 rounded-full ring-2 ring-white ${dot} ${p.i === shown ? 'size-4' : 'size-2.5'}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} />
+                <span key={p.i} className={`absolute -translate-1/2 ring-2 ring-white ${dot} ${p.i === shown ? 'size-4' : 'size-2.5'}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} />
               ))}
               {/* 점보다 넓은 칸 전체를 가리키거나 눌러도 값이 보인다. */}
               <div className="absolute inset-0 flex">
                 {points.map((p, i) => (
-                  <div key={p.label} onPointerEnter={() => setActive(i)} onPointerDown={() => setActive(i)} className={`flex-1 rounded ${active === i ? 'bg-plum/5' : ''}`} />
+                  <div key={p.label} onPointerEnter={() => setActive(i)} onPointerDown={() => setActive(i)} className={`flex-1 ${active === i ? 'bg-ink/5' : ''}`} />
                 ))}
               </div>
             </div>
-            <div className="mt-2 flex text-[11px] text-mauve">
+            <div className="mt-2 flex text-[11px] text-muted">
               {points.map((p, i) => (
                 <span key={p.label} className={`flex w-0 flex-1 justify-center whitespace-nowrap ${skipped(i) || ''}`}>{p.label}</span>
               ))}

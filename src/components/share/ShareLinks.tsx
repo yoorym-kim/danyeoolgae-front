@@ -15,7 +15,7 @@ function IssuedUrl({ url }: { url: string }) {
       .then(() => setCopied(true), () => setCopied(false))
   }
   return (
-    <div className="space-y-2 rounded-3xl bg-plum-soft p-5">
+    <div className="space-y-2 pixel-clip bg-lavender-soft p-5">
       <p className="text-sm font-semibold">이 주소는 지금만 볼 수 있어요. 화면을 벗어나기 전에 복사해 주세요.</p>
       <input aria-label="공유 주소" readOnly value={url} onFocus={(e) => e.target.select()} className="w-full field text-sm" />
       <button type="button" onClick={copy} className={button}>주소 복사</button>
@@ -43,7 +43,7 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
   return (
     <section className="card space-y-4 p-5 lg:max-w-lg">
       <h2 className="heading">공유 링크</h2>
-      <p className="text-sm text-mauve">링크를 가진 사람은 로그인 없이 아이 이름과 이 기간의 추이 요약을 볼 수 있어요.</p>
+      <p className="text-sm text-muted">링크를 가진 사람은 로그인 없이 아이 이름과 이 기간의 추이 요약을 볼 수 있어요.</p>
       <form onSubmit={submit} noValidate className="space-y-2">
         <TextField label="유효 기간(일)" name="expiresInDays" type="number" min={1} max={MAX_EXPIRE_DAYS} value={days} onChange={(e) => setDays(e.target.value)} error={invalid} />
         <button type="submit" disabled={!!invalid || create.isPending} className="btn w-full">
@@ -55,20 +55,20 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
 
       {links.error && <p role="alert" className="text-sm text-danger">{links.error.message}</p>}
       {revoke.error && <p role="alert" className="text-sm text-danger">{revoke.error.message}</p>}
-      {links.data?.length === 0 && <p className="text-sm text-mauve">아직 만든 링크가 없어요.</p>}
-      {!!links.data?.length && <p className="text-xs text-mauve">만든 링크의 주소는 다시 볼 수 없어요. 잃어버렸다면 폐기하고 새로 만들어 주세요.</p>}
-      <ul className="space-y-2">
+      {links.data?.length === 0 && <p className="text-sm text-muted">아직 만든 링크가 없어요.</p>}
+      {!!links.data?.length && <p className="text-xs text-muted">만든 링크의 주소는 다시 볼 수 없어요. 잃어버렸다면 폐기하고 새로 만들어 주세요.</p>}
+      <ul className="space-y-3">
         {links.data?.map((l) => {
           const status = linkStatus(l, now)
           return (
-            <li key={l.linkId} className="space-y-1 rounded-2xl border border-line p-4 text-sm">
+            <li key={l.linkId} className="space-y-1 border-2 border-line p-4 text-sm">
               <p className="font-semibold">
                 <span aria-hidden="true">{LINK_STATUS[status].symbol} </span>
                 {LINK_STATUS[status].label}
               </p>
               <p>만료 {utcDateTime(l.expiresAt)}</p>
               {l.revokedAt && <p>폐기 {utcDateTime(l.revokedAt)}</p>}
-              <p className="text-mauve">
+              <p className="text-muted">
                 열람 {l.accessCount}회{l.lastAccessedAt && ` · 마지막 ${utcDateTime(l.lastAccessedAt)}`}
               </p>
               {status === 'ACTIVE' && (

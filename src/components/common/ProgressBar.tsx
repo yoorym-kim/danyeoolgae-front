@@ -2,7 +2,7 @@ export default function ProgressBar({ label, ratio }: { label: string; ratio: nu
   const percent = Math.floor(Math.min(Math.max(ratio, 0), 1) * 100)
   return (
     <div className="space-y-2">
-      <div className="flex justify-between text-sm text-mauve">
+      <div className="flex justify-between text-sm text-muted">
         <span>{label}</span>
         <span>{percent}%</span>
       </div>
@@ -12,9 +12,9 @@ export default function ProgressBar({ label, ratio }: { label: string; ratio: nu
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="bar overflow-hidden"
+        className="bar"
       >
-        <div className="h-full rounded-full bg-coral transition-[width]" style={{ width: `${percent}%` }} />
+        <div className="bg-grape transition-[width]" style={{ width: `${percent}%` }} />
       </div>
     </div>
   )

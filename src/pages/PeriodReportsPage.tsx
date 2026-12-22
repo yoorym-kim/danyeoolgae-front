@@ -7,6 +7,7 @@ import { usePets } from '../hooks/usePets'
 import { useCreatePeriodReport, usePeriodReports } from '../hooks/useShare'
 import { toKst } from '../utils/kst'
 import { rangeError } from '../utils/share'
+import Loading from '../components/common/Loading'
 
 const PAGE_SIZE = 20
 const pager = 'btn-small'
@@ -38,7 +39,7 @@ function Reports({ petId }: { petId: number }) {
           <TextField label="시작일" name="fromDate" type="date" value={from} onChange={(e) => { setFrom(e.target.value); create.reset() }} />
           <TextField label="끝일" name="toDate" type="date" value={to} onChange={(e) => { setTo(e.target.value); create.reset() }} />
         </div>
-        {invalid ? <p role="alert" className="text-sm text-danger">{invalid}</p> : <p className="text-xs text-mauve">최대 12주까지 고를 수 있어요.</p>}
+        {invalid ? <p role="alert" className="text-sm text-danger">{invalid}</p> : <p className="text-xs text-muted">최대 12주까지 고를 수 있어요.</p>}
         {create.error && <p role="alert" className="text-sm text-danger">{create.error.message}</p>}
         <button type="submit" disabled={!!invalid || create.isPending} className="btn w-full">
           {create.isPending ? '만드는 중…' : '리포트 만들기'}
@@ -48,14 +49,14 @@ function Reports({ petId }: { petId: number }) {
       <section className="space-y-2">
         <h2 className="heading">만든 리포트</h2>
         {reports.error && <p role="alert" className="text-sm text-danger">{reports.error.message}</p>}
-        {!reports.data && !reports.error && <p className="text-mauve">불러오는 중…</p>}
-        {reports.data?.totalElements === 0 && <p className="text-sm text-mauve">아직 만든 리포트가 없어요.</p>}
-        <ul className="space-y-2">
+        {!reports.data && !reports.error && <Loading />}
+        {reports.data?.totalElements === 0 && <p className="text-sm text-muted">아직 만든 리포트가 없어요.</p>}
+        <ul className="space-y-3">
           {reports.data?.items.map((r) => (
             <li key={r.reportId}>
               <Link to={reportPath(r.reportId)} className="card card-link block px-5 py-4">
                 <span className="block font-medium">{r.fromDate} ~ {r.toDate}</span>
-                <span className="text-sm text-mauve">기록 {r.sessionCount}회</span>
+                <span className="text-sm text-muted">기록 {r.sessionCount}회</span>
               </Link>
             </li>
           ))}
@@ -63,7 +64,7 @@ function Reports({ petId }: { petId: number }) {
         {pages > 1 && (
           <nav className="flex items-center justify-between">
             <button type="button" onClick={() => setPage(page - 1)} disabled={page === 0} className={pager}>이전</button>
-            <span className="text-sm text-mauve">{page + 1} / {pages}</span>
+            <span className="text-sm text-muted">{page + 1} / {pages}</span>
             <button type="button" onClick={() => setPage(page + 1)} disabled={reports.isPlaceholderData || page + 1 >= pages} className={pager}>다음</button>
           </nav>
         )}
@@ -81,9 +82,9 @@ export default function PeriodReportsPage() {
     <main className="mx-auto max-w-md lg:max-w-lg space-y-4 p-6">
       <h1 className="title">전문가 공유</h1>
       {pets.error && <p role="alert" className="text-sm text-danger">{pets.error.message}</p>}
-      {pets.isLoading && <p className="text-mauve">불러오는 중…</p>}
+      {pets.isLoading && <Loading />}
       {pets.data?.length === 0 && (
-        <p className="text-mauve">
+        <p className="text-muted">
           먼저 <Link to={ROUTES.pets} className="link">우리 아이를 등록</Link>해 주세요.
         </p>
       )}

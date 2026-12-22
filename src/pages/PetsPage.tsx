@@ -7,6 +7,7 @@ import PetCard from '../components/pets/PetCard'
 import RegisterPet from '../components/pets/RegisterPet'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
+import Loading from '../components/common/Loading'
 
 export default function PetsPage() {
   const { data: pets, error } = usePets()
@@ -18,15 +19,15 @@ export default function PetsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="title">우리 아이 관리</h1>
         <button type="button" onClick={() => setAdding(true)} className="btn gap-1.5 px-5">
-          <Icon name="plus" className="size-5" />
+          <Icon name="plus" className="size-4.5" />
           아이 등록하기
         </button>
       </div>
 
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
-      {!pets && !error && <p className="text-mauve">불러오는 중…</p>}
-      {pets?.length === 0 && <p className="text-mauve">등록된 아이가 없어요. 아이 등록하기를 눌러 주세요.</p>}
+      {!pets && !error && <Loading />}
+      {pets?.length === 0 && <p className="text-muted">등록된 아이가 없어요. 아이 등록하기를 눌러 주세요.</p>}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {pets?.map((p) => (
           <li key={p.petId}>
@@ -34,11 +35,11 @@ export default function PetsPage() {
               pet={p}
               footer={
                 <>
-                  <Link to={generatePath(ROUTES.pet, { petId: String(p.petId) })} state={{ edit: true }} className="btn-small flex-1">
-                    <Icon name="edit" className="mr-1.5 size-5" />
+                  <Link to={generatePath(ROUTES.pet, { petId: String(p.petId) })} state={{ edit: true }} className="btn-small flex-1 px-2 whitespace-nowrap">
+                    <Icon name="edit" className="mr-1.5 size-4.5" />
                     수정<span className="sr-only">: {p.name}</span>
                   </Link>
-                  <DeletePet pet={p} className="btn-small flex-1 text-danger" onDeleted={() => setNotice(`${p.name} 정보를 삭제했어요. 지난 기록은 외출 기록에 남아 있어요.`)} />
+                  <DeletePet pet={p} className="btn-small flex-1 px-2 whitespace-nowrap text-danger" onDeleted={() => setNotice(`${p.name} 정보를 삭제했어요. 지난 기록은 외출 기록에 남아 있어요.`)} />
                 </>
               }
             />

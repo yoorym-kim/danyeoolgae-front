@@ -73,7 +73,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
 
         {background ? (
           <div className="space-y-2">
-            <p className="text-sm text-mauve">
+            <p className="text-sm text-muted">
               {target ? `"${target.name}" 다시 그리기: ` : ''}
               화면을 눌러 점 {MIN_POINTS}~{MAX_POINTS}개를 찍어 주세요. 지금 {points.length}개
             </p>
@@ -97,7 +97,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
             </button>
           </div>
         ) : (
-          <p className="text-sm text-mauve">새로 그리거나 모양을 바꾸려면 배경을 먼저 골라 주세요.</p>
+          <p className="text-sm text-muted">새로 그리거나 모양을 바꾸려면 배경을 먼저 골라 주세요.</p>
         )}
       </div>
       <div className="space-y-4">
@@ -131,10 +131,10 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
           ))}
         </section>
 
-        {points.length > 0 && <p className="text-sm text-mauve">그리던 구역을 추가하거나 취소한 뒤 저장해 주세요.</p>}
-        {unsaved && points.length === 0 && <p className="text-sm text-mauve">저장하지 않은 변경이 있어요.</p>}
+        {points.length > 0 && <p className="text-sm text-muted">그리던 구역을 추가하거나 취소한 뒤 저장해 주세요.</p>}
+        {unsaved && points.length === 0 && <p className="text-sm text-muted">저장하지 않은 변경이 있어요.</p>}
         {save.error && <p role="alert" className="text-sm text-danger">{save.error.message}</p>}
-        {save.isSuccess && !unsaved && <p role="status" className="text-sm text-mauve">저장했어요.</p>}
+        {save.isSuccess && !unsaved && <p role="status" className="text-sm text-muted">저장했어요.</p>}
         <button
           type="button"
           onClick={() => save.mutate(zones.map(toInput), { onSuccess: () => setDirty(false) })}

@@ -13,7 +13,7 @@ export default function PetCard({ pet, children, footer }: { pet: PetProfile; ch
         <PetAvatar pet={pet} className="aspect-square w-full" />
         <span className="block space-y-1 p-4">
           <span className="block font-display text-2xl break-all">{pet.name}</span>
-          <span className="block text-sm text-mauve">{petIntro(pet) || '정보를 더 채워 주세요'}</span>
+          <span className="block text-sm text-muted">{petIntro(pet) || '정보를 더 채워 주세요'}</span>
           {children}
         </span>
       </Link>

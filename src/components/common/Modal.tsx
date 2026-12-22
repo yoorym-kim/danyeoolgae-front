@@ -30,7 +30,7 @@ export default function Modal({ title, onClose, children }: Props) {
         onClose()
       }}
     >
-      <h2 id={titleId} className="font-display text-xl">{title}</h2>
+      <h2 id={titleId} className="font-display text-lg">{title}</h2>
       {children}
     </dialog>
   )
