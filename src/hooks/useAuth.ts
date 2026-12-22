@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { withdraw } from '../lib/api/users'
 import { login, logout, signup } from '../lib/api/auth'
-import { useAuthStore } from '../stores/authStore'
+import { savedRefreshToken, useAuthStore } from '../stores/authStore'
 import type { LoginRequest } from '../types/auth'
 
 export function useLogin() {
@@ -22,9 +22,10 @@ export function useSignup() {
 }
 
 export function useLogout() {
-  const { refreshToken, clear } = useAuthStore.getState()
+  const { clear } = useAuthStore.getState()
   return useMutation({
     mutationFn: async () => {
+      const refreshToken = savedRefreshToken()
       if (refreshToken) await logout(refreshToken).catch(() => undefined)
     },
     onSettled: clear,

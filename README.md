@@ -32,6 +32,12 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS,
 
 휴대폰과 넓은 화면을 모두 지원합니다.
 
+## 보안
+
+- `vercel.json`의 CSP로 외부 스크립트와 다른 사이트의 프레임 삽입을 막습니다. 공유 링크 주소는 외부로 넘기지 않고 검색에도 노출하지 않습니다.
+- 액세스 토큰은 메모리에만 두고, 탭끼리 순서를 맞춰 토큰을 재발급합니다. 이미 바꾼 토큰을 다시 보내면 서버가 도용으로 보기 때문입니다.
+- 결정한 이유와 한계는 [백엔드 레포 이슈 33](https://github.com/yoorym-kim/danyeoolgae/issues/33)에 있습니다.
+
 ## 폴더 구성
 
 | 폴더 | 역할 |

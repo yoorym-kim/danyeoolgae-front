@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '../../constants'
-import { useAuthStore } from '../../stores/authStore'
+import { savedRefreshToken, useAuthStore } from '../../stores/authStore'
 import type { ApiResponse } from '../../types/api'
 import type { Tokens } from '../../types/auth'
 
@@ -36,15 +36,24 @@ export const publicApi = <T>(path: string) => send<T>(path, { credentials: 'omit
 // 동시에 여러 요청이 401을 받아도 리프레시는 한 번만 보낸다(토큰이 회전되므로 중요).
 let refreshing: Promise<boolean> | null = null
 
+/** 탭마다 따로 재발급하면 이미 바꾼 토큰을 다시 보내게 되고, 서버는 이를 도용으로 보고 모든 기기를 로그아웃한다. 그래서 탭끼리 차례를 기다린다. */
+const inTurn = (work: () => Promise<boolean>): Promise<boolean> =>
+  navigator.locks ? navigator.locks.request('dyg.refresh', work) : work()
+
 async function refresh(): Promise<boolean> {
-  const { refreshToken, setTokens, clear } = useAuthStore.getState()
-  if (!refreshToken) return false
+  const { setTokens, clear } = useAuthStore.getState()
+  const refreshToken = savedRefreshToken() // 다른 탭이 먼저 바꿨을 수 있어 저장된 값을 쓴다
+  if (!refreshToken) {
+    clear()
+    return false
+  }
   try {
     const t = await send<Tokens>('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken }) }, null)
     setTokens(t)
     return true
-  } catch {
-    clear()
+  } catch (e) {
+    // 연결이 끊겼거나 서버가 재시작하는 중이면 로그인은 유지한다
+    if (e instanceof ApiError && e.status === 401) clear()
     return false
   }
 }
@@ -54,7 +63,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     return await send<T>(path, init, useAuthStore.getState().accessToken)
   } catch (e) {
     if (!(e instanceof ApiError) || e.status !== 401 || path.startsWith('/auth/')) throw e
-    refreshing ??= refresh().finally(() => (refreshing = null))
+    refreshing ??= inTurn(refresh).finally(() => (refreshing = null))
     if (!(await refreshing)) throw e
     return send<T>(path, init, useAuthStore.getState().accessToken)
   }
@@ -62,6 +71,6 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** 앱 시작 시 저장된 리프레시 토큰으로 액세스 토큰을 복원한다. */
 export function restoreSession(): Promise<boolean> {
-  refreshing ??= refresh().finally(() => (refreshing = null))
+  refreshing ??= inTurn(refresh).finally(() => (refreshing = null))
   return refreshing
 }
