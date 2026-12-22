@@ -52,9 +52,9 @@ beforeEach(() => {
   stored.clear()
   vi.clearAllMocks()
   vi.mocked(upload.startUpload).mockResolvedValue(record.upload)
-  vi.mocked(upload.getPartUrls).mockImplementation(async (_id, ns) => ns.map((n) => ({ partNumber: n, url: `u${n}` })))
+  vi.mocked(upload.getPartUrls).mockImplementation(async (_id, ns) => ns.map((n) => ({ partNumber: n, url: `u${n}`, expiresIn: 900 })))
   vi.mocked(upload.putPart).mockImplementation(async (url) => `etag-${url}`)
-  vi.mocked(upload.completeUpload).mockResolvedValue({})
+  vi.mocked(upload.completeUpload).mockResolvedValue({ sessionId: 3, status: 'ENDED', duplicate: false })
   vi.mocked(upload.cancelUpload).mockResolvedValue(null)
 })
 

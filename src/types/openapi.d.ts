@@ -372,6 +372,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}": {
         parameters: {
             query?: never;
@@ -522,13 +538,51 @@ export interface components {
             /** Format: date-time */
             startedAt?: string;
         };
+        ApiResponseSessionCreated: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionCreated"];
+        };
+        SessionCreated: {
+            /** Format: int64 */
+            sessionId: number;
+            /** @enum {string} */
+            status: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
+        };
         StartRequest: {
             contentType: string;
             /** Format: int64 */
             sizeBytes: number;
         };
+        ApiResponseUploadStarted: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["UploadStarted"];
+        };
+        UploadStarted: {
+            uploadId: string;
+            /** Format: int32 */
+            partSize: number;
+            /** Format: int32 */
+            totalParts: number;
+        };
         PartUrlsRequest: {
             partNumbers: number[];
+        };
+        ApiResponsePartUrls: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PartUrls"];
+        };
+        PartUrl: {
+            /** Format: int32 */
+            partNumber: number;
+            url: string;
+            /** Format: int32 */
+            expiresIn: number;
+        };
+        PartUrls: {
+            urls: components["schemas"]["PartUrl"][];
         };
         CompleteRequest: {
             parts: components["schemas"]["PartIn"][];
@@ -537,6 +591,18 @@ export interface components {
             /** Format: int32 */
             partNumber: number;
             etag: string;
+        };
+        ApiResponseUploadCompleted: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["UploadCompleted"];
+        };
+        UploadCompleted: {
+            /** Format: int64 */
+            sessionId: number;
+            /** @enum {string} */
+            status: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
+            duplicate: boolean;
         };
         CreateScene: {
             name: string;
@@ -658,6 +724,37 @@ export interface components {
             page?: number;
             /** Format: int64 */
             totalElements?: number;
+        };
+        ApiResponseSessionDetail: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionDetail"];
+        };
+        SessionDetail: {
+            /** Format: int64 */
+            sessionId: number;
+            /** @enum {string} */
+            status: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
+            /** Format: double */
+            progress: number | null;
+            mode: string;
+            modelVersion: string | null;
+        };
+        ApiResponseListEvent: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Event"][];
+        };
+        Event: {
+            /** Format: int32 */
+            trackId?: number;
+            type?: string;
+            label?: string;
+            /** Format: int32 */
+            startSec?: number;
+            /** Format: int32 */
+            endSec?: number;
+            zone?: string;
         };
         ApiResponseListSceneItem: {
             code?: string;
@@ -889,7 +986,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseSessionCreated"];
                 };
             };
         };
@@ -915,7 +1012,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseUploadStarted"];
                 };
             };
         };
@@ -963,7 +1060,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponsePartUrls"];
                 };
             };
         };
@@ -989,7 +1086,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseUploadCompleted"];
                 };
             };
         };
@@ -1421,7 +1518,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                    "*/*": components["schemas"]["ApiResponseSessionDetail"];
                 };
             };
         };
@@ -1466,6 +1563,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                };
+            };
+        };
+    };
+    events: {
+        parameters: {
+            query?: {
+                type?: "STATE" | "ABNORMAL";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListEvent"];
                 };
             };
         };

@@ -4,7 +4,7 @@ import { MAX_BYTES, partRange, uploadParts, UploadError, videoContentType, video
 const noDelay = async () => {}
 
 function setup(size: number, partSize = 10) {
-  const getUrls = vi.fn(async (ns: number[]) => ns.map((n) => ({ partNumber: n, url: `u${n}` })))
+  const getUrls = vi.fn(async (ns: number[]) => ns.map((n) => ({ partNumber: n, url: `u${n}`, expiresIn: 900 })))
   const put = vi.fn(async (url: string, _body: Blob) => `etag-${url}`)
   const options = {
     file: new Blob(['x'.repeat(size)]),

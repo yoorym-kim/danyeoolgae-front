@@ -1,4 +1,10 @@
-import type { PartUrl, StartedUpload, StartUploadRequest, UploadedPart } from '../../types/upload'
+import type {
+  CompletedUpload,
+  PartUrls,
+  StartedUpload,
+  StartUploadRequest,
+  UploadedPart,
+} from '../../types/upload'
 import { UploadError } from '../../utils/upload'
 import { api } from './client'
 
@@ -10,9 +16,9 @@ const base = (sessionId: number) => `/sessions/${sessionId}/upload`
 export const startUpload = (sessionId: number, r: StartUploadRequest) =>
   post<StartedUpload>(base(sessionId), r)
 export const getPartUrls = async (sessionId: number, partNumbers: number[]) =>
-  (await post<{ urls: PartUrl[] }>(`${base(sessionId)}/part-urls`, { partNumbers })).urls
+  (await post<PartUrls>(`${base(sessionId)}/part-urls`, { partNumbers })).urls
 export const completeUpload = (sessionId: number, parts: UploadedPart[]) =>
-  post<unknown>(`${base(sessionId)}/complete`, { parts })
+  post<CompletedUpload>(`${base(sessionId)}/complete`, { parts })
 export const cancelUpload = (sessionId: number) => api<null>(base(sessionId), { method: 'DELETE' })
 
 /** presigned URL로 파트 하나를 올리고 ETag를 돌려준다. 업로드 진행률이 필요해 XHR을 쓴다. */
