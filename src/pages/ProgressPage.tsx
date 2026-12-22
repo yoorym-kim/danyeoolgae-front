@@ -36,7 +36,7 @@ export default function ProgressPage() {
   const petId = chosen ?? pets.data?.[0]?.petId
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <h1 className="title">진척</h1>
 
       {pets.error && <p role="alert" className="text-sm text-danger">{pets.error.message}</p>}
@@ -52,7 +52,7 @@ export default function ProgressPage() {
           {pets.data!.length > 1 && (
             <PetChips legend="아이" pets={pets.data!} value={petId} onChange={setChosen} />
           )}
-          <fieldset className="flex gap-2">
+          <fieldset className="flex gap-4">
             <legend className="sr-only">보는 단위</legend>
             {units.map((u) => (
               <label key={u.value} className="chip">

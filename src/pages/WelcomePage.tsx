@@ -36,7 +36,7 @@ function PetStep({ pets, onNext }: { pets: PetProfile[]; onNext: () => void }) {
       <p className="font-semibold">등록한 아이</p>
       <div className="flex flex-wrap gap-2">{pets.map((p) => <PetTag key={p.petId} pet={p} large />)}</div>
       {notice && <p role="status" className="text-sm text-muted">{notice}</p>}
-      <div className="flex flex-col gap-2 sm:flex-row-reverse">
+      <div className="flex flex-col gap-5 sm:flex-row-reverse">
         <button type="button" onClick={onNext} className="btn flex-1">다음</button>
         <button type="button" onClick={() => setAdding(true)} className="btn-line flex-1">아이 더 등록하기</button>
       </div>

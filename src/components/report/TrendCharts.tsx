@@ -16,7 +16,7 @@ export default function TrendCharts({ rows, period }: Props) {
   const maxOnset = niceMinutes(Math.max(...rows.map((r) => r.point?.avgAnxietyOnsetSec ?? 0)))
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3">
+    <div className="flex flex-col gap-7 lg:grid lg:grid-cols-3">
       {rows.filter((r) => r.point).length === 1 && (
         <p role="status" className="text-sm text-muted lg:col-span-3">기록이 있는 구간이 하나뿐이라 변화는 아직 알 수 없어요.</p>
       )}
@@ -28,7 +28,7 @@ export default function TrendCharts({ rows, period }: Props) {
         <table className="w-full text-left text-sm">
           <caption className="heading mb-2 text-left">표로 보기 ({period} 기준)</caption>
           <thead>
-            <tr className="border-b border-line">
+            <tr className="border-b-2 border-dashed border-line">
               {['날짜', '기록', '불안지수', '안정 비율', '신호 시점'].map((h) => (
                 <th key={h} scope="col" className="py-2 pr-2 font-medium text-muted">{h}</th>
               ))}
@@ -37,7 +37,7 @@ export default function TrendCharts({ rows, period }: Props) {
           <tbody>
             {rows.map(({ key, point }) =>
               point ? (
-                <tr key={key} className="border-b border-line">
+                <tr key={key} className="border-b-2 border-dashed border-line">
                   <th scope="row" className="py-2.5 pr-2 font-medium whitespace-nowrap">{shortDate(key)}</th>
                   <td>{point.sessions}회</td>
                   <td>{point.avgAnxietyIndex}</td>

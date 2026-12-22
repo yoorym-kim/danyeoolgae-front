@@ -59,14 +59,14 @@ function Session({ sessionId }: { sessionId: number }) {
           <section aria-label="리포트의 주인공" className="flex items-center gap-4">
             <PetAvatar pet={pet} className="size-20 pixel-box" />
             <div className="min-w-0">
-              <h2 className="font-display text-xl break-all">{pet.name}</h2>
+              <h2 className="text-xl font-bold break-all">{pet.name}</h2>
               <p className="text-sm text-muted">{petIntro(pet)}</p>
               {startedAt}
             </div>
           </section>
         )}
         {multi && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <PetChips legend="아이 선택" pets={sessionPets} value={petId} onChange={(id) => setParams({ petId: String(id) }, { replace: true })} />
             <button type="button" onClick={() => setReassigning(true)} className="btn-small">다시 지정</button>
           </div>
@@ -105,7 +105,7 @@ function Session({ sessionId }: { sessionId: number }) {
 export default function SessionPage() {
   const sessionId = Number(useParams().sessionId)
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <Link to={ROUTES.sessions} className="back">‹ 외출 기록</Link>
       <h1 className="title">세션 리포트</h1>
       {Number.isInteger(sessionId) && sessionId > 0 ? (

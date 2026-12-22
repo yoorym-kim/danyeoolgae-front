@@ -34,8 +34,8 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS,
 
 ## 디자인
 
-- 라벤더, 버터 옐로, 아이보리 바탕에 점(픽셀) 그림을 씁니다. 집에서 기다리는 강아지와 고양이, 발자국 로딩이 여기에 해당합니다.
-- 점 글꼴은 제목·숫자·버튼에만 쓰고 본문은 Pretendard를 써서 리포트를 읽기 쉽게 했습니다.
+- 라벤더, 버터 옐로, 아이보리 바탕에 점(픽셀) 그림을 씁니다. 나란히 앉아 가족을 기다리는 강아지와 고양이, 말풍선 로고, 발자국 로딩이 여기에 해당합니다.
+- 점 글꼴은 화면 제목·큰 숫자·로고에만 쓰고 본문은 Pretendard를 써서 리포트를 읽기 쉽게 했습니다.
 - 그림은 이미지 파일이 아니라 코드의 글자 격자를 SVG로 바꿔 그립니다. 등급은 색과 함께 기호·글자로 구분합니다.
 - 비교한 안과 정한 이유는 [이슈 18](https://github.com/yoorym-kim/danyeoolgae-front/issues/18)에 있습니다. 글꼴은 [갈무리](https://github.com/quiple/galmuri)(OFL 1.1)입니다.
 

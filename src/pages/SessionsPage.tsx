@@ -19,7 +19,7 @@ export default function SessionsPage() {
   const pages = Math.max(1, Math.ceil((data?.totalElements ?? 0) / PAGE_SIZE))
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <h1 className="title">외출 기록</h1>
       {active.length > 1 && (
         <PetChips legend="볼 아이" all pets={active} value={petId} onChange={(id) => { setPetId(id); setPage(0) }} />
@@ -32,7 +32,7 @@ export default function SessionsPage() {
           아직 기록이 없어요. <Link to={ROUTES.upload} className="link">영상 올리기</Link>
         </p>
       )}
-      <ul className={`space-y-3 ${isPlaceholderData ? 'opacity-60' : ''}`}>
+      <ul className={`space-y-5 ${isPlaceholderData ? 'opacity-60' : ''}`}>
         {data?.items.map((s) => (
           <li key={s.sessionId}><SessionCard session={s} pets={pets.data} petId={petId} /></li>
         ))}

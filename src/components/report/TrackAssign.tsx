@@ -60,7 +60,7 @@ function AssignForm({ sessionId, pets, tracks, onDone, onCancel }: Props & { tra
                     setChoices({ ...choices, [t.trackId]: e.target.value })
                     save.reset()
                   }}
-                  className="field mt-1"
+                  className="field mt-2.5"
                 >
                   <option value="">선택해 주세요</option>
                   {pets.map((p) => (

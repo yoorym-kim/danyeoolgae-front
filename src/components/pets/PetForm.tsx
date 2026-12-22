@@ -44,7 +44,7 @@ export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel, 
       </label>
       {note && <p className="text-xs text-muted">{note}</p>}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <div className="flex gap-2">
+      <div className="flex gap-4">
         {onCancel && <button type="button" onClick={onCancel} disabled={isPending} className="btn-line flex-1">취소</button>}
         <button type="submit" disabled={isPending} className="btn flex-1">
           {isPending ? pendingLabel : submitLabel}

@@ -33,9 +33,9 @@ export default function PhotoField({ pet, value, onChange }: Props) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-6">
       <PetAvatar pet={{ ...pet, photoUrl }} className="size-32 pixel-box" />
-      <div className="flex gap-2">
+      <div className="flex gap-4">
         <label className="btn-small cursor-pointer gap-1.5 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
           <Icon name="camera" className="size-4.5" />
           {photoUrl ? '사진 바꾸기' : '사진 넣기 (선택)'}

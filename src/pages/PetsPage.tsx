@@ -15,7 +15,7 @@ export default function PetsPage() {
   const [notice, setNotice] = useState('')
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6 lg:max-w-[1100px]">
+    <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-[1100px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="title">우리 아이 관리</h1>
         <button type="button" onClick={() => setAdding(true)} className="btn gap-1.5 px-5">
@@ -28,7 +28,7 @@ export default function PetsPage() {
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
       {!pets && !error && <Loading />}
       {pets?.length === 0 && <p className="text-muted">등록된 아이가 없어요. 아이 등록하기를 눌러 주세요.</p>}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {pets?.map((p) => (
           <li key={p.petId}>
             <PetCard

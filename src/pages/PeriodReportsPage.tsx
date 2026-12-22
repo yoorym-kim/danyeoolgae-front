@@ -35,7 +35,7 @@ function Reports({ petId }: { petId: number }) {
     <>
       <form onSubmit={submit} className="card space-y-4 p-5">
         <h2 className="heading">새 리포트</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           <TextField label="시작일" name="fromDate" type="date" value={from} onChange={(e) => { setFrom(e.target.value); create.reset() }} />
           <TextField label="끝일" name="toDate" type="date" value={to} onChange={(e) => { setTo(e.target.value); create.reset() }} />
         </div>
@@ -51,7 +51,7 @@ function Reports({ petId }: { petId: number }) {
         {reports.error && <p role="alert" className="text-sm text-danger">{reports.error.message}</p>}
         {!reports.data && !reports.error && <Loading />}
         {reports.data?.totalElements === 0 && <p className="text-sm text-muted">아직 만든 리포트가 없어요.</p>}
-        <ul className="space-y-3">
+        <ul className="space-y-5">
           {reports.data?.items.map((r) => (
             <li key={r.reportId}>
               <Link to={reportPath(r.reportId)} className="card card-link block px-5 py-4">
@@ -79,7 +79,7 @@ export default function PeriodReportsPage() {
   const petId = chosen ?? pets.data?.[0]?.petId
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-lg space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-lg space-y-6 p-6">
       <h1 className="title">전문가 공유</h1>
       {pets.error && <p role="alert" className="text-sm text-danger">{pets.error.message}</p>}
       {pets.isLoading && <Loading />}

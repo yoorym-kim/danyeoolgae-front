@@ -20,7 +20,7 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
   const title = reasons.map((r) => REASON_LABEL[r]).join(' · ')
 
   return (
-    <li className="overflow-hidden border-2 border-line">
+    <li className="pixel-box [--frame:var(--color-line)]">
       {playing && video ? (
         <video
           ref={player}
@@ -93,7 +93,7 @@ export default function EvidenceMoments({ sessionId, petId }: { sessionId: numbe
               ? '보관 기간이 지나 영상과 캡처를 지웠어요. 분석 결과는 그대로 볼 수 있어요.'
               : `장면을 누르면 그 구간의 영상이 재생돼요. 영상은 ${shortDate(data.videoExpiresAt.slice(0, 10))}에 지워져요.`}
           </p>
-          <ul className={`grid gap-4 sm:grid-cols-2 ${data.moments.length > 2 ? 'lg:grid-cols-3' : ''}`}>
+          <ul className={`grid gap-6 sm:grid-cols-2 ${data.moments.length > 2 ? 'lg:grid-cols-3' : ''}`}>
             {data.moments.map((m) => <Moment key={`${m.startSec}-${m.endSec}`} moment={m} videoUrl={data.videoUrl} />)}
           </ul>
         </>

@@ -22,7 +22,7 @@ export default function SceneSelect({ label, scenes, value, onChange }: Props) {
         <select
           value={value ?? ''}
           onChange={(e) => (e.target.value === NEW ? setAdding(true) : onChange(Number(e.target.value)))}
-          className="field mt-1"
+          className="field mt-2.5"
         >
           {value === undefined && <option value="" disabled>장면을 골라 주세요</option>}
           {scenes.map((s) => (

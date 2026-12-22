@@ -25,11 +25,11 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
   const timing = summary && timingTexts(summary.metrics, summary.grade)
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-      <section className="flex flex-wrap items-center gap-5 on-lavender pixel-box p-6 lg:col-start-1 lg:row-start-1">
+    <div className="flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+      <section className="flex flex-wrap items-center gap-5 on-lavender pixel-box [--px:3px] p-6 lg:col-start-1 lg:row-start-1">
         {!unknown && <ScoreRing value={anxietyIndex} />}
         <div className="min-w-32 flex-1 space-y-2">
-          {unknown ? <p className="font-display text-3xl">판단 불가</p> : <p className="font-display text-lg">불안지수</p>}
+          {unknown ? <p className="font-display text-3xl">판단 불가</p> : <p className="heading">불안지수</p>}
           <div className="flex flex-wrap items-center gap-2">
             {!unknown && <GradeBadge grade={grade} />}
             {learning && <span className="border-2 border-dashed border-muted px-3 py-1 text-sm">학습 중 · 잠정</span>}

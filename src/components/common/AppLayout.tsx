@@ -5,6 +5,7 @@ import { useConfirmedLogout } from '../../hooks/useConfirmedLogout'
 import { useUnreadCount } from '../../hooks/useNotifications'
 import { useUploadStore } from '../../stores/uploadStore'
 import { canLeave, MORE, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
+import BellLink from './BellLink'
 import Icon from './Icon'
 import Logo from './Logo'
 
@@ -47,21 +48,7 @@ export default function AppLayout() {
         <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
           <Logo />
         </Link>
-        <Link
-          to={ROUTES.notifications}
-          onClick={guard}
-          aria-current={pathname === ROUTES.notifications ? 'page' : undefined}
-          className="btn-small gap-1.5 whitespace-nowrap max-[22.5rem]:px-2.5 aria-[current]:bg-lavender"
-        >
-          <Icon name="bell" className="size-4.5" />
-          알림
-          {!!unread && (
-            <span className="pixel-clip-sm bg-butter px-2 py-0.5 text-xs font-bold text-ink">
-              <span className="sr-only">읽지 않음 </span>
-              {unread}
-            </span>
-          )}
-        </Link>
+        <BellLink unread={unread} current={pathname === ROUTES.notifications} onClick={guard} />
       </header>
       <Outlet />
       <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-10 border-t-4 border-lavender bg-white pb-[env(safe-area-inset-bottom)] lg:right-auto lg:top-0 lg:w-64 lg:overflow-y-auto lg:p-5 lg:border-t-0 lg:border-r-4">
@@ -81,7 +68,7 @@ export default function AppLayout() {
             </li>
           ))}
         </ul>
-        <ul className="mt-4 hidden space-y-1 border-t border-line pt-4 lg:block">
+        <ul className="mt-4 hidden space-y-1 border-t-2 border-dashed border-line pt-4 lg:block">
           {MORE.map((item) => (
             <li key={item.to}>
               <Link to={item.to} onClick={guard} aria-current={navCurrent(item, pathname)} className={link}>

@@ -18,7 +18,7 @@ function Row({ label, value, fill, strong }: { label: string; value: number; fil
 /** 지표마다 평소와 이번을 나란히 두고, 차이를 글로 먼저 적는다. */
 export default function MetricBars({ metrics }: { metrics: Metric[] }) {
   return (
-    <ul className="divide-y divide-line">
+    <ul className="divide-y-2 divide-dashed divide-line">
       {metrics.map((m) => {
         const change = metricChange(m)
         return (

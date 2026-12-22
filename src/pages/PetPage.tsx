@@ -24,7 +24,7 @@ function Pet({ petId }: { petId: number }) {
   if (editing) {
     return (
       <section className="card space-y-4 p-5">
-        <h1 className="font-display text-xl">{data.name} 정보 수정</h1>
+        <h1 className="heading">{data.name} 정보 수정</h1>
         <PetForm
           initial={toPetForm(data)}
           photoUrl={data.photoUrl}
@@ -40,12 +40,12 @@ function Pet({ petId }: { petId: number }) {
   }
   return (
     <>
-      <section className="card overflow-hidden">
+      <section className="card">
         <PetAvatar pet={data} className="aspect-square w-full" />
         <div className="p-5">
           <h1 className="font-display text-3xl break-all">{data.name}</h1>
           <p className="text-muted">{petIntro(data)}</p>
-          <dl className="mt-3 divide-y divide-line border-t border-line">
+          <dl className="mt-3 divide-y-2 divide-dashed divide-line border-t-2 border-dashed border-line">
             {petRows(data).map((row) => (
               <div key={row.label} className="flex justify-between gap-4 py-3">
                 <dt className="text-muted">{row.label}</dt>
@@ -56,7 +56,7 @@ function Pet({ petId }: { petId: number }) {
         </div>
       </section>
       {photoFailed && <p role="alert" className="text-sm text-danger">정보는 저장했지만 사진은 바꾸지 못했어요. 다시 시도해 주세요.</p>}
-      <div className="flex gap-2">
+      <div className="flex gap-5">
         <button type="button" onClick={() => setEditing(true)} className="btn-soft flex-1">수정</button>
         <DeletePet pet={data} className="btn-line flex-1 text-danger" onDeleted={() => navigate(ROUTES.pets, { replace: true })} />
       </div>
@@ -67,7 +67,7 @@ function Pet({ petId }: { petId: number }) {
 export default function PetPage() {
   const petId = Number(useParams().petId)
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6 lg:max-w-lg">
+    <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-lg">
       <Link to={ROUTES.pets} className="back">‹ 우리 아이 관리</Link>
       {Number.isInteger(petId) && petId > 0 ? (
         <Pet key={petId} petId={petId} />

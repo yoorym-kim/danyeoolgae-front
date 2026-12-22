@@ -29,7 +29,7 @@ export default function DeletePet({ pet, className, onDeleted }: { pet: PetProfi
             <li className="font-bold">삭제한 뒤에는 되돌릴 수 없어요.</li>
           </ul>
           {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
-          <div className="flex gap-2">
+          <div className="flex gap-4">
             <button type="button" onClick={close} disabled={isPending} className="btn-line flex-1">취소</button>
             <button type="button" onClick={() => mutate(pet.petId, { onSuccess: () => { setOpen(false); onDeleted?.() } })} disabled={isPending} className="btn-danger flex-1">
               {isPending ? '삭제 중…' : '삭제하기'}

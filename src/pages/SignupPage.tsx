@@ -35,13 +35,13 @@ export default function SignupPage() {
     <AuthLayout
       intro={
         <>
-          <Logo className="text-2xl lg:text-5xl" />
-          <WaitingPets className="mx-auto mt-8 hidden w-full max-w-lg lg:block" />
+          <Logo center className="text-2xl [--px:3px] lg:text-5xl lg:[--px:4px]" />
+          <WaitingPets className="mx-auto mt-4 hidden w-full max-w-lg lg:block" />
         </>
       }
     >
       <h1 className="title">회원가입</h1>
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form onSubmit={submit} noValidate className="space-y-7">
         <TextField label="이메일" name="email" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={touched ? errors.email : ''} />
         <TextField label="비밀번호" name="password" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} error={touched ? errors.password : ''} hint={PASSWORD_HINT} />
         {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}

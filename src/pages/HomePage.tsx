@@ -35,7 +35,7 @@ function FirstSteps() {
     <section className="space-y-3">
       <h2 className="heading">처음 할 일</h2>
       <p className="text-sm text-muted">아직 외출 기록이 없어요. 아래 순서로 시작해 보세요.</p>
-      <ol className="space-y-3">
+      <ol className="space-y-5">
         {steps.map((step, i) => (
           <li key={step.to}>
             <Link to={step.to} className="card card-link flex items-center justify-between gap-3 px-5 py-4">
@@ -78,7 +78,7 @@ function OurPets() {
         <Link to={ROUTES.pets} className="link text-sm">관리하기</Link>
       </div>
       {!pets.data.length && <p className="text-sm text-muted">등록된 아이가 없어요. 관리하기에서 등록해 주세요.</p>}
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 lg:gap-4">
+      <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-2 lg:gap-6">
         {pets.data.map((p) => {
           const last = latestGrade(data?.items, p.petId)
           return (
@@ -129,7 +129,7 @@ function RecentProgress() {
 export default function HomePage() {
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
-      <section className="on-lavender pixel-box sm:flex sm:items-end sm:justify-between">
+      <section className="on-lavender pixel-box [--px:3px] sm:flex sm:items-center sm:justify-between">
         <div className="space-y-4 p-6 sm:pb-8 lg:p-10">
           <Greeting />
           <p className="text-muted">외출 영상을 올리면 우리 아이가 언제 불안해하고 언제 편안했는지 리포트로 알려 드려요.</p>
@@ -140,7 +140,7 @@ export default function HomePage() {
         </div>
         <WaitingPets className="mx-auto w-full max-w-72 sm:mx-0 sm:max-w-80 lg:mr-8 lg:max-w-96" />
       </section>
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start">
         <OurPets />
         <div className="space-y-6">
           <LatestSession />

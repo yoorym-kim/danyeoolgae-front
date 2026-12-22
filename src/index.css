@@ -1,7 +1,7 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
-/* 제목·숫자·버튼에 쓰는 점 글꼴(갈무리11 Bold, OFL 1.1). 본문은 읽기 쉽게 Pretendard를 쓴다. */
+/* 화면 제목·큰 숫자·로고에 쓰는 점 글꼴(갈무리11 Bold, OFL 1.1). 본문은 읽기 쉽게 Pretendard를 쓴다. */
 @font-face {
   font-family: "Galmuri11";
   src: url("./assets/fonts/Galmuri11-Bold.woff2") format("woff2");
@@ -40,6 +40,7 @@
 
 /* 라벤더 바탕. 옅은 점무늬를 깔고, 보조 글자를 더 진하게 한다. */
 .on-lavender {
+  --fill: var(--color-lavender);
   --color-muted: #51437c;
   --color-edge: #7a68b5;
   background: var(--color-lavender) conic-gradient(#d2c3fd 25%, transparent 0 50%, #d2c3fd 0 75%, transparent 0) 0 0 / 16px 16px;
@@ -52,9 +53,10 @@
   71%, 85% { opacity: 0.4; }
   86%, 100% { opacity: 0; }
 }
-@keyframes twinkle {
-  0% { opacity: 1; }
-  50% { opacity: 0.15; }
+@keyframes float {
+  0% { transform: none; opacity: 1; }
+  40% { transform: translateY(-2px); opacity: 1; }
+  80% { transform: translateY(-3px); opacity: 0; }
 }
 @keyframes wag {
   0% { transform: none; }
@@ -103,22 +105,42 @@
   }
 }
 
-/* 모서리가 한 칸씩 깎인 점 테두리. 상자 밖에 그림자로 그려서 안쪽 크기와 초점 표시를 건드리지 않는다. */
+/* 상자마다 정하는 값이라 안쪽 상자로 물려주지 않는다. */
+@property --px { syntax: "*"; inherits: false; }
+@property --fill { syntax: "*"; inherits: false; }
+@property --frame { syntax: "*"; inherits: false; }
+@property --drop { syntax: "*"; inherits: false; }
+
+/* 계단처럼 두 번 깎인 점 테두리. 상자 밖으로 --px의 두 배만큼 그림자로 그려서 안쪽 크기를 건드리지 않는다.
+   이웃한 상자끼리는 간격을 넉넉히(간격 5 이상) 둔다. */
 @utility pixel-box {
-  --px: 2px;
-  --frame: var(--color-ink);
-  --drop: 0 0 0 0 transparent;
+  --p: var(--px, 2px);
+  --m: calc(-1 * var(--p));
+  --p2: calc(2 * var(--p));
+  --m2: calc(-2 * var(--p));
+  --f: var(--fill, #fff);
+  --l: var(--frame, var(--color-ink));
+  --d: var(--drop, transparent);
+  background-color: var(--f);
   box-shadow:
-    0 calc(-1 * var(--px)) var(--frame),
-    0 var(--px) var(--frame),
-    calc(-1 * var(--px)) 0 var(--frame),
-    var(--px) 0 var(--frame),
-    var(--drop);
+    0 var(--m) var(--f), 0 var(--p) var(--f), var(--m) 0 var(--f), var(--p) 0 var(--f),
+    0 var(--m2) var(--l), 0 var(--p2) var(--l), var(--m2) 0 var(--l), var(--p2) 0 var(--l),
+    var(--m) var(--m) var(--l), var(--p) var(--m) var(--l), var(--m) var(--p) var(--l), var(--p) var(--p) var(--l),
+    0 calc(4 * var(--p)) var(--d), var(--m) calc(3 * var(--p)) var(--d), var(--p) calc(3 * var(--p)) var(--d), var(--m2) var(--p2) var(--d), var(--p2) var(--p2) var(--d);
+  &:focus-visible {
+    outline-offset: calc(var(--p2) + 2px);
+  }
 }
-/* 테두리 없는 이름표·막대·사진의 점 모서리 */
+/* 테두리 없는 이름표·막대·사진의 계단 모서리 */
 @utility pixel-clip {
-  --n: 4px;
-  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  --n: 3px;
+  --n2: calc(2 * var(--n));
+  clip-path: polygon(
+    0 var(--n2), var(--n) var(--n2), var(--n) var(--n), var(--n2) var(--n), var(--n2) 0,
+    calc(100% - var(--n2)) 0, calc(100% - var(--n2)) var(--n), calc(100% - var(--n)) var(--n), calc(100% - var(--n)) var(--n2), 100% var(--n2),
+    100% calc(100% - var(--n2)), calc(100% - var(--n)) calc(100% - var(--n2)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n2)) calc(100% - var(--n)), calc(100% - var(--n2)) 100%,
+    var(--n2) 100%, var(--n2) calc(100% - var(--n)), var(--n) calc(100% - var(--n)), var(--n) calc(100% - var(--n2)), 0 calc(100% - var(--n2))
+  );
 }
 @utility pixel-clip-sm {
   @apply pixel-clip;
@@ -131,7 +153,7 @@
     @apply font-display text-2xl leading-snug lg:text-3xl;
   }
   .heading {
-    @apply font-display text-lg;
+    @apply text-lg font-bold;
   }
   /* 이름처럼 눈에 띄어야 하는 말에 긋는 노란 형광펜 */
   .mark {
@@ -144,19 +166,20 @@
     @apply inline-block py-1 text-sm font-medium text-muted hover:text-ink;
   }
   .card {
-    @apply pixel-box bg-white;
-    --frame: var(--color-line);
-    --drop: 0 5px 0 0 rgb(122 92 207 / 0.16);
+    @apply pixel-box;
+    --px: 3px;
+    --frame: #b9a6f2;
+    --drop: #e3d9fb;
   }
   .card-link {
-    @apply transition-colors hover:bg-lavender-soft;
+    @apply hover:[--fill:var(--color-lavender-soft)];
   }
   .btn,
   .btn-soft,
   .btn-line,
   .btn-small,
   .btn-danger {
-    @apply inline-flex items-center justify-center text-center font-semibold text-ink transition-colors disabled:opacity-40;
+    @apply inline-flex items-center justify-center text-center font-bold text-ink disabled:opacity-40;
   }
   .btn,
   .btn-soft,
@@ -166,37 +189,56 @@
   }
   /* 누르면 아래 그림자만큼 내려간다. */
   .btn {
-    @apply pixel-box bg-butter font-display text-lg font-normal enabled:hover:bg-[#ffe384] [a&]:hover:bg-[#ffe384];
-    --drop: inset 0 -4px 0 0 #f0b93a;
+    @apply pixel-box enabled:hover:[--fill:#ffe384] [a&]:hover:[--fill:#ffe384];
+    --px: 3px;
+    --fill: var(--color-butter);
+    --drop: #e0a92e;
   }
   .btn:active:enabled,
   a.btn:active {
-    translate: 0 2px;
-    --drop: inset 0 0 0 0 #f0b93a;
+    translate: 0 3px;
+    --drop: transparent;
   }
   .btn-soft {
-    @apply pixel-box bg-lavender enabled:hover:bg-[#cbbafc];
+    @apply pixel-box enabled:hover:[--fill:#cbbafc];
+    --fill: var(--color-lavender);
     --frame: var(--color-edge);
   }
   .btn-line,
   .btn-small {
-    @apply pixel-box bg-white enabled:hover:bg-lavender-soft [a&]:hover:bg-lavender-soft;
+    @apply pixel-box enabled:hover:[--fill:var(--color-lavender-soft)] [a&]:hover:[--fill:var(--color-lavender-soft)];
     --frame: var(--color-edge);
   }
   .btn-small {
     @apply min-h-11 px-4 py-2 text-sm;
   }
   .btn-danger {
-    @apply pixel-box bg-danger text-white enabled:hover:bg-[#961a30];
+    @apply pixel-box text-white enabled:hover:[--fill:#961a30];
+    --fill: var(--color-danger);
     --frame: #7d1226;
   }
   .field {
-    @apply pixel-box block min-h-12 w-full bg-white px-4 py-2.5 text-base font-normal text-ink placeholder:text-muted/80;
+    @apply pixel-box block min-h-12 w-full px-4 py-2.5 text-base font-normal text-ink placeholder:text-muted/80;
     @apply file:mr-3 file:border-0 file:bg-lavender file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-ink;
     --frame: var(--color-edge);
   }
   .field[aria-invalid="true"] {
     --frame: var(--color-danger);
+  }
+  /* 라벤더 바탕에서는 칸이 묻히지 않게 점 테두리를 두 줄로 둔다. */
+  .on-lavender .field {
+    @apply border-2 border-edge;
+    --px: 3px;
+    --fill: #f3eeff;
+    --frame: var(--color-ink);
+  }
+  .on-lavender .field[aria-invalid="true"] {
+    --frame: var(--color-danger);
+  }
+  /* 브라우저 자동 완성이 칸을 다른 색으로 덮지 않게 한다. */
+  .field:autofill {
+    -webkit-text-fill-color: var(--color-ink);
+    transition: background-color 99999s;
   }
   select.field {
     @apply appearance-none bg-no-repeat pr-11;
@@ -206,7 +248,7 @@
   }
   /* 라디오 버튼을 이름표 모양으로 보여 준다. */
   .chip {
-    @apply pixel-box inline-flex min-h-11 cursor-pointer items-center bg-white px-5 text-sm font-medium has-checked:bg-grape has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink;
+    @apply pixel-box inline-flex min-h-11 cursor-pointer items-center px-5 text-sm font-medium has-checked:[--fill:var(--color-grape)] has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-6 has-focus-visible:outline-ink;
     --frame: var(--color-edge);
   }
   .chip:has(:checked) {
@@ -219,8 +261,9 @@
   /* 확인·입력 창. 브라우저의 dialog를 쓴다. */
   .modal {
     /* 부모의 space-y가 여백을 덮어도 가운데에 있게 한다. */
-    @apply pixel-box m-auto! w-[calc(100%-2rem)] max-w-md bg-ivory p-6 text-ink backdrop:bg-ink/50;
+    @apply pixel-box m-auto! w-[calc(100%-2rem)] max-w-md p-6 text-ink backdrop:bg-ink/50;
     --px: 4px;
+    --fill: var(--color-ivory);
     max-height: calc(100dvh - 2rem);
   }
   /* 막대는 칸이 이어진 게이지로 그린다. */

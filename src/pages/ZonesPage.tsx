@@ -30,7 +30,7 @@ export default function ZonesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <h1 className="title">구역 지정</h1>
 
       {scenes.isLoading && <Loading />}

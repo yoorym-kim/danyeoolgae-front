@@ -57,11 +57,11 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
       {revoke.error && <p role="alert" className="text-sm text-danger">{revoke.error.message}</p>}
       {links.data?.length === 0 && <p className="text-sm text-muted">아직 만든 링크가 없어요.</p>}
       {!!links.data?.length && <p className="text-xs text-muted">만든 링크의 주소는 다시 볼 수 없어요. 잃어버렸다면 폐기하고 새로 만들어 주세요.</p>}
-      <ul className="space-y-3">
+      <ul className="space-y-5">
         {links.data?.map((l) => {
           const status = linkStatus(l, now)
           return (
-            <li key={l.linkId} className="space-y-1 border-2 border-line p-4 text-sm">
+            <li key={l.linkId} className="space-y-1 pixel-box [--frame:var(--color-line)] p-4 text-sm">
               <p className="font-semibold">
                 <span aria-hidden="true">{LINK_STATUS[status].symbol} </span>
                 {LINK_STATUS[status].label}

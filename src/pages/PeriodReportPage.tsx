@@ -31,7 +31,7 @@ function PeriodReport({ reportId }: { reportId: number }) {
 export default function PeriodReportPage() {
   const reportId = Number(useParams().reportId)
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <Link to={ROUTES.reports} className="back">‹ 전문가 공유</Link>
       <h1 className="title">기간 리포트</h1>
       {Number.isInteger(reportId) && reportId > 0 ? (

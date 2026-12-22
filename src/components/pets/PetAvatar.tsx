@@ -8,8 +8,8 @@ import Pixels from '../common/Pixels'
 function BreedFace({ breed, className }: { breed: string | null | undefined; className: string }) {
   const { ears, fur, accent } = breedLook(breed)
   return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className={`bg-butter-soft ${className}`}>
-      <Pixels rows={FACES[ears]} colors={{ k: 'var(--color-ink)', f: fur, a: accent, w: '#fffdf8', p: 'var(--color-peach)', r: '#f58a96', b: 'var(--color-grape)' }} />
+    <svg aria-hidden="true" viewBox="0 0 35 35" className={`bg-butter-soft ${className}`}>
+      <Pixels rows={FACES[ears]} colors={{ k: '#2d2140', f: fur, a: accent, l: '#fff6e6', p: '#ffa9bd', b: 'var(--color-grape)', y: 'var(--color-butter)' }} />
     </svg>
   )
 }

@@ -48,7 +48,7 @@ export default function FramePicker({ onPick }: { onPick: (dataUrl: string) => v
             if (file) open(file)
             e.target.value = ''
           }}
-          className="field mt-1"
+          className="field mt-2.5"
         />
       </label>
       <p className="text-xs text-muted">배경은 이 기기에서만 보여 주고 서버로 보내지 않아요.</p>

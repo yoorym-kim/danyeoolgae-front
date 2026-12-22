@@ -9,7 +9,7 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
 export default function TextField({ label, error, hint, id, ...rest }: Props) {
   const fieldId = id ?? rest.name
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2.5">
       <label htmlFor={fieldId} className="block text-sm font-medium">
         {label}
       </label>

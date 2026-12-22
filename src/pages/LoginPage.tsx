@@ -26,13 +26,13 @@ export default function LoginPage() {
     <AuthLayout
       intro={
         <>
-          <h1><Logo className="text-4xl lg:text-5xl" /></h1>
-          <p className="mt-2 text-muted lg:text-lg">외출 영상으로 확인하는 우리 아이 불안지수 리포트</p>
-          <WaitingPets className="mx-auto mt-4 w-full max-w-72 lg:mt-8 lg:max-w-lg" />
+          <h1><Logo center className="text-3xl [--px:4px] lg:text-5xl" /></h1>
+          <WaitingPets className="mx-auto mt-3 w-full max-w-72 lg:mt-4 lg:max-w-lg" />
+          <p className="mt-3 text-muted lg:text-lg">외출 영상으로 확인하는 우리 아이 불안지수 리포트</p>
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-5">
+      <form onSubmit={submit} className="space-y-7">
         <TextField label="이메일" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextField label="비밀번호" name="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}

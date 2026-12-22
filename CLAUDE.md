@@ -20,8 +20,9 @@
 - 부드러운 점(픽셀) 그림에 라벤더·버터 옐로·아이보리 조합을 쓴다. 정한 이유와 비교한 안은 이슈 18.
 - 색과 공통 모양(`btn`, `btn-soft`, `btn-line`, `btn-small`, `card`, `field`, `chip`, `title`, `heading`, `bar`, `mark`, `pixel-box`, `pixel-clip`)은 `src/index.css`에서만 정한다. 화면에서 Tailwind 기본 색(`gray-500` 등)과 `rounded-*`를 쓰지 않는다.
 - 색 역할: ink 글자와 점 테두리, lavender 강조 바탕(`on-lavender`)과 현재 메뉴, lavender-soft 옅은 바탕, grape 막대·선택, butter 주요 버튼과 `mark`, muted 보조 글자, ivory 화면 바탕. mint·butter-soft·peach는 `안정`·`경미`·`불안` 등급에 쓴다. butter 위 글자는 흰색이 아니라 ink를 쓴다.
-- 점 글꼴(`font-display`, 갈무리11 Bold)은 제목·숫자·주요 버튼·로고에만 쓰고, 본문과 입력칸은 Pretendard를 쓴다.
-- 점 그림은 글자 격자로 적는다: 아이콘 `components/common/iconPixels.ts`(12×12), 강아지·고양이·발자국 `petPixels.ts`. 기다리는 동안에는 `Loading`이나 `PawTrail`, 글자 옆 작은 자리에는 `Spinner`를 쓴다. 움직임은 `motion-reduce`에서 멈추거나 느리게 한다.
+- 구역은 `pixel-box`(계단 모서리 테두리)로 나눈다. 굵기 `--px`, 바탕 `--fill`, 테두리 `--frame`, 아래 그림자 `--drop`으로 정한다. 테두리가 상자 밖으로 나가므로 이웃 상자와 간격을 5 이상 둔다. 로그인 전 화면의 폼은 흰 카드에 넣지 않고 입력칸만 두 줄 테두리로 구분한다.
+- 점 글꼴(`font-display`, 갈무리11 Bold)은 화면 제목·큰 숫자·로고에만 쓰고, 소제목·버튼·본문·입력칸은 Pretendard를 쓴다.
+- 점 그림은 글자 격자로 적는다: 아이콘 `components/common/iconPixels.ts`(12×12), 강아지·고양이·발자국 `petPixels.ts`. 동물은 굵고 어두운 테두리, 점 눈, 큰 분홍 볼, 단순한 색으로 그린다. 기다리는 동안에는 `Loading`이나 `PawTrail`, 글자 옆 작은 자리에는 `Spinner`를 쓴다. 움직임은 `motion-reduce`에서 멈추거나 느리게 한다.
 - 고양이는 장식 그림에만 나온다. 고양이를 분석한다는 문구는 쓰지 않는다(백엔드 이슈 26).
 - 상태는 색만으로 구분하지 않고 기호나 글자를 함께 쓴다. 아이콘은 `components/common/Icon`.
 

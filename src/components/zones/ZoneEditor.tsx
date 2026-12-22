@@ -61,7 +61,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
   }
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6">
+    <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-6">
       <div className="space-y-4">
         <FramePicker onPick={setBackground} />
         <ZoneCanvas
@@ -77,7 +77,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
               {target ? `"${target.name}" 다시 그리기: ` : ''}
               화면을 눌러 점 {MIN_POINTS}~{MAX_POINTS}개를 찍어 주세요. 지금 {points.length}개
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-4">
               <button type="button" onClick={() => setPoints(points.slice(0, -1))} disabled={!points.length} className={small}>마지막 점 취소</button>
               <button type="button" onClick={stopDrawing} disabled={!points.length && !target} className={small}>그리기 취소</button>
             </div>
@@ -114,7 +114,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
                 error={zoneNameError(z.name)}
                 hint={isDoorZone(z.name) ? doorHint : undefined}
               />
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-4">
                 <button type="button" onClick={() => { stopDrawing(); setRedrawing(z.key) }} disabled={!background} className={small}>다시 그리기</button>
                 <button
                   type="button"

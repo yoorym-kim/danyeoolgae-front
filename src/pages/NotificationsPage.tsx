@@ -13,7 +13,7 @@ import Loading from '../components/common/Loading'
 
 const PAGE_SIZE = 20
 const pager = 'btn-small'
-const select = 'field mt-1'
+const select = 'field mt-2.5'
 
 export default function NotificationsPage() {
   const navigate = useNavigate()
@@ -34,7 +34,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-4 p-6">
+    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="title">알림</h1>
         <button type="button" onClick={() => readAll.mutate()} disabled={!unread || readAll.isPending} className="btn-small gap-1.5">
@@ -44,7 +44,7 @@ export default function NotificationsPage() {
       </div>
       {readAll.error && <p role="alert" className="text-sm text-danger">{readAll.error.message}</p>}
 
-      <div className="grid grid-cols-2 gap-2 lg:max-w-md">
+      <div className="grid grid-cols-2 gap-4 lg:max-w-md">
         <label className="text-sm font-medium text-ink">
           종류
           <select value={type} onChange={(e) => { setType(e.target.value); setPage(0) }} className={select}>
@@ -68,12 +68,12 @@ export default function NotificationsPage() {
       {!data && !error && <Loading />}
       {data && !data.items.length && <p className="text-muted">알림이 없어요.</p>}
 
-      <ul className="space-y-3">
+      <ul className="space-y-5">
         {data?.items.map((n) => {
           const kind = kindOf(n.type)
           return (
             <li key={n.notificationId}>
-              <button type="button" onClick={() => open(n)} className={`card w-full space-y-1 px-5 py-4 text-left transition-colors hover:bg-lavender-soft ${n.read ? 'bg-transparent [--drop:0_0_0_0_transparent]' : ''}`}>
+              <button type="button" onClick={() => open(n)} className={`card w-full space-y-1 px-5 py-4 text-left transition-colors hover:bg-lavender-soft ${n.read ? '[--fill:var(--color-ivory)] [--drop:transparent]' : ''}`}>
                 <span className="flex justify-between gap-2">
                   <span className="font-semibold">
                     <span aria-hidden="true">{kind.symbol} </span>

@@ -5,7 +5,7 @@ import Icon from '../common/Icon'
 export default function NextOuting({ items }: { items: Recommendation[] }) {
   return (
     <section className="border-4 border-dashed border-butter bg-butter-soft p-6">
-      <h2 className="flex items-center gap-2 font-display text-lg">
+      <h2 className="flex items-center gap-2 heading">
         <span className="flex size-10 shrink-0 items-center justify-center pixel-clip bg-butter"><Icon name="walk" className="size-6" /></span>
         다음 외출 제안
       </h2>

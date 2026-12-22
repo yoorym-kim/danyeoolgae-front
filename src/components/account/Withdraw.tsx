@@ -36,7 +36,7 @@ export default function Withdraw() {
           </ul>
           <form onSubmit={submit} className="space-y-4">
             <TextField label="비밀번호 확인" name="withdrawPassword" type="password" autoComplete="current-password" required value={password} error={error?.message} onChange={(e) => setPassword(e.target.value)} />
-            <div className="flex gap-2">
+            <div className="flex gap-4">
               <button type="button" onClick={close} disabled={isPending} className="btn-line flex-1">취소</button>
               <button type="submit" disabled={isPending || !password} className="btn-danger flex-1">{isPending ? '탈퇴 중…' : '탈퇴하기'}</button>
             </div>

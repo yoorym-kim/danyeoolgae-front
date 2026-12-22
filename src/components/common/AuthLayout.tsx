@@ -6,7 +6,7 @@ export default function AuthLayout({ intro, children }: { intro: ReactNode; chil
     <main className="on-lavender flex min-h-dvh items-center justify-center px-6 py-10">
       <div className="grid w-full max-w-sm gap-8 lg:max-w-5xl lg:grid-cols-[1fr_24rem] lg:items-center lg:gap-20">
         <div className="text-center">{intro}</div>
-        <div className="card space-y-6 p-6">{children}</div>
+        <div className="space-y-6">{children}</div>
       </div>
     </main>
   )
