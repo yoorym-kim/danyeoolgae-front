@@ -5,6 +5,7 @@ import { clock, REASON_LABEL } from '../../utils/report'
 import { shortDate } from '../../utils/progress'
 import Icon from '../common/Icon'
 import Loading from '../common/Loading'
+import Section from '../common/Section'
 
 const frame = 'aspect-video w-full bg-ink object-cover'
 
@@ -78,14 +79,13 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
 export default function EvidenceMoments({ sessionId, petId }: { sessionId: number; petId?: number }) {
   const { data, error } = useEvidence(sessionId, true, petId)
   return (
-    <section className="card space-y-3 p-5">
-      <h2 className="heading">이렇게 판단한 장면</h2>
+    <Section title="이렇게 판단한 장면" icon="camera">
       {error ? (
         <p role="alert" className="text-sm text-danger">{error.message}</p>
       ) : !data ? (
         <Loading />
       ) : !data.moments.length ? (
-        <p className="text-sm text-muted">따로 짚어 볼 장면이 없었어요.</p>
+        <p className="text-sm text-muted">아이가 화면에 거의 보이지 않아 고를 장면이 없어요. 아이가 자주 머무는 곳이 가려지지 않게 카메라를 옮겨 보세요.</p>
       ) : (
         <>
           <p className="text-xs text-muted">
@@ -98,6 +98,6 @@ export default function EvidenceMoments({ sessionId, petId }: { sessionId: numbe
           </ul>
         </>
       )}
-    </section>
+    </Section>
   )
 }

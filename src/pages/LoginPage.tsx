@@ -2,10 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import KakaoButton from '../components/account/KakaoButton'
 import AuthLayout from '../components/common/AuthLayout'
-import Logo from '../components/common/Logo'
+import LogoScene from '../components/common/LogoScene'
 import TextField from '../components/common/TextField'
 import HowItWorks from '../components/common/HowItWorks'
-import WaitingPets from '../components/common/WaitingPets'
 import { ROUTES } from '../constants'
 import { useLogin } from '../hooks/useAuth'
 import { emailError } from '../utils/validation'
@@ -29,8 +28,7 @@ export default function LoginPage() {
     <AuthLayout
       intro={
         <>
-          <h1><Logo center className="text-3xl [--px:4px] lg:text-5xl" /></h1>
-          <WaitingPets className="mx-auto mt-3 w-full max-w-72 lg:mt-4 lg:max-w-lg" />
+          <h1><LogoScene className="max-w-72 lg:max-w-lg" logoClassName="text-3xl [--px:4px] lg:text-5xl" /></h1>
           <HowItWorks />
         </>
       }

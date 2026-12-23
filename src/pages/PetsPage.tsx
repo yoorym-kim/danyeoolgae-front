@@ -17,18 +17,18 @@ export default function PetsPage() {
   return (
     <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-[1100px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="title">우리 아이 관리</h1>
+        <h1 className="title">반려동물 프로필</h1>
         <button type="button" onClick={() => setAdding(true)} className="btn gap-1.5 px-5">
           <Icon name="plus" className="size-4.5" />
-          아이 등록하기
+          반려동물 등록
         </button>
       </div>
 
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
       {!pets && !error && <Loading />}
-      {pets?.length === 0 && <p className="text-muted">등록된 아이가 없어요. 아이 등록하기를 눌러 주세요.</p>}
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {pets?.length === 0 && <p className="text-muted">등록된 아이가 없어요. 반려동물 등록을 눌러 주세요.</p>}
+      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {pets?.map((p) => (
           <li key={p.petId}>
             <PetCard

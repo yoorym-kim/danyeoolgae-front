@@ -1,8 +1,9 @@
-import type { CreatePetRequest, PetProfile, UpdatePetRequest } from '../../types/pet'
+import type { CreatePetRequest, PetInsight, PetProfile, UpdatePetRequest } from '../../types/pet'
 import type { Progress, ProgressUnit } from '../../types/report'
 import { api } from './client'
 
 export const listPets = (includeDeleted = false) => api<PetProfile[]>(`/pets${includeDeleted ? '?includeDeleted=true' : ''}`)
+export const getPetInsights = () => api<PetInsight[]>('/pets/insights')
 export const getPet = (petId: number) => api<PetProfile>(`/pets/${petId}`)
 export const updatePet = (petId: number, r: UpdatePetRequest) =>
   api<PetProfile>(`/pets/${petId}`, { method: 'PATCH', body: JSON.stringify(r) })

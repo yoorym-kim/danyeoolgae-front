@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Greeting from '../components/common/Greeting'
 import Icon from '../components/common/Icon'
-import WaitingPets from '../components/common/WaitingPets'
+import HomeScene from '../components/common/HomeScene'
 import PetCard from '../components/pets/PetCard'
 import PetTag from '../components/pets/PetTag'
 import GradeBadge from '../components/report/GradeBadge'
@@ -20,19 +20,22 @@ import Loading from '../components/common/Loading'
 function FirstSteps() {
   const pets = usePets()
   const steps = [
-    { to: ROUTES.pets, label: '우리 아이 등록', done: !!pets.data?.length },
+    { to: ROUTES.pets, label: '반려동물 등록', done: !!pets.data?.length },
     { to: ROUTES.upload, label: '영상 올리기', done: false },
   ]
   return (
     <section className="space-y-3">
       <h2 className="heading">처음 할 일</h2>
-      <p className="text-sm text-muted">아직 외출 기록이 없어요. 아래 순서로 시작해 보세요.</p>
-      <ol className="space-y-5">
-        {steps.map((step, i) => (
+      <p className="text-sm text-muted">두 가지만 하면 첫 리포트를 받아 볼 수 있어요.</p>
+      <ol className="notepad mt-6">
+        {steps.map((step) => (
           <li key={step.to}>
-            <Link to={step.to} className="card card-link flex items-center justify-between gap-3 px-5 py-4">
-              <span className="font-medium">{i + 1}. {step.label}</span>
-              {step.done && <span className="text-sm text-muted"><span aria-hidden="true">✓ </span>완료</span>}
+            <Link to={step.to} className="group flex h-14 items-center gap-3 font-semibold">
+              <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center border-2 border-ink ${step.done ? 'bg-grape text-white' : 'bg-white'}`}>
+                {step.done && <Icon name="check" className="size-4.5" />}
+              </span>
+              <span className={`min-w-0 flex-1 ${step.done ? 'text-muted line-through' : 'group-hover:underline'}`}>{step.label}</span>
+              {step.done ? <span className="text-sm text-muted">완료</span> : <span aria-hidden="true">›</span>}
             </Link>
           </li>
         ))}
@@ -57,8 +60,8 @@ function LatestSession() {
   )
 }
 
-/** 아이마다 사진, 이름, 소개와 가장 최근 등급을 카드로 보여 준다. */
-function OurPets() {
+/** 아이마다 프로필과 최근 외출에서 본 모습을 카드로 보여 준다. */
+function PetProfiles() {
   const pets = usePets()
   const { data } = useSessions(0)
   if (pets.error) return <p role="alert" className="text-sm text-danger">{pets.error.message}</p>
@@ -66,22 +69,19 @@ function OurPets() {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="heading">우리 아이들</h2>
-        <Link to={ROUTES.pets} className="link text-sm">관리하기</Link>
+        <h2 className="heading">반려동물 프로필</h2>
+        <Link to={ROUTES.pets} className="link text-sm">프로필 관리</Link>
       </div>
-      {!pets.data.length && <p className="text-sm text-muted">등록된 아이가 없어요. 관리하기에서 등록해 주세요.</p>}
-      <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-2 lg:gap-6">
+      {!pets.data.length && <p className="text-sm text-muted">등록된 아이가 없어요. 프로필 관리에서 등록해 주세요.</p>}
+      <ul className="space-y-6">
         {pets.data.map((p) => {
           const last = latestGrade(data?.items, p.petId)
           return (
             <li key={p.petId}>
-              <PetCard pet={p}>
-                {last && (
-                  <span className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted">
-                    {shortDate(last.startedAt.slice(0, 10))} 외출 <GradeBadge grade={last.grade} />
-                  </span>
-                )}
-              </PetCard>
+              <PetCard
+                pet={p}
+                badge={last && <span className="flex items-center gap-1.5 text-xs text-muted">{shortDate(last.startedAt.slice(0, 10))} 외출 <GradeBadge grade={last.grade} /></span>}
+              />
             </li>
           )
         })}
@@ -124,16 +124,16 @@ export default function HomePage() {
       <section className="on-lavender pixel-box [--px:3px] sm:flex sm:items-center sm:justify-between">
         <div className="space-y-4 p-6 sm:pb-8 lg:p-10">
           <Greeting />
-          <p className="text-muted">외출 영상을 올리면 우리 아이가 언제 불안해하고 언제 편안했는지 리포트로 알려 드려요.</p>
+          <p className="text-muted">혼자 있는 시간의 행동을 AI가 분석해, 평소와 달라진 순간을 장면과 수치로 보여 드려요.</p>
           <Link to={ROUTES.upload} className="btn w-full gap-2 sm:w-auto">
             <Icon name="upload" className="size-4.5" />
             영상 올리기
           </Link>
         </div>
-        <WaitingPets className="mx-auto w-full max-w-72 sm:mx-0 sm:max-w-80 lg:mr-8 lg:max-w-96" />
+        <HomeScene className="mx-auto mb-6 w-full max-w-72 sm:mx-0 sm:mb-0 sm:max-w-80 lg:mr-8 lg:max-w-96" />
       </section>
       <div className="flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:items-start">
-        <OurPets />
+        <PetProfiles />
         <div className="space-y-6">
           <LatestSession />
           <RecentProgress />

@@ -1,5 +1,7 @@
-import type { CreatePetRequest, PetProfile } from '../types/pet'
+import type { CreatePetRequest, PetInsight, PetProfile } from '../types/pet'
+import type { IconName } from '../components/common/Icon'
 import { toKst } from './kst'
+import { duration } from './report'
 
 export const petOf = <T extends Partial<PetProfile>>(pets: T[] | undefined, petId: number | null | undefined) =>
   petId == null ? undefined : pets?.find((p) => p.petId === petId)
@@ -81,10 +83,29 @@ export function petRows({ breed, birthDate, weightKg, neutered, sex }: Partial<P
 const fullYears = (birthDate: string, today: string) =>
   Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4)) - (today.slice(5) < birthDate.slice(5) ? 1 : 0)
 
-/** 프로필 카드에 한 줄로 적는 소개. 모르는 값은 뺀다. */
-export const petIntro = ({ breed, birthDate, ageYears, weightKg }: Partial<PetProfile>, today = toKst(Date.now()).slice(0, 10)) => {
+/** 소개에 쓰는 값들. 모르는 값은 뺀다. */
+export const petFacts = ({ breed, birthDate, ageYears, weightKg }: Partial<PetProfile>, today = toKst(Date.now()).slice(0, 10)) => {
   const age = birthDate ? fullYears(birthDate, today) : ageYears
-  return [breed, age == null ? null : age < 1 ? '1살 미만' : `${age}살`, weightKg == null ? null : `${weightKg}kg`].filter(Boolean).join(' · ')
+  return [breed, age == null ? null : age < 1 ? '1살 미만' : `${age}살`, weightKg == null ? null : `${weightKg}kg`].filter((v): v is string => !!v)
+}
+
+/** 한 줄로 적는 소개 */
+export const petIntro = (pet: Partial<PetProfile>, today?: string) => petFacts(pet, today).join(' · ')
+
+/** 이보다 기록이 적으면 어떤 편이라고 말하지 않는다(제안값). */
+const ENOUGH_SESSIONS = 3
+
+/** 최근 외출 요약을 말로 옮긴다. 모르는 값은 뺀다. */
+export function insightRows({ sessions, stableRatio, avgCalmAfterSec, favoriteZone }: PetInsight) {
+  const mood =
+    sessions < ENOUGH_SESSIONS || stableRatio === null ? '아직 알아가는 중이에요'
+    : stableRatio >= 0.7 ? '대체로 편안하게 기다려요'
+    : stableRatio >= 0.4 ? '편안한 날과 불안한 날이 섞여 있어요'
+    : '불안 신호를 보인 날이 많아요'
+  const rows: { icon: IconName; text: string }[] = [{ icon: 'pet', text: mood }]
+  if (avgCalmAfterSec !== null) rows.push({ icon: 'moon', text: avgCalmAfterSec < 60 ? '나가면 곧 안정돼요' : `평균 ${duration(Math.round(avgCalmAfterSec / 60) * 60)} 뒤 안정돼요` })
+  if (favoriteZone !== null) rows.push({ icon: 'zone', text: `가장 오래 머문 곳은 ${favoriteZone}` })
+  return rows
 }
 
 /** 처음 등록을 마친 가족에게 건네는 짧은 인사 */

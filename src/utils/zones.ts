@@ -23,6 +23,14 @@ export function zoneNameError(name: string) {
 /** 서버는 이름에 "현관"이나 "문"이 있으면 문 구역으로 계산한다. */
 export const isDoorZone = (name: string) => name.includes('현관') || name.includes('문')
 
+export const toSvg = (points: Point[]) => points.map((p) => p.join(',')).join(' ')
+
+/** 이름표를 붙일 자리 */
+export const center = (points: Point[]): Point => [
+  points.reduce((sum, p) => sum + p[0], 0) / points.length,
+  points.reduce((sum, p) => sum + p[1], 0) / points.length,
+]
+
 export const toDraft = (zone: Zone): ZoneDraft => ({
   key: `saved-${zone.zoneId}`,
   name: zone.name ?? '',

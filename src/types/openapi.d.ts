@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pets/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/households/me": {
         parameters: {
             query?: never;
@@ -1260,7 +1276,7 @@ export interface components {
         };
         EvidenceMoment: {
             /** @description 이 구간을 고른 이유 */
-            reasons: ("ONSET" | "DOOR" | "PACING" | "ABNORMAL" | "CALM")[];
+            reasons: ("ONSET" | "DOOR" | "PACING" | "ABNORMAL" | "CALM" | "REST" | "ACTIVE")[];
             /** Format: int32 */
             startSec: number;
             /** Format: int32 */
@@ -1268,6 +1284,12 @@ export interface components {
             zone: string | null;
             /** @description 그 구간의 캡처 주소. 워커가 만들지 않았으면 null */
             snapshotUrl: string | null;
+        };
+        /** @description 이 외출의 분석에 쓴 구역. 따로 남기지 않은 예전 기록은 비어 있다 */
+        EvidenceZone: {
+            name: string;
+            /** @description 영상 화면을 0~1로 본 꼭짓점 [x, y] */
+            polygon: number[][];
         };
         SessionEvidence: {
             /** @description 외출 영상 주소(1시간 유효). 보관 기간이 지나 지웠으면 null */
@@ -1280,6 +1302,19 @@ export interface components {
             /** @description 보관 기간이 지나 영상과 캡처를 지웠다 */
             videoDeleted: boolean;
             moments: components["schemas"]["EvidenceMoment"][];
+            /** @description 이 외출의 분석에 쓴 구역. 따로 남기지 않은 예전 기록은 비어 있다 */
+            zones: components["schemas"]["EvidenceZone"][];
+            /** @description 시간 순서로 본 상태. 화면에 보이지 않은 시간은 들어 있지 않다 */
+            timeline: components["schemas"]["TimelineSpan"][];
+        };
+        /** @description 시간 순서로 본 상태. 화면에 보이지 않은 시간은 들어 있지 않다 */
+        TimelineSpan: {
+            /** @enum {string} */
+            kind: "REST" | "MOVE" | "PACING" | "WAIT";
+            /** Format: int32 */
+            startSec: number;
+            /** Format: int32 */
+            endSec: number;
         };
         ApiResponseListEvent: {
             code?: string;
@@ -1432,6 +1467,32 @@ export interface components {
             code?: string;
             message?: string;
             data?: components["schemas"]["AlertPage"];
+        };
+        ApiResponseListPetInsight: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PetInsight"][];
+        };
+        PetInsight: {
+            /** Format: int64 */
+            petId: number;
+            /**
+             * Format: int32
+             * @description 요약에 쓴 최근 기록 수(최대 10). 기록이 없으면 0이고 나머지는 null
+             */
+            sessions: number;
+            /**
+             * Format: double
+             * @description 안정 등급이었던 비율 0~1
+             */
+            stableRatio: number | null;
+            /**
+             * Format: int32
+             * @description 진정한 기록만 모은 평균 시각(초)
+             */
+            avgCalmAfterSec: number | null;
+            /** @description 가장 오래 머문 구역 */
+            favoriteZone: string | null;
         };
         ApiResponseHouseholdDto: {
             code?: string;
@@ -2676,6 +2737,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAlertPage"];
+                };
+            };
+        };
+    };
+    list_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPetInsight"];
                 };
             };
         };

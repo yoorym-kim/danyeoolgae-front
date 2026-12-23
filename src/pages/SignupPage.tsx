@@ -4,8 +4,8 @@ import KakaoButton from '../components/account/KakaoButton'
 import TermsModal from '../components/account/TermsModal'
 import AuthLayout from '../components/common/AuthLayout'
 import Logo from '../components/common/Logo'
+import LogoScene from '../components/common/LogoScene'
 import TextField from '../components/common/TextField'
-import WaitingPets from '../components/common/WaitingPets'
 import { ROUTES } from '../constants'
 import { useSignup } from '../hooks/useAuth'
 import { useAuthOptions, useSendEmailCode } from '../hooks/useAuthOptions'
@@ -44,8 +44,8 @@ export default function SignupPage() {
     <AuthLayout
       intro={
         <>
-          <Logo center className="text-2xl [--px:3px] lg:text-5xl lg:[--px:4px]" />
-          <WaitingPets className="mx-auto mt-4 hidden w-full max-w-lg lg:block" />
+          <div className="lg:hidden"><Logo center className="text-2xl [--px:3px]" /></div>
+          <LogoScene className="hidden max-w-lg lg:block" logoClassName="text-5xl [--px:4px]" />
         </>
       }
     >

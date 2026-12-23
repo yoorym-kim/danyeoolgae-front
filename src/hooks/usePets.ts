@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { createPet, deletePet, deletePetPhoto, getPet, getProgress, listPets, putPetPhoto, updatePet } from '../lib/api/pets'
+import { createPet, deletePet, deletePetPhoto, getPet, getPetInsights, getProgress, listPets, putPetPhoto, updatePet } from '../lib/api/pets'
 import type { CreatePetRequest, UpdatePetRequest } from '../types/pet'
 import type { ProgressUnit } from '../types/report'
 import { ME_KEY } from './useMe'
@@ -10,6 +10,9 @@ export const usePets = () => useQuery({ queryKey: PETS_KEY, queryFn: () => listP
 
 /** 지난 기록에 이름과 사진을 붙일 때 쓴다. 삭제한 아이도 들어 있다. */
 export const useAllPets = () => useQuery({ queryKey: [...PETS_KEY, 'all'], queryFn: () => listPets(true) })
+
+/** 프로필 카드에 적는 최근 외출 요약 */
+export const usePetInsights = () => useQuery({ queryKey: [...PETS_KEY, 'insights'], queryFn: getPetInsights })
 
 export const usePet = (petId: number) =>
   useQuery({ queryKey: [...PETS_KEY, petId], queryFn: () => getPet(petId) })

@@ -9,8 +9,12 @@ import Narrative from './Narrative'
 import NextOuting from './NextOuting'
 import PreviousComparison from './PreviousComparison'
 import ScoreRing from './ScoreRing'
+import Timeline from './Timeline'
+import ZoneMap from './ZoneMap'
 import ZoneStayBars from './ZoneStayBars'
 import Loading from '../common/Loading'
+import Section from '../common/Section'
+import { useEvidence } from '../../hooks/useSession'
 
 interface Props {
   report: Report
@@ -24,11 +28,16 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
   const { grade, anxietyIndex, learning, charts, recommendations, disclaimer } = report
   const unknown = grade === 'UNKNOWN' || anxietyIndex === null
   const visible = visibleText(charts)
+  const evidence = useEvidence(report.sessionId, true, petId).data
+  const numberOf = (zone: string) => {
+    const i = evidence?.zones.findIndex((z) => z.name === zone) ?? -1
+    return i < 0 ? undefined : i + 1
+  }
   const timing = summary && timingTexts(summary.metrics, summary.grade)
 
   return (
-    <div className="flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-      <section className="flex flex-wrap items-center gap-5 on-lavender pixel-box [--px:3px] p-6 lg:col-start-1 lg:row-start-1">
+    <div className="flex flex-col gap-11 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-12">
+      <section className="flex flex-wrap items-center gap-5 on-lavender pixel-box [--px:3px] p-6 lg:col-span-2">
         {!unknown && <ScoreRing value={anxietyIndex} />}
         <div className="min-w-32 flex-1 space-y-2">
           {unknown ? <p className="font-display text-3xl">판단 불가</p> : <p className="heading">불안지수</p>}
@@ -44,8 +53,8 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
         </div>
       </section>
 
-      <section className="card space-y-3 p-5 lg:col-start-1 lg:row-start-2">
-        <h2 className="heading">시간 흐름</h2>
+      <Section title="시간 흐름" icon="clock" className={unknown ? 'lg:col-span-2' : ''}>
+        {!!evidence?.timeline.length && <Timeline spans={evidence.timeline} durationSec={charts.durationSec} timings={summary?.metrics} />}
         {timing ? (
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div className="pixel-clip bg-lavender-soft p-4">
@@ -69,39 +78,37 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
             {visible.low && <p className="text-danger">절반 넘게 화면에 보이지 않아 결과가 실제와 다를 수 있어요. 아이가 자주 머무는 곳이 가려지지 않게 카메라를 옮겨 보세요.</p>}
           </div>
         )}
-      </section>
+      </Section>
 
       {!unknown && (
-        <section className="card space-y-4 p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div>
-            <h2 className="heading">행동 지표</h2>
-            <p className="text-xs text-muted">
-              막대가 길수록 불안 쪽이에요. {charts.metrics.some((m) => m.baseline !== null) ? '평소는 이 아이의 지난 기록 평균이에요.' : '기록이 쌓이면 평소 값과 나란히 보여 드려요.'}
-            </p>
-          </div>
+        <Section title="행동 지표" icon="trend">
+          <p className="text-xs text-muted">
+            오른쪽일수록 불안 쪽이에요. {charts.metrics.some((m) => m.baseline !== null) ? '평소는 이 아이의 지난 기록 평균이에요.' : '기록이 쌓이면 평소 값과 나란히 보여 드려요.'}
+          </p>
           <MetricBars metrics={charts.metrics} />
-        </section>
+        </Section>
       )}
 
       <Narrative key={report.petId} sessionId={report.sessionId} petId={petId} />
 
       <div className="lg:col-span-2"><EvidenceMoments sessionId={report.sessionId} petId={petId} /></div>
 
-      <section className="card space-y-3 p-5">
-        <h2 className="heading">머문 곳</h2>
+      <Section title="머문 곳" icon="zone">
+        {evidence && <ZoneMap evidence={evidence} stay={charts.zoneStay} />}
         {charts.zoneStay.length ? (
-          <ZoneStayBars zones={charts.zoneStay} otherSec={charts.otherSec} />
+          <ZoneStayBars zones={charts.zoneStay} otherSec={charts.otherSec} numberOf={numberOf} />
+        ) : evidence?.zones.length ? (
+          <p className="text-sm text-muted">지정한 구역에 머문 시간이 없었어요.</p>
         ) : (
           <p className="text-sm text-muted">
-            구역 기록이 없어요. <Link to={ROUTES.zones} className="link">구역을 지정</Link>하면 다음 외출부터 어디에 머물렀는지 보여 드려요.
+            구역 기록이 없어요. <Link to={ROUTES.upload} className="link">영상을 올릴 때</Link> 구역을 그리면 어디에 머물렀는지 화면과 함께 보여 드려요.
           </p>
         )}
-      </section>
+      </Section>
 
-      <section className="card space-y-3 p-5">
-        <h2 className="heading">이전 기록과 비교</h2>
+      <Section title="이전 기록과 비교" icon="record">
         <PreviousComparison report={report} summary={summary} />
-      </section>
+      </Section>
 
       <div className="lg:col-span-2"><NextOuting items={recommendations} /></div>
 

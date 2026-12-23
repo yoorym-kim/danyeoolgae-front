@@ -1,5 +1,5 @@
 import type { Point, ZoneDraft } from '../../types/zone'
-import { toNormalized } from '../../utils/zones'
+import { center, toNormalized, toSvg } from '../../utils/zones'
 
 interface Props {
   background?: string
@@ -9,12 +9,7 @@ interface Props {
   onAddPoint?: (point: Point) => void
 }
 
-const toSvg = (points: Point[]) => points.map((p) => p.join(',')).join(' ')
 const at = ([x, y]: Point) => ({ left: `${x * 100}%`, top: `${y * 100}%` })
-const center = (points: Point[]): Point => [
-  points.reduce((sum, p) => sum + p[0], 0) / points.length,
-  points.reduce((sum, p) => sum + p[1], 0) / points.length,
-]
 
 /** 좌표가 0~1이라 배경 크기에 맞춰 그대로 늘어난다. 구역은 번호와 이름으로 구분한다. */
 export default function ZoneCanvas({ background, zones, points, onAddPoint }: Props) {

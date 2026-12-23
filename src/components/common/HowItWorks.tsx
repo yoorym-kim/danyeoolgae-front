@@ -13,7 +13,7 @@ export default function HowItWorks() {
       {STEPS.map(({ icon, label }) => (
         <li key={icon} className="flex flex-col items-center gap-2.5">
           <span className="pixel-box flex size-12 items-center justify-center text-grape lg:size-14"><Icon name={icon} className="size-6 lg:size-7.5" /></span>
-          <span className="text-sm font-semibold lg:text-base">{label}</span>
+          <span className="text-balance text-sm font-semibold lg:text-base">{label}</span>
         </li>
       ))}
     </ol>

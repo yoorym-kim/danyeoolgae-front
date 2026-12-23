@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { ICONS } from '../components/common/iconPixels'
-import { CAT, CAT_PAW, CAT_TAIL, DOG, DOG_PAW, DOG_TAIL, FACES, HEART } from '../components/common/petPixels'
+import { CAT_PAW, DOG_PAW, FACES } from '../components/common/petPixels'
+import { CAT, DOG, OWNER } from '../components/common/scenePixels'
 import { mirror, pixelChars, pixelPath } from './pixel'
 
 test('가로로 이어진 점은 한 조각으로 합친다', () => {
@@ -21,5 +22,6 @@ test('아이콘은 모두 12×12, 얼굴은 35×35이다', () => {
     expect(rows.length, name).toBe(35)
     expect(rows.every((r) => r.length === 35), name).toBe(true)
   }
-  for (const rows of [CAT, CAT_PAW, CAT_TAIL, DOG, DOG_PAW, DOG_TAIL, HEART]) expect(new Set(rows.map((r) => r.length)).size).toBe(1)
+  const sprites = [...Object.values(DOG), ...Object.values(CAT), OWNER].flat().map((s) => s.rows)
+  for (const rows of [CAT_PAW, DOG_PAW, ...sprites]) expect(new Set(rows.map((r) => r.length)).size).toBe(1)
 })
