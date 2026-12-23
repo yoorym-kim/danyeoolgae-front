@@ -34,11 +34,11 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:pr-16">
         <h1 className="title">알림</h1>
         <button type="button" onClick={() => readAll.mutate()} disabled={!unread || readAll.isPending} className="btn-small gap-1.5">
-          <Icon name="check" className="size-4.5" />
+          <Icon name="check" className="size-5" />
           {unread ? `${unread}개 모두 읽음` : '모두 읽었어요'}
         </button>
       </div>
@@ -68,19 +68,19 @@ export default function NotificationsPage() {
       {!data && !error && <Loading />}
       {data && !data.items.length && <p className="text-muted">알림이 없어요.</p>}
 
-      <ul className="space-y-5">
+      <ul className="space-y-3">
         {data?.items.map((n) => {
           const kind = kindOf(n.type)
           return (
             <li key={n.notificationId}>
-              <button type="button" onClick={() => open(n)} className={`card w-full space-y-1 px-5 py-4 text-left transition-colors hover:bg-lavender-soft ${n.read ? '[--fill:var(--color-ivory)] [--drop:transparent]' : ''}`}>
+              <button type="button" onClick={() => open(n)} className={`card w-full space-y-1 px-5 py-4 text-left card-link ${n.read ? 'bg-white/30' : ''}`}>
                 <span className="flex justify-between gap-2">
                   <span className="font-semibold">
                     <span aria-hidden="true">{kind.symbol} </span>
                     {kind.label}
                   </span>
                   <span className={`flex shrink-0 items-center gap-1.5 text-xs ${n.read ? 'text-muted' : 'font-semibold'}`}>
-                    {!n.read && <span aria-hidden="true" className="size-2 bg-grape" />}
+                    {!n.read && <span aria-hidden="true" className="size-2 rounded-full bg-violet" />}
                     {n.read ? '읽음' : '읽지 않음'}
                   </span>
                 </span>

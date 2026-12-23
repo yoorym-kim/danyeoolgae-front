@@ -6,7 +6,7 @@ import Spinner from '../common/Spinner'
 export default function StatusText({ status }: { status: SessionStatus }) {
   if (!inProgress(status)) return <span className="text-sm text-muted">{STATUS_LABEL[status]}</span>
   return (
-    <span className="inline-flex items-center gap-1.5 pixel-clip-sm bg-lavender-soft px-2.5 py-1 text-sm font-bold">
+    <span className="tag bg-lilac">
       <Spinner />
       {STATUS_LABEL[status]}
     </span>

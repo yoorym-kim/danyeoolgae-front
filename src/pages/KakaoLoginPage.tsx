@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/common/AuthLayout'
 import Loading from '../components/common/Loading'
-import Logo from '../components/common/Logo'
 import { ROUTES } from '../constants'
 import { useKakaoLogin } from '../hooks/useAuthOptions'
 import { takeKakaoCode } from '../utils/kakao'
@@ -20,8 +19,7 @@ export default function KakaoLoginPage() {
   }, [mutate, navigate])
 
   return (
-    <AuthLayout intro={<Logo center className="text-2xl [--px:3px] lg:text-5xl lg:[--px:4px]" />}>
-      <h1 className="title">카카오 로그인</h1>
+    <AuthLayout title="카카오 로그인">
       {error ? (
         <>
           <p role="alert" className="text-sm text-danger">{error.message}</p>

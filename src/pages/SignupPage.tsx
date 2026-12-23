@@ -3,8 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import KakaoButton from '../components/account/KakaoButton'
 import TermsModal from '../components/account/TermsModal'
 import AuthLayout from '../components/common/AuthLayout'
-import Logo from '../components/common/Logo'
-import LogoScene from '../components/common/LogoScene'
 import TextField from '../components/common/TextField'
 import { ROUTES } from '../constants'
 import { useSignup } from '../hooks/useAuth'
@@ -41,16 +39,8 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthLayout
-      intro={
-        <>
-          <div className="lg:hidden"><Logo center className="text-2xl [--px:3px]" /></div>
-          <LogoScene className="hidden max-w-lg lg:block" logoClassName="text-5xl [--px:4px]" />
-        </>
-      }
-    >
-      <h1 className="title">회원가입</h1>
-      <form onSubmit={submit} noValidate className="space-y-7">
+    <AuthLayout title="회원가입">
+      <form onSubmit={submit} noValidate className="space-y-5">
         <TextField label="이메일" name="email" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={touched ? errors.email : ''} />
         {needsCode && (
           <div className="space-y-4">

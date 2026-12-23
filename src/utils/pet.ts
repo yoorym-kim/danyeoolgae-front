@@ -119,23 +119,18 @@ export function familyGreeting(pets: { name: string; species?: string }[]) {
 /** 견종을 고르기 쉽게 보여 주는 목록. 다른 견종도 직접 적을 수 있다. */
 export const BREEDS = ['말티즈', '푸들', '포메라니안', '비숑 프리제', '시츄', '치와와', '요크셔테리어', '닥스훈트', '웰시코기', '시바견', '진돗개', '비글', '리트리버', '보더콜리', '말티푸', '믹스견']
 
-export interface BreedLook {
-  ears: 'up' | 'down' | 'curly'
-  fur: string
-  accent: string
-}
+export type BreedLook = 'beagle' | 'golden' | 'husky' | 'maltese' | 'mix' | 'pom' | 'poodle' | 'shiba' | 'yorkie'
 
-// 사진이 없을 때 보여 주는 얼굴. 견종 이름에 들어 있는 말로 고른다.
+// 사진이 없을 때 보여 주는 캐릭터 얼굴. 견종 이름에 들어 있는 말로 고른다.
 const LOOKS: [RegExp, BreedLook][] = [
-  [/푸들|비숑|말티푸|코카푸|베들링턴/, { ears: 'curly', fur: '#e8c9a4', accent: '#d2a878' }],
-  [/말티즈|시츄|하바니즈/, { ears: 'down', fur: '#fff6ea', accent: '#e6d3bd' }],
-  [/포메|스피츠|사모예드/, { ears: 'up', fur: '#f6d3a5', accent: '#e2ab6b' }],
-  [/시바|코기|진돗|진도|치와와|셰퍼드|아키타/, { ears: 'up', fur: '#f0c48f', accent: '#cf9150' }],
-  [/허스키|말라뮤트|보더|프렌치|불도그|불독|보스턴/, { ears: 'up', fur: '#e6e0ea', accent: '#8d8296' }],
-  [/비글|닥스|코카|바셋/, { ears: 'down', fur: '#f3dcc0', accent: '#96603f' }],
-  [/리트리버|래브라도|골든/, { ears: 'down', fur: '#f2d5a3', accent: '#d6a55c' }],
-  [/요크|슈나우저|테리어/, { ears: 'up', fur: '#e2c7ab', accent: '#8f7464' }],
+  [/푸들|비숑|말티푸|코카푸|베들링턴/, 'poodle'],
+  [/말티즈|시츄|하바니즈/, 'maltese'],
+  [/포메|스피츠|사모예드/, 'pom'],
+  [/시바|코기|진돗|진도|치와와|셰퍼드|아키타/, 'shiba'],
+  [/허스키|말라뮤트|보더|프렌치|불도그|불독|보스턴/, 'husky'],
+  [/비글|닥스|코카|바셋/, 'beagle'],
+  [/리트리버|래브라도|골든/, 'golden'],
+  [/요크|슈나우저|테리어/, 'yorkie'],
 ]
-const DEFAULT_LOOK: BreedLook = { ears: 'down', fur: '#f3dcc0', accent: '#b98a62' }
 
-export const breedLook = (breed: string | null | undefined): BreedLook => LOOKS.find(([words]) => words.test(breed ?? ''))?.[1] ?? DEFAULT_LOOK
+export const breedLook = (breed: string | null | undefined): BreedLook => LOOKS.find(([words]) => words.test(breed ?? ''))?.[1] ?? 'mix'

@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react'
-import Icon, { type IconName } from './Icon'
 
-/** 제목을 흰 상자 바로 위에 두는 묶음. 묶음끼리는 제목과 상자 사이보다 넓게 띄운다. */
-export default function Section({ title, icon, hint, className = '', plain = false, children }: { title: string; icon: IconName; hint?: ReactNode; className?: string; plain?: boolean; children: ReactNode }) {
+/** 제목과 짧은 도움말을 맨 위에 둔 상자. */
+export default function Section({ title, hint, className = '', children }: { title: string; hint?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={`flex flex-col gap-4 ${className}`}>
-      <div>
-        <h2 className="section-title"><span className="flex size-9 shrink-0 items-center justify-center pixel-clip bg-grape text-white"><Icon name={icon} className="size-6" /></span>{title}</h2>
-        {hint && <p className="mt-1.5 text-sm text-muted">{hint}</p>}
+    <section className={`card flex flex-col gap-4 p-5.5 ${className}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="heading">{title}</h2>
+        {hint && <p className="text-[0.8125rem] font-semibold text-muted">{hint}</p>}
       </div>
-      {plain ? children : <div className="card grow space-y-4 p-5">{children}</div>}
+      {children}
     </section>
   )
 }

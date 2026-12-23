@@ -22,7 +22,7 @@ export type SummaryTimings = Pick<Schemas['SummaryMetrics'], 'calmAfterSec' | 'a
 
 export type Progress = Schemas['Progress']
 export type ProgressPoint = Schemas['ProgressPoint']
-/** 진척 조회의 unit 쿼리 값 */
+/** 추세 조회의 unit 쿼리 값 */
 export type ProgressUnit = 'WEEK' | 'DAY'
 
 export type SessionEvidence = Schemas['SessionEvidence']

@@ -3,7 +3,7 @@ import { generatePath, Link } from 'react-router-dom'
 import LiveMode from '../components/common/LiveMode'
 import ProgressBar from '../components/common/ProgressBar'
 import SceneSelect from '../components/common/SceneSelect'
-import PawTrail from '../components/common/PawTrail'
+import Character from '../components/common/Character'
 import UploadZones from '../components/zones/UploadZones'
 import TextField from '../components/common/TextField'
 import PetTag from '../components/pets/PetTag'
@@ -202,7 +202,7 @@ function AnalysisStatus() {
   return (
     <section className="card mt-4 space-y-4 p-5">
       <p role="status" className="space-y-2 font-semibold">
-        {(!data || data.status === 'PLANNED' || inProgress(data.status)) && !error && <PawTrail className="mb-2 h-12" />}
+        {(!data || data.status === 'PLANNED' || inProgress(data.status)) && !error && <Character name="pace" className="mb-3 w-20" />}
         {data ? statusText[data.status] : '상태를 확인하는 중…'}
       </p>
       {data?.status === 'ENDED' && <p className="text-sm text-muted">{WAITING_NOTE}</p>}
@@ -230,7 +230,7 @@ function UploadProgress() {
 
   return (
     <section className="card mt-4 space-y-4 p-5">
-      <p className="space-y-2 break-all font-medium">{phase !== 'failed' && <PawTrail className="mb-2 h-12" />}{fileName}</p>
+      <p className="space-y-2 break-all font-medium">{phase !== 'failed' && <Character name="pace" className="mb-3 w-20" />}{fileName}</p>
       <ProgressBar label={label} ratio={uploadedBytes / totalBytes} />
       {phase === 'failed' ? (
         <>
@@ -251,7 +251,7 @@ export default function UploadPage() {
   const phase = useUploadStore((s) => s.phase)
   const resumable = useUploadStore((s) => s.resumable)
   return (
-    <main className="mx-auto max-w-md lg:max-w-lg p-6">
+    <main className="mx-auto max-w-md p-5 lg:max-w-lg lg:p-6">
       <h1 className="title">영상 올리기</h1>
       {phase === 'done' ? <AnalysisStatus /> : phase !== 'idle' ? <UploadProgress /> : resumable ? <ResumeForm record={resumable} /> : <><UploadForm /><LiveMode /></>}
     </main>

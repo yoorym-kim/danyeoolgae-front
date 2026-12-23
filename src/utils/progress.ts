@@ -30,3 +30,28 @@ export function niceMinutes(maxSeconds: number) {
   const step = maxSeconds > 600 ? 600 : 120
   return Math.max(Math.ceil(maxSeconds / step), 1) * step
 }
+
+interface Dot {
+  i: number
+  x: number
+  y: number
+}
+
+/** 이어진 구간끼리 묶는다. 사이에 기록이 없는 구간이 있으면 나눈다. */
+export function splitRuns<T extends Dot>(dots: T[]) {
+  const runs: T[][] = []
+  for (const dot of dots) {
+    const run = runs.at(-1)
+    if (run && dot.i - run.at(-1)!.i === 1) run.push(dot)
+    else runs.push([dot])
+  }
+  return runs
+}
+
+/** 점을 부드럽게 잇는 SVG path. 두 점 사이에서 값이 위아래로 넘치지 않는다. */
+export const smoothPath = (dots: Pick<Dot, 'x' | 'y'>[]) =>
+  dots.reduce((d, p, n) => {
+    if (!n) return `M${p.x} ${p.y}`
+    const mid = (dots[n - 1].x + p.x) / 2
+    return `${d}C${mid} ${dots[n - 1].y} ${mid} ${p.y} ${p.x} ${p.y}`
+  }, '')

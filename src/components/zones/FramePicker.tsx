@@ -63,7 +63,7 @@ export default function FramePicker({ onPick }: { onPick: (dataUrl: string) => v
             preload="auto"
             onLoadedData={() => setReady(true)}
             onError={() => setError('이 브라우저에서 열 수 없는 영상이에요. 사진을 골라 주세요')}
-            className="w-full pixel-clip bg-ink"
+            className="w-full rounded-2xl bg-ink"
           />
           <button type="button" onClick={capture} disabled={!ready} className="btn-soft w-full">
             이 장면을 배경으로 쓰기

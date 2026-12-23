@@ -5,8 +5,8 @@ import PetAvatar from './PetAvatar'
 export default function PetTag({ pet, large = false }: { pet: PetFace | undefined; large?: boolean }) {
   if (!pet) return null
   return (
-    <span className={`inline-flex max-w-full items-center pixel-clip-sm bg-butter-soft align-middle font-bold text-ink ${large ? 'gap-2 py-1 pl-1 pr-4 text-lg' : 'gap-1.5 py-0.5 pl-0.5 pr-2.5 text-sm'}`}>
-      <PetAvatar pet={pet} className={`pixel-clip-sm ${large ? 'size-9' : 'size-6'}`} />
+    <span className={`inline-flex max-w-full items-center rounded-full bg-white/80 inset-ring-1 inset-ring-line align-middle font-bold text-ink ${large ? 'gap-2 py-1 pl-1 pr-4 text-lg' : 'gap-1.5 py-0.5 pl-0.5 pr-2.5 text-sm'}`}>
+      <PetAvatar pet={pet} className={`rounded-full ${large ? 'size-9' : 'size-6'}`} />
       <span className="truncate">{pet.name}</span>
     </span>
   )

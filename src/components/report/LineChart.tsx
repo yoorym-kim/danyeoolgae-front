@@ -1,79 +1,51 @@
-import { useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
+import { smoothPath, splitRuns } from '../../utils/progress'
+import ChartCard, { ValuePill, type ChartPoint } from './ChartCard'
 
 const COLORS = {
-  anxiety: { stroke: 'stroke-line-anxiety', dot: 'bg-line-anxiety' },
-  stable: { stroke: 'stroke-line-stable', dot: 'bg-line-stable' },
-  onset: { stroke: 'stroke-line-onset', dot: 'bg-line-onset' },
+  anxiety: 'text-line-anxiety',
+  onset: 'text-line-onset',
 }
 
 interface Props {
-  title: string
+  title: ReactNode
   hint: string
   color: keyof typeof COLORS
-  points: { label: string; value: number | null }[]
-  max: number
+  points: ChartPoint[]
+  /** 세로축 눈금. 위에서 아래로 */
+  ticks: number[]
   format: (value: number) => string
 }
 
-/** 지표 하나의 변화를 보여 주는 선. 빈 구간은 점선으로 잇는다. 같은 값은 아래 표에도 있다. */
-export default function LineChart({ title, hint, color, points, max, format }: Props) {
+/** 지표 하나의 변화를 보여 주는 선. 기록이 없는 구간은 점선으로 잇는다. */
+export default function LineChart({ title, hint, color, points, ticks, format }: Props) {
+  const gradient = useId()
   const [active, setActive] = useState<number>()
-  const { stroke, dot } = COLORS[color]
   // 칸의 가운데에 점을 둔다. 단위는 그림 크기에 대한 %다.
-  const at = points.flatMap((p, i) => (p.value === null ? [] : [{ i, value: p.value, x: ((i + 0.5) / points.length) * 100, y: 100 - (p.value / max) * 100 }]))
-  const last = at.at(-1)
-  const shown = active ?? last?.i
+  const at = points.flatMap((p, i) => (p.value === null ? [] : [{ i, value: p.value, x: ((i + 0.5) / points.length) * 100, y: 100 - (p.value / ticks[0]) * 100 }]))
+  const shown = active ?? at.at(-1)?.i
   const current = at.find((p) => p.i === shown)
-  // 좁은 화면에서는 날짜를 하나씩 건너뛰어 겹치지 않게 한다.
-  const skipped = (i: number) => (points.length - 1 - i) % 2 === 1 && (points.length > 8 ? 'invisible' : 'max-sm:invisible')
+  const runs = splitRuns(at)
 
   return (
-    <figure className="card flex h-full flex-col gap-3 p-5">
-      <figcaption>
-        <span className="flex items-center gap-2">
-          <span aria-hidden="true" className={`h-1.5 w-5 ${dot}`} />
-          <span className="heading">{title}</span>
-        </span>
-        <span className="block text-xs text-muted">{hint}</span>
-      </figcaption>
-      <div aria-hidden="true" className="mt-auto">
-        <p className="h-6 text-sm text-muted">
-          {shown !== undefined && (
-            <>{points[shown].label} <strong className="text-base text-ink">{current ? format(current.value) : '기록 없음'}</strong></>
-          )}
-        </p>
-        <div className="flex gap-2 pt-3">
-          <div className="flex h-36 w-9 shrink-0 flex-col justify-between text-right text-[11px] leading-none whitespace-nowrap text-muted">
-            {[max, max / 2, 0].map((v) => <span key={v} className="-my-1.5">{format(v)}</span>)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="relative h-36" onPointerLeave={() => setActive(undefined)}>
-              {['top-0', 'top-1/2', 'bottom-0'].map((pos) => <div key={pos} className={`absolute inset-x-0 h-px bg-line ${pos}`} />)}
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-0 size-full overflow-visible fill-none ${stroke}`} strokeLinecap="square">
-                {at.slice(1).map((p, n) => {
-                  const from = at[n]
-                  const gap = p.i - from.i > 1
-                  return <line key={p.i} x1={from.x} y1={from.y} x2={p.x} y2={p.y} vectorEffect="non-scaling-stroke" strokeWidth={gap ? 1.5 : 2.5} strokeDasharray={gap ? '2 6' : undefined} />
-                })}
-              </svg>
-              {at.map((p) => (
-                <span key={p.i} className={`absolute -translate-1/2 ring-2 ring-white ${dot} ${p.i === shown ? 'size-4' : 'size-2.5'}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} />
-              ))}
-              {/* 점보다 넓은 칸 전체를 가리키거나 눌러도 값이 보인다. */}
-              <div className="absolute inset-0 flex">
-                {points.map((p, i) => (
-                  <div key={p.label} onPointerEnter={() => setActive(i)} onPointerDown={() => setActive(i)} className={`flex-1 ${active === i ? 'bg-ink/5' : ''}`} />
-                ))}
-              </div>
-            </div>
-            <div className="mt-2 flex text-[11px] text-muted">
-              {points.map((p, i) => (
-                <span key={p.label} className={`flex w-0 flex-1 justify-center whitespace-nowrap ${skipped(i) || ''}`}>{p.label}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </figure>
+    <ChartCard title={title} hint={hint} ticks={ticks} format={format} points={points} shown={shown} onShow={setActive}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-0 size-full overflow-visible fill-none stroke-current ${COLORS[color]}`} strokeLinecap="round">
+        <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.32" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+        {runs.map((run, n) => (
+          <g key={run[0].i}>
+            {run.length > 1 && <path d={`${smoothPath(run)}L${run.at(-1)!.x} 100L${run[0].x} 100Z`} fill={`url(#${gradient})`} stroke="none" />}
+            <path d={smoothPath(run)} vectorEffect="non-scaling-stroke" strokeWidth="3" />
+            {n > 0 && <path d={`M${runs[n - 1].at(-1)!.x} ${runs[n - 1].at(-1)!.y}L${run[0].x} ${run[0].y}`} vectorEffect="non-scaling-stroke" strokeWidth="2" strokeDasharray="1 6" />}
+          </g>
+        ))}
+      </svg>
+      {at.map((p) => (
+        <span key={p.i} className={`absolute -translate-1/2 rounded-full border-current ${COLORS[color]} ${p.i === shown ? 'size-4 border-3 border-white! bg-current shadow-md' : 'size-2.5 border-2 bg-white'}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} />
+      ))}
+      {shown !== undefined && <ValuePill x={((shown + 0.5) / points.length) * 100} top={current?.y ?? 100}>{current ? format(current.value) : '기록 없음'}</ValuePill>}
+    </ChartCard>
   )
 }

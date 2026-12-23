@@ -15,7 +15,7 @@ function IssuedUrl({ url }: { url: string }) {
       .then(() => setCopied(true), () => setCopied(false))
   }
   return (
-    <div className="space-y-2 pixel-clip bg-lavender-soft p-5">
+    <div className="inset space-y-2 p-5">
       <p className="text-sm font-semibold">이 주소는 지금만 볼 수 있어요. 화면을 벗어나기 전에 복사해 주세요.</p>
       <input aria-label="공유 주소" readOnly value={url} onFocus={(e) => e.target.select()} className="w-full field text-sm" />
       <button type="button" onClick={copy} className={button}>주소 복사</button>
@@ -61,7 +61,7 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
         {links.data?.map((l) => {
           const status = linkStatus(l, now)
           return (
-            <li key={l.linkId} className="space-y-1 pixel-box [--frame:var(--color-line)] p-4 text-sm">
+            <li key={l.linkId} className="inset space-y-1 p-4 text-sm">
               <p className="font-semibold">
                 <span aria-hidden="true">{LINK_STATUS[status].symbol} </span>
                 {LINK_STATUS[status].label}

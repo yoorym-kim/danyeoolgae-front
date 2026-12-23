@@ -19,7 +19,7 @@ export default function PreviousComparison({ report, summary }: { report: Report
 
   return (
     <>
-      <div className="space-y-2 pixel-clip bg-lavender-soft p-4">
+      <div className="inset space-y-2 p-4">
         <p className="text-xs text-muted">이전 기록</p>
         <p className="flex flex-wrap items-center justify-between gap-2 font-bold">
           {dateTime(previous.startedAt)}
@@ -30,7 +30,7 @@ export default function PreviousComparison({ report, summary }: { report: Report
       <p className="font-semibold">{deltaText(anxietyIndexDelta)}</p>
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b-2 border-dashed border-line text-left text-muted">
+          <tr className="border-b border-line text-left text-muted">
             <td />
             <th scope="col" className="py-2 font-medium">이전</th>
             <th scope="col" className="py-2 font-medium">이번</th>
@@ -38,7 +38,7 @@ export default function PreviousComparison({ report, summary }: { report: Report
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.label} className="border-b-2 border-dashed border-line last:border-0">
+            <tr key={r.label} className="border-b border-line last:border-0">
               <th scope="row" className="py-2.5 pr-2 text-left font-medium text-muted">{r.label}</th>
               <td className="pr-2">{r.before}</td>
               <td className="font-bold">{r.now}</td>

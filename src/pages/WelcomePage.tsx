@@ -23,15 +23,15 @@ const fromServer = (p: PetProfile): PetDraft => ({ key: String(p.petId), form: t
 
 function DraftCard({ draft, onEdit, onRemove }: { draft: PetDraft; onEdit: () => void; onRemove: () => void }) {
   return (
-    <article className="card">
+    <article className="card overflow-hidden">
       <PetAvatar pet={face(draft)} className="aspect-square w-full" />
       <div className="space-y-1 px-3 py-4">
         <h2 className="text-lg font-bold break-all">{draft.form.name}</h2>
         <p className="text-sm text-muted">{petIntro(petValues(draft.form)) || '강아지'}</p>
       </div>
       <div className="flex gap-3 px-3 pb-4">
-        <button type="button" onClick={onEdit} className="btn-small flex-1 px-2 whitespace-nowrap"><Icon name="edit" className="mr-1.5 hidden size-4.5 sm:block" />수정<span className="sr-only">: {draft.form.name}</span></button>
-        <button type="button" onClick={onRemove} className="btn-small flex-1 px-2 whitespace-nowrap text-danger"><Icon name="trash" className="mr-1.5 hidden size-4.5 sm:block" />삭제<span className="sr-only">: {draft.form.name}</span></button>
+        <button type="button" onClick={onEdit} className="btn-small flex-1 px-2 whitespace-nowrap"><Icon name="edit" className="mr-1.5 hidden size-5 sm:block" />수정<span className="sr-only">: {draft.form.name}</span></button>
+        <button type="button" onClick={onRemove} className="btn-small flex-1 px-2 whitespace-nowrap text-danger"><Icon name="trash" className="mr-1.5 hidden size-5 sm:block" />삭제<span className="sr-only">: {draft.form.name}</span></button>
       </div>
     </article>
   )
@@ -69,11 +69,11 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
     return (
       <WelcomeLayout title="환영합니다!" titleRef={title}>
         <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto p-6 text-center">
-          <p className="text-lg"><strong className="mark">{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
+          <p className="text-lg"><strong>{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
           <div className="flex flex-wrap justify-center gap-2">{drafts.map((d) => <PetTag key={d.key} pet={face(d)} large />)}</div>
           {!save.data?.photosSaved && <p role="status" className="text-sm text-muted">사진 일부는 올리지 못했어요. 반려동물 프로필에서 다시 넣어 주세요.</p>}
         </div>
-        <div className="border-t-2 border-dashed border-line p-5"><Link to={ROUTES.home} replace className="btn w-full">시작하기</Link></div>
+        <div className="border-t border-line p-5"><Link to={ROUTES.home} replace className="btn w-full">시작하기</Link></div>
       </WelcomeLayout>
     )
   }
@@ -135,7 +135,7 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
             }
           />
         </div>
-        <div className="px-5 pb-5"><button type="button" onClick={() => go({ step: 'list' }, true)} disabled={save.isPending} className="back">‹ 반려동물 입력으로 돌아가기</button></div>
+        <div className="px-5 pb-5"><button type="button" onClick={() => go({ step: 'list' }, true)} disabled={save.isPending} className="back"><Icon name="left" className="size-5" />반려동물 입력으로 돌아가기</button></div>
       </WelcomeLayout>
     )
   }
@@ -145,7 +145,7 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
       <ul className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-5 grid-cols-2 lg:p-7">
         {drafts.map((d) => <li key={d.key}><DraftCard draft={d} onEdit={() => go({ step: 'pet', edit: d.key })} onRemove={() => setRemoving(d)} /></li>)}
       </ul>
-      <div className="flex flex-row-reverse gap-5 border-t-2 border-dashed border-line p-5">
+      <div className="flex flex-row-reverse gap-5 border-t border-line p-5">
         <button type="button" onClick={() => go({ step: 'name' })} className="btn flex-1">다음</button>
         <button type="button" onClick={() => go({ step: 'pet' })} className="btn-line flex-1 px-3">아이 더 등록하기</button>
       </div>

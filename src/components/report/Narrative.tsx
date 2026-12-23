@@ -9,7 +9,7 @@ export default function Narrative({ sessionId, petId }: { sessionId: number; pet
   if (!data || (!data.available && !data.text)) return null
 
   return (
-    <Section title="쉬운 설명" icon="edit" className="lg:col-span-2">
+    <Section title="쉬운 설명" className="lg:col-span-2">
       {data.text ? (
         <>
           <p className="leading-relaxed break-words">{data.text}</p>

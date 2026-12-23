@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import ProgressBar from '../components/common/ProgressBar'
-import PawTrail from '../components/common/PawTrail'
+import Character from '../components/common/Character'
 import PetAvatar from '../components/pets/PetAvatar'
 import PetChips from '../components/pets/PetChips'
 import PetTag from '../components/pets/PetTag'
@@ -14,6 +14,7 @@ import { ApiError } from '../lib/api/client'
 import { petIntro, petOf } from '../utils/pet'
 import { dateTime, inProgress, STATUS_LABEL, WAITING_NOTE } from '../utils/report'
 import { reportPet } from '../utils/tracks'
+import Icon from '../components/common/Icon'
 import Loading from '../components/common/Loading'
 
 function Session({ sessionId }: { sessionId: number }) {
@@ -57,7 +58,7 @@ function Session({ sessionId }: { sessionId: number }) {
       <>
         {pet && (
           <section aria-label="리포트의 주인공" className="flex items-center gap-4">
-            <PetAvatar pet={pet} className="size-20 pixel-box" />
+            <PetAvatar pet={pet} className="size-20 rounded-3xl" />
             <div className="min-w-0">
               <h2 className="text-xl font-bold break-all">{pet.name}</h2>
               <p className="text-sm text-muted">{petIntro(pet)}</p>
@@ -93,7 +94,7 @@ function Session({ sessionId }: { sessionId: number }) {
       <p className="flex flex-wrap gap-2">{sessionPets.map((p) => <PetTag key={p.petId} pet={p} large />)}</p>
       {startedAt}
       <p role="status" className="heading space-y-2">
-        {inProgress(session.data.status) && <PawTrail className="mb-2 h-12" />}
+        {inProgress(session.data.status) && <Character name="pace" className="mb-3 w-20" />}
         {STATUS_LABEL[session.data.status]}
       </p>
       {session.data.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={session.data.progress ?? 0} />}
@@ -112,8 +113,8 @@ function Session({ sessionId }: { sessionId: number }) {
 export default function SessionPage() {
   const sessionId = Number(useParams().sessionId)
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
-      <Link to={ROUTES.sessions} className="back">‹ 외출 기록</Link>
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
+      <Link to={ROUTES.sessions} className="back"><Icon name="left" className="size-5" />외출 기록</Link>
       <h1 className="title">세션 리포트</h1>
       {Number.isInteger(sessionId) && sessionId > 0 ? (
         <Session key={sessionId} sessionId={sessionId} />

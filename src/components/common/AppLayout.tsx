@@ -9,10 +9,9 @@ import BellLink from './BellLink'
 import Icon from './Icon'
 import Logo from './Logo'
 
-// 현재 위치는 색만이 아니라 굵은 글자와 채운 배경으로도 표시한다.
-const link =
-  'group flex min-h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-muted aria-[current]:font-bold aria-[current]:text-ink lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-5 lg:text-base lg:pixel-clip lg:hover:bg-lavender-soft lg:aria-[current]:bg-lavender'
-const pill = 'flex h-8 w-14 items-center justify-center pixel-clip group-hover:bg-lavender-soft group-aria-[current]:bg-lavender lg:h-auto lg:w-auto lg:group-hover:bg-transparent lg:group-aria-[current]:bg-transparent'
+// 현재 위치는 색만이 아니라 굵은 글자와 밑줄(넓은 화면은 채운 배경)로도 표시한다.
+const tab = 'group flex min-h-14 flex-col items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold text-muted aria-[current]:font-bold aria-[current]:text-ink'
+const side = 'flex min-h-12 w-full items-center gap-3 rounded-2xl px-3.5 font-semibold text-muted transition-colors hover:bg-white/60 aria-[current]:bg-violet/14 aria-[current]:font-bold aria-[current]:text-ink'
 
 /** 로그인 후 화면의 공통 헤더와 메뉴. 메뉴는 좁으면 아래, 1024px부터 왼쪽에 둔다. */
 export default function AppLayout() {
@@ -42,42 +41,54 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="pb-20 lg:pb-0 lg:pl-64">
-      <header className="mx-auto flex max-w-md items-center justify-between gap-2 px-6 pt-4 lg:max-w-[1100px] lg:justify-end">
-        <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
-          <Logo />
-        </Link>
-        <BellLink unread={unread} current={pathname === ROUTES.notifications} onClick={guard} />
-      </header>
-      <Outlet />
-      <nav aria-label="주 메뉴" className="fixed inset-x-0 bottom-0 z-10 border-t-4 border-lavender bg-white pb-[env(safe-area-inset-bottom)] lg:right-auto lg:top-0 lg:w-64 lg:overflow-y-auto lg:p-5 lg:border-t-0 lg:border-r-4">
-        <Link to={ROUTES.home} onClick={guard} className="mb-6 hidden px-3 py-2 lg:block">
-          <Logo />
-        </Link>
-        <ul className="mx-auto flex max-w-md px-2 lg:block lg:space-y-1 lg:px-0">
-          {NAV.map((tab) => (
-            <li key={tab.to} className={tab.to === ROUTES.more ? 'flex-1 lg:hidden' : 'flex-1'}>
-              <Link to={tab.to} onClick={guard} aria-current={navCurrent(tab, pathname)} className={link}>
-                <span className={pill}>
-                  <Icon name={tab.icon} />
-                </span>
-                {tab.label}
-                {tab.to === ROUTES.upload && status && <span className="text-[11px] leading-tight">{status}</span>}
-              </Link>
-            </li>
-          ))}
+    <div className="pb-32 lg:pb-0 lg:pl-60">
+      <div className="relative mx-auto max-w-md lg:max-w-[1100px]">
+        <header className="flex items-center justify-between gap-2 px-5 pt-5 lg:absolute lg:top-6 lg:right-6 lg:z-1 lg:p-0">
+          <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
+            <Logo />
+          </Link>
+          <BellLink unread={unread} current={pathname === ROUTES.notifications} onClick={guard} />
+        </header>
+        <Outlet />
+      </div>
+
+      <nav aria-label="주 메뉴" className="glass fixed inset-x-3.5 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-md rounded-[2rem] px-2 py-1.5 lg:hidden">
+        <ul className="flex items-center">
+          {NAV.map((item) => {
+            const current = navCurrent(item, pathname)
+            return (
+              <li key={item.to} className="flex-1">
+                {item.to === ROUTES.upload ? (
+                  <Link to={item.to} onClick={guard} aria-current={current} className="-mt-8 flex flex-col items-center gap-1 whitespace-nowrap text-xs font-semibold">
+                    <span className="flex size-15.5 items-center justify-center rounded-full bg-ink text-white shadow-lg shadow-ink/25"><Icon name="upload" className="size-6.5" /></span>
+                    <span className={current ? 'font-bold' : 'text-muted'}>{status || item.label}</span>
+                  </Link>
+                ) : (
+                  <Link to={item.to} onClick={guard} aria-current={current} className={tab}>
+                    <Icon name={item.icon} />
+                    <span className="border-b-2 border-transparent group-aria-[current]:border-ink">{item.label}</span>
+                  </Link>
+                )}
+              </li>
+            )
+          })}
         </ul>
-        <ul className="mt-4 hidden space-y-1 border-t-2 border-dashed border-line pt-4 lg:block">
-          {MORE.map((item) => (
+      </nav>
+
+      <nav aria-label="주 메뉴" className="glass fixed inset-y-0 left-0 z-10 hidden w-56 overflow-y-auto rounded-r-[2.25rem] px-4 py-8 lg:block">
+        <Link to={ROUTES.home} onClick={guard} className="mb-6 block px-3.5"><Logo className="text-[1.7rem]" /></Link>
+        <ul className="space-y-1.5">
+          {[...NAV.filter((item) => item.to !== ROUTES.more), ...MORE].map((item) => (
             <li key={item.to}>
-              <Link to={item.to} onClick={guard} aria-current={navCurrent(item, pathname)} className={link}>
+              <Link to={item.to} onClick={guard} aria-current={navCurrent(item, pathname)} className={side}>
                 <Icon name={item.icon} />
                 {item.label}
+                {item.to === ROUTES.upload && status && <span className="text-[11px] leading-tight">{status}</span>}
               </Link>
             </li>
           ))}
           <li>
-            <button type="button" onClick={() => canLeave() && logout()} className={`w-full ${link}`}>
+            <button type="button" onClick={() => canLeave() && logout()} className={side}>
               <Icon name="logout" />
               로그아웃
             </button>

@@ -43,7 +43,7 @@ export default function ZoneEditor({ sceneId, initialZones, onDirtyChange }: Pro
     return (
       <section className="card mx-auto max-w-lg space-y-5 p-6">
         <div role="status" className="flex items-center gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center pixel-clip bg-mint"><Icon name="check" /></span>
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-calm text-calm-ink"><Icon name="check" /></span>
           <div>
             <h2 className="heading">{zones.length ? `구역 ${zones.length}개를 저장했어요` : '구역을 모두 지웠어요'}</h2>
             <p className="text-sm text-muted">{zones.length ? '다음 영상을 올릴 때 이 구역을 먼저 보여 드려요.' : '다음 영상을 올릴 때 새로 그릴 수 있어요.'}</p>

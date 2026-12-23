@@ -14,7 +14,7 @@ export default function ProgressBar({ label, ratio }: { label: string; ratio: nu
         aria-valuenow={percent}
         className="bar"
       >
-        <div className="bg-grape transition-[width]" style={{ width: `${percent}%` }} />
+        <div className="bg-violet transition-[width]" style={{ width: `${percent}%` }} />
       </div>
     </div>
   )

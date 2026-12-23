@@ -7,6 +7,7 @@ import PetForm from '../components/pets/PetForm'
 import { ROUTES } from '../constants'
 import { usePet, useUpdatePet } from '../hooks/usePets'
 import { petIntro, petRows, toPetForm } from '../utils/pet'
+import Icon from '../components/common/Icon'
 import Loading from '../components/common/Loading'
 
 function Pet({ petId }: { petId: number }) {
@@ -41,12 +42,12 @@ function Pet({ petId }: { petId: number }) {
   }
   return (
     <>
-      <section className="card">
+      <section className="card overflow-hidden">
         <PetAvatar pet={data} className="aspect-square w-full" />
         <div className="p-5">
           <h1 className="font-display text-3xl break-all">{data.name}</h1>
           <p className="text-muted">{petIntro(data)}</p>
-          <dl className="mt-3 divide-y-2 divide-dashed divide-line border-t-2 border-dashed border-line">
+          <dl className="mt-3 divide-y divide-line border-t border-line">
             {petRows(data).map((row) => (
               <div key={row.label} className="flex justify-between gap-4 py-3">
                 <dt className="text-muted">{row.label}</dt>
@@ -69,8 +70,8 @@ function Pet({ petId }: { petId: number }) {
 export default function PetPage() {
   const petId = Number(useParams().petId)
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-lg">
-      <Link to={ROUTES.pets} className="back">‹ 반려동물 프로필</Link>
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-lg lg:p-6">
+      <Link to={ROUTES.pets} className="back"><Icon name="left" className="size-5" />반려동물 프로필</Link>
       {Number.isInteger(petId) && petId > 0 ? (
         <Pet key={petId} petId={petId} />
       ) : (

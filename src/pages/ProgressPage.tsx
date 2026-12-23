@@ -11,8 +11,8 @@ import { buckets, fill, WINDOW } from '../utils/progress'
 import Loading from '../components/common/Loading'
 
 const units: { value: ProgressUnit; label: string }[] = [
-  { value: 'WEEK', label: '주 단위' },
-  { value: 'DAY', label: '일 단위' },
+  { value: 'WEEK', label: '주간' },
+  { value: 'DAY', label: '일간' },
 ]
 
 function Charts({ petId, unit }: { petId: number; unit: ProgressUnit }) {
@@ -36,8 +36,8 @@ export default function ProgressPage() {
   const petId = chosen ?? pets.data?.[0]?.petId
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
-      <h1 className="title">진척</h1>
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
+      <h1 className="title">추세</h1>
 
       {pets.error && <p role="alert" className="text-sm text-danger">{pets.error.message}</p>}
       {pets.isLoading && <Loading />}
@@ -52,14 +52,16 @@ export default function ProgressPage() {
           {pets.data!.length > 1 && (
             <PetChips legend="아이" pets={pets.data!} value={petId} onChange={setChosen} />
           )}
-          <fieldset className="flex gap-4">
+          <fieldset>
             <legend className="sr-only">보는 단위</legend>
-            {units.map((u) => (
-              <label key={u.value} className="chip">
-                <input type="radio" name="unit" className="sr-only" checked={unit === u.value} onChange={() => setUnit(u.value)} />
-                {u.label}
-              </label>
-            ))}
+            <div className="segment lg:max-w-xs">
+              {units.map((u) => (
+                <label key={u.value}>
+                  <input type="radio" name="unit" className="sr-only" checked={unit === u.value} onChange={() => setUnit(u.value)} />
+                  {u.label}
+                </label>
+              ))}
+            </div>
           </fieldset>
           <p className="text-xs text-muted">최근 {WINDOW[unit]}{unit === 'WEEK' ? '주' : '일'}</p>
           <Charts petId={petId} unit={unit} />

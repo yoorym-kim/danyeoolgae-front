@@ -8,7 +8,7 @@ const item = 'card card-link flex w-full items-center gap-3 px-5 py-4 text-left 
 export default function MorePage() {
   const logout = useConfirmedLogout()
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-lg">
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-lg lg:p-6">
       <h1 className="title">더보기</h1>
       {MORE.map((m) => (
         <Link key={m.to} to={m.to} className={item}><Icon name={m.icon} />{m.label}</Link>
