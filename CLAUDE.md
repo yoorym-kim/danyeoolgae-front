@@ -17,16 +17,16 @@
 - 쓰지 않는다: Next.js, 별도 차트·UI 라이브러리(그래프는 직접 만든 컴포넌트를 쓴다). 새 라이브러리는 이유를 이슈나 PR에 적고 추가한다.
 
 ## 디자인
-- 부드러운 점(픽셀) 그림에 라벤더·버터 옐로·아이보리 조합을 쓴다. 정한 이유와 비교한 안은 이슈 18.
-- 색과 공통 모양(`btn`, `btn-soft`, `btn-line`, `btn-small`, `card`, `field`, `chip`, `title`, `section-title`, `heading`, `notepad`, `bar`, `mark`, `pixel-box`, `pixel-clip`)은 `src/index.css`에서만 정한다. 화면에서 Tailwind 기본 색(`gray-500` 등)과 `rounded-*`를 쓰지 않는다.
-- 색 역할: ink 글자와 점 테두리, lavender 강조 바탕(`on-lavender`)과 현재 메뉴, lavender-soft 옅은 바탕, grape 막대·선택, butter 주요 버튼과 `mark`, muted 보조 글자, ivory 화면 바탕. mint·butter-soft·peach는 `안정`·`경미`·`불안` 등급에 쓴다. butter 위 글자는 흰색이 아니라 ink를 쓴다.
-- 구역은 `pixel-box`(계단 모서리 테두리)로 나눈다. 굵기 `--px`, 바탕 `--fill`, 테두리 `--frame`, 아래 그림자 `--drop`으로 정한다. 테두리가 상자 밖으로 나가므로 이웃 상자와 간격을 5 이상 둔다. 로그인 전 화면의 폼은 흰 카드에 넣지 않고 입력칸만 두 줄 테두리로 구분한다.
-- 입력 중인 칸은 검은 바깥 선 대신 테두리 색으로 표시한다(라벤더 바탕은 흰색, 흰 상자는 grape). 필수 칸은 이름을 굵게 쓰고 `*`를 붙인다. 처음 입력 화면은 `WelcomeLayout`을 쓰고 흰 상자 크기를 내용에 따라 바꾸지 않는다.
-- 점 글꼴(`font-display`, 갈무리11 Bold)은 화면 제목·큰 숫자·로고에만 쓰고, 소제목·버튼·본문·입력칸은 Pretendard를 쓴다.
-- 점 그림은 글자 격자로 적는다: 아이콘 `components/common/iconPixels.ts`(12×12), 얼굴·발자국 `petPixels.ts`, 집 안 장면 `scenePixels.ts`(움직임은 `utils/homeScene.ts`). 장면의 동물은 머리가 크고 몸이 작은 인형 모양에 갈색 테두리로 그린다. 로고 말풍선은 주인이 하는 말이라 꼬리가 문을 향한다(`LogoScene`). 디자인 전면 수정은 이슈 34에서 한다. 기다리는 동안에는 `Loading`이나 `PawTrail`, 글자 옆 작은 자리에는 `Spinner`를 쓴다. 움직임은 `motion-reduce`에서 멈추거나 느리게 한다.
+- 연한 라일락 배경 위에 반투명한 흰 상자를 얹고 3D 캐릭터를 둔다. 정한 이유와 비교한 안은 이슈 34. 배경에 무늬(점, 궤도, 비눗방울)를 넣지 않는다.
+- 색과 공통 모양(`btn`, `btn-soft`, `btn-line`, `btn-small`, `card`, `card-link`, `inset`, `tag`, `field`, `chip`, `segment`, `title`, `heading`, `bar`, `modal`, `glass`)은 `src/index.css`에서만 정한다. 화면에서 Tailwind 기본 색(`gray-500` 등)을 쓰지 않는다.
+- 색 역할: ink 글자와 주요 버튼, muted 보조 글자, violet 막대·선택(글자에는 violet-deep), lilac 옅은 바탕, sky 캐릭터 뒤 바탕. calm·mild·anxious는 `안정`·`경미`·`불안` 등급에만 쓰고 글자는 짝이 되는 `-ink`를 쓴다. 행동은 `act-*`, 추세 선은 `line-*`, 구역은 `zone-*`(`utils/zones.ts`의 `zoneColor`)를 쓴다.
+- 뒤를 흐리는 효과(`glass`)는 메뉴에만 쓴다. 상자에 쓰면 휴대폰에서 스크롤이 느려져 투명도만 준다.
+- 로그인 전 화면은 `AuthLayout`, 처음 입력 화면은 `WelcomeLayout`을 쓴다. 처음 입력 화면의 상자 크기는 내용에 따라 바꾸지 않는다. 필수 칸은 이름을 굵게 쓰고 `*`를 붙인다.
+- 제목 글꼴(`font-display`, 나눔스퀘어라운드 ExtraBold)은 화면 제목·소제목·이름·큰 숫자·로고에만 쓰고, 버튼·본문·입력칸은 Pretendard를 쓴다.
+- 캐릭터는 `Character`(움직이는 webp, 움직임 줄이기를 켜면 멈춘 그림), 사진이 없는 아이의 얼굴은 `PetAvatar`(견종별 그림은 `utils/pet.ts`의 `breedLook`)를 쓴다. 그림은 직접 만든 것이고 `src/assets/characters`에 둔다. 불러오는 동안에는 `Loading`, 글자 옆 작은 자리에는 `Spinner`를 쓴다.
 - 고양이는 장식 그림에만 나온다. 고양이를 분석한다는 문구는 쓰지 않는다(백엔드 이슈 26).
-- 리포트의 묶음은 `Section`을 써서 제목을 흰 상자 위에 둔다. 그래프는 묶음마다 모양을 다르게 한다: 시간 흐름은 띠, 행동 지표는 편안~불안 눈금, 머문 곳은 구역 그림과 발자국.
-- 메뉴와 화면에서 `우리 아이` 대신 `반려동물`, `프로필`이라고 쓴다. 홈의 카드 묶음 제목만 `함께 사는 친구들`이다.
+- 그래프는 데이터에 맞춰 모양을 다르게 한다: 불안지수는 눈금(`ScoreGauge`), 시간 흐름은 행동마다 한 줄(`Timeline`), 행동 지표는 평소와 겹친 방사형(`MetricRadar`), 머문 곳은 구역 그림과 원 그래프(`ZoneStayDonut`), 추세는 눈금이 있는 선(`LineChart`), 비율의 추세는 기둥(`ColumnChart`). 그래프의 값은 글자나 표로도 읽을 수 있게 한다.
+- 메뉴와 화면에서 `우리 아이` 대신 `반려동물`, `프로필`이라고 쓴다. 홈의 카드 묶음 제목만 `함께 사는 친구들`이다. `진척` 대신 `추세`라고 쓴다.
 - 상태는 색만으로 구분하지 않고 기호나 글자를 함께 쓴다. 아이콘은 `components/common/Icon`.
 
 ## 규칙
