@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buckets, fill, niceMinutes, shortDate } from './progress'
+import { buckets, fill, niceMinutes, shortDate, smoothPath, splitRuns } from './progress'
 
 const point = { sessions: 1, avgAnxietyOnsetSec: null, avgAnxietyIndex: 30, stableRatio: 1 }
 
-describe('R006 주간 진척', () => {
+describe('R006 주간 추세', () => {
   it('R006 주 단위는 이번 주를 포함한 월요일 8개다', () => {
     const keys = buckets('WEEK', Date.parse('2026-12-27T23:30:00+09:00')) // 일요일
     expect(keys).toHaveLength(8)
@@ -30,5 +30,16 @@ describe('R006 추이 그래프의 세로축', () => {
     expect(niceMinutes(0)).toBe(120)
     expect(niceMinutes(420)).toBe(480)
     expect(niceMinutes(700)).toBe(1200)
+  })
+})
+
+describe('R006 추세 선', () => {
+  const dot = (i: number, x: number, y: number) => ({ i, x, y })
+  it('기록이 없는 구간에서 선을 나눈다', () => {
+    expect(splitRuns([dot(0, 0, 0), dot(1, 1, 1), dot(3, 3, 3)]).map((r) => r.map((d) => d.i))).toEqual([[0, 1], [3]])
+    expect(splitRuns([])).toEqual([])
+  })
+  it('두 점 사이의 조절점 높이가 두 점과 같아 값이 넘치지 않는다', () => {
+    expect(smoothPath([{ x: 0, y: 10 }, { x: 20, y: 50 }])).toBe('M0 10C10 10 10 50 20 50')
   })
 })

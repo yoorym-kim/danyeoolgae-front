@@ -4,10 +4,10 @@ import { fromKst } from './kst'
 
 // 색만으로 구분하지 않도록 기호와 글자를 함께 쓴다.
 export const GRADES: Record<Grade, { symbol: string; label: string; className: string }> = {
-  STABLE: { symbol: '●', label: '안정', className: 'bg-mint text-ink' },
-  MILD: { symbol: '▲', label: '경미', className: 'bg-butter-soft text-ink' },
-  ANXIOUS: { symbol: '■', label: '불안', className: 'bg-peach text-ink' },
-  UNKNOWN: { symbol: '?', label: '판단 불가', className: 'bg-line text-ink' },
+  STABLE: { symbol: '●', label: '안정', className: 'bg-calm text-calm-ink' },
+  MILD: { symbol: '▲', label: '경미', className: 'bg-mild text-mild-ink' },
+  ANXIOUS: { symbol: '■', label: '불안', className: 'bg-anxious text-anxious-ink' },
+  UNKNOWN: { symbol: '?', label: '판단 불가', className: 'bg-lilac text-ink' },
 }
 
 /** 등급이 없거나 모르는 값이면 null */
@@ -33,6 +33,14 @@ export const METRIC_LABEL: Record<MetricName, string> = {
   onsetEarliness: '불안 신호가 일찍 시작한 정도',
   doorZoneRatio: '문 구역에 머문 비율',
   pacingScore: '서성인 정도',
+}
+
+/** 그래프의 꼭짓점에 적는 짧은 이름 */
+export const METRIC_SHORT: Record<MetricName, string> = {
+  calmDelay: '진정하기까지',
+  onsetEarliness: '이른 신호',
+  doorZoneRatio: '문 앞 비율',
+  pacingScore: '서성임',
 }
 
 export const percent = (ratio: number) => `${Math.round(Math.min(Math.max(ratio, 0), 1) * 100)}%`

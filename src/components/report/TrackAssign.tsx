@@ -18,9 +18,9 @@ interface Props {
 function Thumbnail({ url, label }: { url: string | null; label: string }) {
   const [broken, setBroken] = useState(false)
   if (!url || broken) {
-    return <div className="flex h-24 w-24 shrink-0 items-center justify-center pixel-clip bg-lavender-soft text-xs text-muted">사진 없음</div>
+    return <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-lilac text-xs text-muted">사진 없음</div>
   }
-  return <img src={url} alt={label} onError={() => setBroken(true)} className="h-24 w-24 shrink-0 pixel-clip object-cover" />
+  return <img src={url} alt={label} onError={() => setBroken(true)} className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
 }
 
 function AssignForm({ sessionId, pets, tracks, onDone, onCancel }: Props & { tracks: Track[] }) {

@@ -43,3 +43,7 @@ export const toInput = ({ name, polygon, origin }: ZoneDraft): ZoneInput => ({
   polygon,
   origin,
 })
+
+/** 구역 그림과 원 그래프가 함께 쓰는 색. 색은 index.css에서 정하고, 여섯을 넘으면 처음부터 다시 쓴다(번호와 이름도 함께 적는다). */
+export const zoneColor = (index: number) => `var(--color-zone-${(index % 6) + 1})`
+export const OTHER_COLOR = 'var(--color-zone-other)'

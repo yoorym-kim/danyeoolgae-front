@@ -7,7 +7,7 @@ import GradeBadge from './GradeBadge'
 /** 한 마리는 등급 하나, 여러 마리는 아이별 이름과 등급. */
 export default function SessionGrades({ session, pets }: { session: SessionItem; pets: PetProfile[] | undefined }) {
   if (session.needsAssignment) {
-    return <span className="whitespace-nowrap border-2 border-dashed border-muted bg-white px-3 py-1 text-sm font-semibold">아이 지정 필요</span>
+    return <span className="tag bg-ink text-white">아이 지정 필요</span>
   }
   if (session.petIds.length < 2) return <GradeBadge grade={session.grade} />
   return (

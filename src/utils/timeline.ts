@@ -1,11 +1,11 @@
 import type { TimelineSpan } from '../types/report'
 
-// 색만으로 구분하지 않게 서성임과 서 있음에는 무늬를 넣는다(index.css).
+/** 불안에 가까운 행동부터 위에서 아래로 놓는 순서 */
 export const KINDS: Record<TimelineSpan['kind'], { label: string; fill: string }> = {
-  REST: { label: '편안히 쉼', fill: 'bg-mint' },
-  MOVE: { label: '돌아다님', fill: 'bg-edge' },
-  WAIT: { label: '서 있거나 문 앞에서 기다림', fill: 'fill-dots' },
-  PACING: { label: '서성임', fill: 'fill-stripes' },
+  PACING: { label: '서성임', fill: 'bg-act-pacing' },
+  WAIT: { label: '서서 기다림', fill: 'bg-act-wait' },
+  MOVE: { label: '돌아다님', fill: 'bg-act-move' },
+  REST: { label: '편안히 쉼', fill: 'bg-act-rest' },
 }
 
 /** 상태마다 보낸 시간. 없는 상태는 뺀다. */

@@ -1,27 +1,24 @@
 import type { Recommendation } from '../../types/report'
-import Icon from '../common/Icon'
+import Character from '../common/Character'
 
-/** 결과를 읽고 난 뒤 할 일. 기록 카드와 헷갈리지 않게 색과 모양을 다르게 한다. */
+/** 결과를 읽고 난 뒤 할 일. 결과 상자와 헷갈리지 않게 색을 다르게 한다. */
 export default function NextOuting({ items }: { items: Recommendation[] }) {
   return (
-    <section className="border-4 border-dashed border-butter bg-butter-soft p-6">
-      <h2 className="flex items-center gap-2 heading">
-        <span className="flex size-10 shrink-0 items-center justify-center pixel-clip bg-butter"><Icon name="walk" className="size-6" /></span>
-        다음 외출 제안
-      </h2>
-      <ul className="mt-4 space-y-4">
-        {items.map((r) => (
-          <li key={r.type} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-            {r.plannedMinutes !== undefined && (
-              <p className="shrink-0">
-                <span className="block text-xs font-medium text-muted">제안하는 외출 시간</span>
-                <span className="font-display text-4xl">{r.plannedMinutes}<span className="text-xl">분</span></span>
-              </p>
-            )}
-            <p className="text-lg font-medium">{r.text}</p>
-          </li>
-        ))}
-      </ul>
+    <section className="card flex items-center justify-between gap-4 bg-calm/75 p-5.5 lg:px-10">
+      <div className="min-w-0 space-y-2">
+        <h2 className="heading">다음 외출 제안</h2>
+        <ul className="space-y-3">
+          {items.map((r) => (
+            <li key={r.type}>
+              {r.plannedMinutes !== undefined && (
+                <p className="font-display text-4xl"><span className="sr-only">제안하는 외출 시간 </span>{r.plannedMinutes}<span className="text-xl">분</span></p>
+              )}
+              <p className="font-medium">{r.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Character name="nap" className="w-32 sm:w-44" />
     </section>
   )
 }

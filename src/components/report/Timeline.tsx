@@ -1,50 +1,52 @@
 import type { SummaryTimings, TimelineSpan } from '../../types/report'
 import { clock, duration } from '../../utils/report'
 import { KINDS, timelineTotals } from '../../utils/timeline'
-import Icon from '../common/Icon'
 
-/** 외출 내내 어떻게 지냈는지 한 줄 띠로 보여 준다. 비어 있는 곳은 화면에 보이지 않은 시간이다. */
+/** 외출 내내 어떻게 지냈는지 행동마다 한 줄씩 보여 준다. 어느 줄도 칠해지지 않은 곳은 화면에 보이지 않은 시간이다. */
 export default function Timeline({ spans, durationSec, timings }: { spans: TimelineSpan[]; durationSec: number; timings?: SummaryTimings }) {
   const at = (sec: number) => `${Math.min((sec / durationSec) * 100, 100)}%`
   const marks = [
-    { icon: 'bell' as const, label: '불안 신호 시작', sec: timings?.anxietyOnsetSec, row: 'top-0' },
-    { icon: 'moon' as const, label: '안정 시작', sec: timings?.calmAfterSec, row: 'top-7' },
-  ].flatMap(({ sec, ...m }) => (sec == null ? [] : [{ ...m, sec }]))
+    { label: '불안 신호 시작', sec: timings?.anxietyOnsetSec },
+    { label: '안정 시작', sec: timings?.calmAfterSec },
+  ].flatMap(({ sec, label }) => (sec == null ? [] : [{ label, sec }]))
+  // 두 표시가 겹치지 않게 한 줄씩 차지한다.
+  const top = marks.length * 1.75
   const totals = timelineTotals(spans)
 
   return (
-    <div className="space-y-3">
-      <div aria-hidden="true">
-        {marks.length > 0 && (
-          <div className="relative h-15">
-            {marks.map((m) => {
-              const late = m.sec > durationSec / 2 // 오른쪽 끝에서 글자가 잘리지 않게 왼쪽으로 붙인다
-              return (
-                <span key={m.label} className={`absolute flex items-center gap-1 whitespace-nowrap text-xs font-bold ${m.row} ${late ? '-translate-x-full flex-row-reverse border-r-2 pr-1.5' : 'border-l-2 pl-1.5'} border-ink`} style={{ left: at(m.sec), bottom: 0, alignItems: 'flex-start' }}>
-                  <Icon name={m.icon} className="size-4.5" />
-                  {m.label}
-                </span>
-              )
-            })}
-          </div>
-        )}
-        <div className="relative h-11 overflow-hidden pixel-clip bg-line/60">
-          {spans.map((s) => (
-            <span key={`${s.kind}-${s.startSec}`} className={`absolute inset-y-0 ${KINDS[s.kind].fill}`} style={{ left: at(s.startSec), width: at(s.endSec - s.startSec) }} />
-          ))}
-        </div>
-        <div className="mt-1.5 flex justify-between text-xs text-muted">
-          {[0, 0.5, 1].map((r) => <span key={r}>{clock(durationSec * r)}</span>)}
-        </div>
-      </div>
-      <ul aria-label="상태마다 보낸 시간" className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+    <div className="grid grid-cols-[5.25rem_1fr] gap-x-2">
+      <ul aria-label="상태마다 보낸 시간" className="space-y-2" style={{ paddingTop: `${top}rem` }}>
         {totals.map(({ kind, seconds }) => (
-          <li key={kind} className="flex items-center gap-2">
-            <span aria-hidden="true" className={`size-4 pixel-clip-sm ${KINDS[kind].fill}`} />
-            {KINDS[kind].label} <b>{duration(seconds)}</b>
+          <li key={kind} className="flex h-10 flex-col justify-center text-[0.8125rem] leading-tight">
+            <span className="font-semibold">{KINDS[kind].label}</span>
+            <span className="text-xs text-muted">{duration(seconds)}</span>
           </li>
         ))}
       </ul>
+      <div aria-hidden="true" className="relative" style={{ paddingTop: `${top}rem` }}>
+        <div className="relative space-y-2">
+          {[0, 50, 100].map((x) => <span key={x} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x}%` }} />)}
+          {totals.map(({ kind }) => (
+            <div key={kind} className="relative flex h-10 items-center">
+              <span className="absolute inset-x-0 h-6 rounded-full bg-violet/8" />
+              {spans.filter((s) => s.kind === kind).map((s) => (
+                <span key={s.startSec} className={`absolute h-7 min-w-1 rounded-lg ring-1 ring-white/80 ${KINDS[kind].fill}`} style={{ left: at(s.startSec), width: at(s.endSec - s.startSec) }} />
+              ))}
+            </div>
+          ))}
+        </div>
+        {marks.map((m, i) => {
+          const late = m.sec > durationSec / 2 // 오른쪽 끝에서 글자가 잘리지 않게 왼쪽으로 붙인다
+          return (
+            <span key={m.label} className={`absolute bottom-6 border-dashed border-ink ${late ? '-translate-x-full border-r-[1.5px]' : 'border-l-[1.5px]'}`} style={{ left: at(m.sec), top: `${i * 1.75}rem` }}>
+              <span className={`block rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-white ${late ? 'rounded-br-none' : 'rounded-bl-none'}`}>{m.label}</span>
+            </span>
+          )
+        })}
+        <div className="mt-2 flex h-4 justify-between text-xs leading-none text-muted">
+          {[0, 0.5, 1].map((r) => <span key={r}>{clock(durationSec * r)}</span>)}
+        </div>
+      </div>
     </div>
   )
 }

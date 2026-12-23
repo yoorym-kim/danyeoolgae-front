@@ -21,7 +21,7 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
   const title = reasons.map((r) => REASON_LABEL[r]).join(' · ')
 
   return (
-    <li className="pixel-box [--frame:var(--color-line)]">
+    <li className="inset overflow-hidden">
       {playing && video ? (
         <video
           ref={player}
@@ -51,17 +51,17 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
             // 캡처가 없으면 영상의 그 시각 화면을 대신 보여 준다.
             <video src={`${video}#t=${startSec}`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden="true" onError={() => setBrokenVideo(true)} className={frame} />
           ) : (
-            <p className="flex aspect-video items-center justify-center bg-lavender-soft p-4 text-center text-sm text-muted">이 구간의 화면을 볼 수 없어요</p>
+            <p className="flex aspect-video items-center justify-center bg-lilac p-4 text-center text-sm text-muted">이 구간의 화면을 볼 수 없어요</p>
           )}
           {video && (
-            <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex items-center justify-center focus-visible:-outline-offset-4 focus-visible:outline-ivory">
-              <span className="flex size-14 items-center justify-center pixel-clip bg-ink/85 text-ivory transition-transform group-hover:scale-110">
+            <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex items-center justify-center focus-visible:-outline-offset-4 focus-visible:outline-white">
+              <span className="flex size-14 items-center justify-center rounded-full bg-ink/80 text-white transition-transform group-hover:scale-110">
                 <Icon name="play" className="size-6" />
               </span>
               <span className="sr-only">{title} 재생</span>
             </button>
           )}
-          <span className="pointer-events-none absolute bottom-2 left-2 pixel-clip-sm bg-ink/85 px-2 py-1 text-xs font-semibold text-ivory">{range}</span>
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-ink/85 px-2 py-1 text-xs font-semibold text-white">{range}</span>
         </div>
       )}
       <div className="space-y-2 p-4">
@@ -79,7 +79,7 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
 export default function EvidenceMoments({ sessionId, petId }: { sessionId: number; petId?: number }) {
   const { data, error } = useEvidence(sessionId, true, petId)
   return (
-    <Section title="이렇게 판단한 장면" icon="camera">
+    <Section title="이렇게 판단한 장면">
       {error ? (
         <p role="alert" className="text-sm text-danger">{error.message}</p>
       ) : !data ? (
