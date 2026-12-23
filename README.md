@@ -11,7 +11,11 @@
 
 React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS, vite-plugin-pwa
 
-![홈 화면](docs/screen-home.png)
+![홈 화면](docs/screen-home.webp)
+
+| 휴대폰 홈 | 세션 리포트 | 추세 |
+|---|---|---|
+| ![휴대폰 홈 화면](docs/screen-mobile.webp) | ![세션 리포트 화면](docs/screen-report.webp) | ![불안지수 추세 화면](docs/screen-progress.webp) |
 
 <sub>화면의 기록은 지어낸 시연 데이터입니다.</sub>
 
@@ -19,13 +23,13 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS,
 
 | 화면 | 내용 |
 |---|---|
-| 로그인, 회원가입 | 가입한 뒤 반려동물 등록과 닉네임 입력으로 이어짐 |
-| 홈 | 아이별 최근 등급, 최근 외출, 불안지수 추이 |
-| 영상 올리기 | 최대 5GB를 나눠 올리고, 끊기면 이어서 올림. 분석 진행률 표시 |
-| 외출 기록, 세션 리포트 | 불안지수, 평소와의 비교, 구역별 체류, 근거 장면 재생, 다음 외출 제안 |
+| 로그인, 회원가입 | 가입한 뒤 반려동물 등록과 닉네임 입력으로 이어짐. 이메일 확인과 카카오 로그인은 서버에 설정을 넣으면 나타남 |
+| 홈 | 아이별 최근 등급과 최근 외출의 요약, 외출 기록, 불안지수 추세 |
+| 영상 올리기 | 최대 5GB를 나눠 올리고, 끊기면 이어서 올림. 올릴 영상의 화면에서 구역을 확인하고, 분석 진행률을 표시 |
+| 외출 기록, 세션 리포트 | 불안지수, 시간 흐름, 평소와의 비교, 근거 장면 재생, 머문 곳, 다음 외출 제안. 쉬운 설명(Claude API)은 서버에 설정했을 때만 |
 | 추세 | 불안지수, 안정 비율, 불안 시작 시점의 주·일 단위 그래프 |
 | 구역 지정 | 영상 화면 위에 현관, 러그 같은 구역을 그림 |
-| 우리 아이 관리 | 사진, 정보 등록·수정·삭제. 여러 마리 가능 |
+| 반려동물 프로필 | 사진, 정보 등록·수정·삭제. 여러 마리 가능 |
 | 전문가 공유 | 기간 리포트와 만료되는 링크. 받은 사람은 로그인 없이 열람 |
 | 알림 | 분석 완료·실패, 평소와 크게 달라진 기록 |
 | 내 계정 | 영상·개인정보 보관 안내, 회원 탈퇴 |
@@ -44,6 +48,15 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS,
 - `vercel.json`의 CSP로 외부 스크립트와 다른 사이트의 프레임 삽입을 막습니다. 공유 링크 주소는 외부로 넘기지 않고 검색에도 노출하지 않습니다.
 - 액세스 토큰은 메모리에만 두고, 탭끼리 순서를 맞춰 토큰을 재발급합니다. 이미 바꾼 토큰을 다시 보내면 서버가 도용으로 보기 때문입니다.
 - 결정한 이유와 한계는 [백엔드 레포 이슈 33](https://github.com/yoorym-kim/danyeoolgae/issues/33)에 있습니다.
+
+## 문제 해결
+
+| 문제 | 해결 |
+|---|---|
+| 새로 배포해도 저장된 예전 화면이 떠서 가입이 실패 | 화면을 연 직후에만 새 버전으로 바꾼다. 영상을 올리던 탭은 끊지 않는다 ([이슈 20](https://github.com/yoorym-kim/danyeoolgae-front/issues/20)) |
+| 화면을 오래 열어 두면 401이 되풀이됨 | 토큰이 만료되기 30초 전에 미리 새로 받는다 ([이슈 23](https://github.com/yoorym-kim/danyeoolgae-front/issues/23)) |
+
+백엔드와 학습까지 모은 기록은 [문제 해결 모음](https://github.com/yoorym-kim/danyeoolgae/blob/main/docs/troubleshooting.md)에 있습니다.
 
 ## 폴더 구성
 
