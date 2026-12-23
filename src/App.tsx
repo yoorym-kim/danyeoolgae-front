@@ -10,6 +10,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import NotificationsPage from './pages/NotificationsPage'
 import PetPage from './pages/PetPage'
 import PetsPage from './pages/PetsPage'
+import KakaoLoginPage from './pages/KakaoLoginPage'
 import LoginPage from './pages/LoginPage'
 import ProgressPage from './pages/ProgressPage'
 import PeriodReportPage from './pages/PeriodReportPage'
@@ -26,6 +27,7 @@ export default function App() {
   return (
     <Routes>
       <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route path={ROUTES.kakaoLogin} element={<KakaoLoginPage />} />
       <Route path={ROUTES.signup} element={<SignupPage />} />
       <Route path={ROUTES.share} element={<SharedPage />} />
       <Route element={<ProtectedRoute />}>

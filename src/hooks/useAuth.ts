@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { withdraw } from '../lib/api/users'
 import { login, logout, signup } from '../lib/api/auth'
 import { savedRefreshToken, useAuthStore } from '../stores/authStore'
-import type { LoginRequest } from '../types/auth'
+import type { SignupRequest } from '../types/auth'
 
 export function useLogin() {
   const setTokens = useAuthStore((s) => s.setTokens)
@@ -13,9 +13,9 @@ export function useLogin() {
 export function useSignup() {
   const setTokens = useAuthStore((s) => s.setTokens)
   return useMutation({
-    mutationFn: async (r: LoginRequest) => {
+    mutationFn: async (r: SignupRequest) => {
       await signup(r)
-      return login(r)
+      return login({ email: r.email, password: r.password })
     },
     onSuccess: setTokens,
   })

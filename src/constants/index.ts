@@ -9,6 +9,7 @@ export const ROUTES = {
   more: '/more',
   account: '/account',
   login: '/login',
+  kakaoLogin: '/login/kakao', // 서버 KakaoLogin의 redirectUri와 같게 둔다
   signup: '/signup',
   welcome: '/welcome',
   pets: '/pets',
