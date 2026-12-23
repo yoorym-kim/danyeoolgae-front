@@ -1,6 +1,6 @@
 # 🐶 다녀올개! — 프론트엔드
 
-외출 중 집에서 찍은 영상을 올리면 반려견의 행동을 분석해 외출마다 불안지수 리포트를 보여 주는 웹앱(PWA)입니다. https://danyeoolgae-front.vercel.app 에 배포되어 있습니다. 백엔드와 분석 워커는 [danyeoolgae](https://github.com/yoorym-kim/danyeoolgae)에 있습니다.
+외출 중 집에서 찍은 영상을 올리면 반려동물의 행동을 분석해 외출마다 불안지수 리포트를 보여 주는 웹앱(PWA)입니다. https://danyeoolgae-front.vercel.app 에 배포되어 있습니다. 백엔드와 분석 워커는 [danyeoolgae](https://github.com/yoorym-kim/danyeoolgae)에 있습니다.
 
 ### ☘️ Tech Stack
 ![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black)
@@ -19,7 +19,7 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS,
 
 | 화면 | 내용 |
 |---|---|
-| 로그인, 회원가입 | 가입한 뒤 반려견 등록과 닉네임 입력으로 이어짐 |
+| 로그인, 회원가입 | 가입한 뒤 반려동물 등록과 닉네임 입력으로 이어짐 |
 | 홈 | 아이별 최근 등급, 최근 외출, 불안지수 추이 |
 | 영상 올리기 | 최대 5GB를 나눠 올리고, 끊기면 이어서 올림. 분석 진행률 표시 |
 | 외출 기록, 세션 리포트 | 불안지수, 평소와의 비교, 구역별 체류, 근거 장면 재생, 다음 외출 제안 |
