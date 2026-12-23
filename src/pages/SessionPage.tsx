@@ -97,7 +97,14 @@ function Session({ sessionId }: { sessionId: number }) {
         {STATUS_LABEL[session.data.status]}
       </p>
       {session.data.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={session.data.progress ?? 0} />}
-      {session.data.status !== 'FAILED' && <p className="text-sm text-muted">{session.data.status === 'ENDED' && `${WAITING_NOTE} `}분석이 끝나면 리포트가 여기에 나타나요.</p>}
+      {session.data.status === 'FAILED' ? (
+        <>
+          <p className="text-sm text-muted">영상 분석을 마치지 못했어요. 영상이 재생되는지 확인하고 다시 올려 주세요.</p>
+          <Link to={ROUTES.upload} className="btn-line w-full">영상 다시 올리기</Link>
+        </>
+      ) : (
+        <p className="text-sm text-muted">{session.data.status === 'ENDED' && `${WAITING_NOTE} `}분석이 끝나면 리포트가 여기에 나타나요.</p>
+      )}
     </section>
   )
 }
