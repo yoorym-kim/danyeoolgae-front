@@ -1209,6 +1209,16 @@ export interface components {
              * @description 지정한 구역 밖에 있었거나 화면에 안 보인 시간(초). 판단 불가면 null
              */
             otherSec: number | null;
+            /**
+             * Format: int32
+             * @description 영상 길이(초)
+             */
+            durationSec: number;
+            /**
+             * Format: int32
+             * @description 아이가 화면에 보인 시간(초). 예전 기록은 null
+             */
+            visibleSec: number | null;
         };
         SessionReport: {
             /** Format: int64 */

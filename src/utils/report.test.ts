@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dateTime, deltaText, duration, gradeOf, GRADES, percent, timingTexts } from './report'
+import { dateTime, deltaText, duration, gradeOf, GRADES, percent, timingTexts, visibleText } from './report'
 
 describe('R005 등급', () => {
   it('R005 등급마다 기호와 이름이 달라 색 없이도 구분된다', () => {
@@ -56,5 +56,14 @@ describe('R001 R002 안정·불안 신호 시점', () => {
 
   it('R001 R002 판단 불가면 없었다고 단정하지 않는다', () => {
     expect(timingTexts({ calmAfterSec: null, anxietyOnsetSec: null }, 'UNKNOWN')).toEqual({ calm: '판단 불가', onset: '판단 불가' })
+  })
+})
+
+describe('화면에 보인 시간', () => {
+  it('절반보다 적게 보였으면 알리고, 예전 기록이면 보여 주지 않는다', () => {
+    expect(visibleText({ visibleSec: 300, durationSec: 1800 })).toEqual({ text: '30분 중 5분 (17%)', low: true })
+    expect(visibleText({ visibleSec: 900, durationSec: 1800 })?.low).toBe(false)
+    expect(visibleText({ visibleSec: 0, durationSec: 60 })?.low).toBe(true)
+    expect(visibleText({ visibleSec: null, durationSec: 1800 })).toBeNull()
   })
 })
