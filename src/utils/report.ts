@@ -56,6 +56,8 @@ export const REASON_LABEL: Record<EvidenceReason, string> = {
   PACING: '가장 오래 서성인 장면',
   ABNORMAL: '평소와 다른 행동이 보인 장면',
   CALM: '진정하기 시작한 장면',
+  REST: '가장 오래 편안히 있던 장면',
+  ACTIVE: '가장 오래 움직인 장면',
 }
 
 /** 영상 속 시각. 75 → "1:15", 3700 → "1:01:40" */

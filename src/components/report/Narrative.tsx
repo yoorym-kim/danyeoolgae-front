@@ -1,5 +1,6 @@
 import { useCreateNarrative, useNarrative } from '../../hooks/useNarrative'
 import Loading from '../common/Loading'
+import Section from '../common/Section'
 
 /** 지표를 쉬운 문장으로 옮긴 설명. 누를 때만 만들고, 기능이 꺼져 있으면 자리를 차지하지 않는다. */
 export default function Narrative({ sessionId, petId }: { sessionId: number; petId?: number }) {
@@ -8,8 +9,7 @@ export default function Narrative({ sessionId, petId }: { sessionId: number; pet
   if (!data || (!data.available && !data.text)) return null
 
   return (
-    <section className="card space-y-3 p-5 lg:col-span-2">
-      <h2 className="heading">쉬운 설명</h2>
+    <Section title="쉬운 설명" icon="edit" className="lg:col-span-2">
       {data.text ? (
         <>
           <p className="leading-relaxed break-words">{data.text}</p>
@@ -27,6 +27,6 @@ export default function Narrative({ sessionId, petId }: { sessionId: number; pet
           <button type="button" onClick={() => create.mutate()} className="btn-line w-full sm:w-auto">쉬운 설명 보기</button>
         </>
       )}
-    </section>
+    </Section>
   )
 }
