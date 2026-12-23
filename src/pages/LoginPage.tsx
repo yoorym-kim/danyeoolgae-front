@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import KakaoButton from '../components/account/KakaoButton'
 import AuthLayout from '../components/common/AuthLayout'
 import Logo from '../components/common/Logo'
 import TextField from '../components/common/TextField'
@@ -40,6 +41,7 @@ export default function LoginPage() {
           {isPending ? '로그인 중…' : '로그인'}
         </button>
       </form>
+      <KakaoButton />
       <p className="text-center text-sm text-muted">
         처음이신가요? <Link to={ROUTES.signup} className="link">회원가입</Link>
       </p>

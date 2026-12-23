@@ -20,4 +20,9 @@ export interface LoginRequest {
   password: string
 }
 
-export type SignupRequest = LoginRequest
+export interface SignupRequest extends LoginRequest {
+  /** 서버가 이메일을 확인할 때만 보낸다 */
+  emailCode?: string
+}
+
+export type AuthOptions = components['schemas']['AuthOptions']

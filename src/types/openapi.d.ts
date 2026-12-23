@@ -356,6 +356,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/kakao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["kakao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/email-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["emailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -588,6 +620,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["options"];
         put?: never;
         post?: never;
         delete?: never;
@@ -889,6 +937,8 @@ export interface components {
             email: string;
             password: string;
             nickname?: string;
+            /** @description options의 emailVerification이 true일 때 메일로 받은 코드 */
+            emailCode?: string | null;
         };
         ApiResponseSigned: {
             code?: string;
@@ -921,6 +971,12 @@ export interface components {
             email: string;
             password: string;
         };
+        KakaoRequest: {
+            code: string;
+        };
+        EmailCodeRequest: {
+            email: string;
+        };
         UpdateMe: {
             nickname: string;
         };
@@ -936,6 +992,8 @@ export interface components {
             nickname: string | null;
             /** @description 반려견을 한 번이라도 등록했고 닉네임도 정했다 */
             onboarded: boolean;
+            /** @description 카카오로 가입했으면 false */
+            hasPassword: boolean;
         };
         UpdatePetRequest: {
             name?: string;
@@ -1381,8 +1439,22 @@ export interface components {
                 [key: string]: string;
             };
         };
+        ApiResponseAuthOptions: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["AuthOptions"];
+        };
+        AuthOptions: {
+            emailVerification: boolean;
+            kakao: components["schemas"]["KakaoOption"];
+        };
+        KakaoOption: {
+            clientId: string;
+            redirectUri: string;
+        } | null;
         Withdraw: {
-            password: string;
+            /** @description hasPassword가 false면 비운다 */
+            password?: string | null;
         };
     };
     responses: never;
@@ -2143,6 +2215,54 @@ export interface operations {
             };
         };
     };
+    kakao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KakaoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTokens"];
+                };
+            };
+        };
+    };
+    emailCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -2578,6 +2698,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMapStringString"];
+                };
+            };
+        };
+    };
+    options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAuthOptions"];
                 };
             };
         };

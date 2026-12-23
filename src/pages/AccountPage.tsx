@@ -17,7 +17,7 @@ export default function AccountPage() {
         <h2 className="heading">영상과 개인정보 보관</h2>
         <DataPolicy />
       </section>
-      <Withdraw />
+      {data && <Withdraw hasPassword={data.hasPassword !== false} />}
     </main>
   )
 }
