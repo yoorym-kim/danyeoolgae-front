@@ -1,7 +1,7 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, ReactNode } from 'react'
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
-  label: string
+  label: ReactNode
   error?: string
   hint?: string
 }
@@ -10,7 +10,7 @@ export default function TextField({ label, error, hint, id, ...rest }: Props) {
   const fieldId = id ?? rest.name
   return (
     <div className="space-y-2.5">
-      <label htmlFor={fieldId} className="block text-sm font-medium">
+      <label htmlFor={fieldId} className={`block text-sm ${rest.required ? 'font-bold' : 'font-medium'}`}>
         {label}
       </label>
       <input

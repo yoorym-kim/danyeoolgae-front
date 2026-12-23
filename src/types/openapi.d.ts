@@ -742,6 +742,8 @@ export interface components {
             photoUrl: string | null;
             /** @description 삭제한 아이. 지난 기록을 볼 때만 쓴다 */
             deleted: boolean;
+            /** @enum {string|null} */
+            sex: "MALE" | "FEMALE" | null;
         };
         ProgressRequest: {
             /** Format: double */
@@ -759,6 +761,8 @@ export interface components {
              * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음). 생략하면 현재 시각
              */
             startedAt?: string;
+            /** @description 이 영상 화면에 맞춰 정한 구역. 분석에 이 값을 쓰고, 다음에 다시 쓰도록 장면에도 저장한다. 빈 목록이면 구역 없이 분석하고 장면은 그대로 둔다. 생략하면 장면의 구역을 쓴다 */
+            zones?: components["schemas"]["ZoneIn"][];
         };
         ApiResponseSessionCreated: {
             code?: string;
@@ -878,6 +882,8 @@ export interface components {
             ageYears?: number;
             weightKg?: number;
             neutered?: boolean;
+            /** @enum {string} */
+            sex?: "MALE" | "FEMALE";
         };
         CreateReport: {
             /** Format: date */
@@ -904,7 +910,6 @@ export interface components {
             message?: string;
             data?: components["schemas"]["StartResponse"];
         };
-        JsonNode: Record<string, never>;
         StartResponse: {
             /** Format: int64 */
             sessionId?: number;
@@ -917,8 +922,9 @@ export interface components {
         };
         WorkerZone: {
             name?: string;
-            polygon?: components["schemas"]["JsonNode"];
+            polygon?: number[][];
         };
+        JsonNode: Record<string, never>;
         ResultRequest: {
             idempotencyKey: string;
             modelVersion: string;
@@ -1002,6 +1008,8 @@ export interface components {
             birthDate?: string;
             weightKg?: number;
             neutered?: boolean;
+            /** @enum {string} */
+            sex?: "MALE" | "FEMALE";
         };
         ApiResponseNotificationPage: {
             code?: string;

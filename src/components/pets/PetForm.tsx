@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { PhotoChange } from '../../hooks/usePets'
-import { BREEDS, petErrors, petValues, type PetFormValues } from '../../utils/pet'
+import { BREEDS, petErrors, petValues, SEXES, type PetFormValues } from '../../utils/pet'
 import TextField from '../common/TextField'
 import PhotoField from './PhotoField'
 
@@ -8,47 +8,103 @@ interface Props {
   initial: PetFormValues
   photoUrl?: string | null
   submitLabel: string
-  pendingLabel: string
-  isPending: boolean
+  pendingLabel?: string
+  isPending?: boolean
   error?: string
-  note?: string
+  /** 크기가 정해진 상자 안에서 칸만 스크롤하고 단추는 아래에 붙인다 */
+  fill?: boolean
   onSubmit: (values: ReturnType<typeof petValues>, photo: PhotoChange) => void
   onCancel?: () => void
 }
 
+const OTHER = 'other'
+const Required = () => <span aria-hidden="true" className="ml-0.5 text-danger">*</span>
+
+/** 엔터는 등록이 아니라 다음 칸으로 넘어가는 데 쓴다. 등록은 단추로만 한다. */
+function enterToNext(e: KeyboardEvent<HTMLFormElement>) {
+  const el = e.target
+  if (e.key !== 'Enter' || !(el instanceof HTMLInputElement) || el.type === 'file') return
+  e.preventDefault()
+  if (e.nativeEvent.isComposing) return
+  const fields = [...e.currentTarget.querySelectorAll<HTMLElement>('input:not([type=file]):not(:disabled), select')]
+  const next = fields[fields.indexOf(el) + 1]
+  if (next) next.focus()
+  else el.blur()
+}
+
 /** 반려동물 등록과 수정이 함께 쓰는 입력 폼. */
-export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel, isPending, error, note, onSubmit, onCancel }: Props) {
+export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel = submitLabel, isPending = false, error, fill = false, onSubmit, onCancel }: Props) {
   const [form, setForm] = useState(initial)
   const [photo, setPhoto] = useState<PhotoChange>()
   const [touched, setTouched] = useState(false)
-  const errors = petErrors(form)
+  const [otherBreed, setOtherBreed] = useState(!!initial.breed && !BREEDS.includes(initial.breed))
+  const errors = petErrors(form, initial.name)
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setTouched(true)
-    if (errors.name || errors.breed || errors.weightKg) return
-    onSubmit(petValues(form), photo)
+    const wrong = (['name', 'sex', 'breed', 'weightKg'] as const).find((k) => errors[k])
+    if (!wrong) return onSubmit(petValues(form), photo)
+    e.currentTarget.querySelector<HTMLElement>(`[name="${wrong}"]`)?.focus()
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
-      <PhotoField pet={{ name: form.name, breed: form.breed, photoUrl }} value={photo} onChange={setPhoto} />
-      <TextField label="이름" name="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={touched ? errors.name : ''} />
-      <TextField label="견종 (선택)" name="breed" list="breeds" autoComplete="off" placeholder="예: 말티즈" value={form.breed} onChange={(e) => setForm({ ...form, breed: e.target.value })} error={touched ? errors.breed : ''} />
-      <datalist id="breeds">{BREEDS.map((b) => <option key={b} value={b} />)}</datalist>
-      <TextField label="생일 (선택)" name="birthDate" type="date" value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
-      <TextField label="몸무게 kg (선택)" name="weightKg" type="number" step="0.1" value={form.weightKg} onChange={(e) => setForm({ ...form, weightKg: e.target.value })} error={touched ? errors.weightKg : ''} />
-      <label className="flex min-h-11 items-center gap-3 text-sm">
-        <input type="checkbox" checked={!!form.neutered} onChange={(e) => setForm({ ...form, neutered: e.target.checked })} />
-        중성화했어요
-      </label>
-      {note && <p className="text-xs text-muted">{note}</p>}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <div className="flex gap-4">
-        {onCancel && <button type="button" onClick={onCancel} disabled={isPending} className="btn-line flex-1">취소</button>}
-        <button type="submit" disabled={isPending} className="btn flex-1">
-          {isPending ? pendingLabel : submitLabel}
-        </button>
+    <form onSubmit={submit} onKeyDown={enterToNext} noValidate className={fill ? 'flex h-full flex-col' : 'space-y-6'}>
+      <div className={`space-y-5 ${fill ? 'min-h-0 flex-1 overflow-y-auto p-5 lg:p-7' : ''}`}>
+        <PhotoField pet={{ name: form.name, breed: form.breed, photoUrl }} value={photo} onChange={setPhoto} />
+        <p className="text-xs text-muted"><Required /> 표시는 꼭 입력해 주세요.</p>
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-bold">종류<Required /></legend>
+          <div className="flex flex-wrap gap-4">
+            <label className="chip"><input type="radio" name="species" className="sr-only" checked readOnly />강아지</label>
+            <label className="chip cursor-not-allowed opacity-50"><input type="radio" name="species" className="sr-only" disabled />고양이 (준비 중)</label>
+          </div>
+        </fieldset>
+        <TextField label={<>이름<Required /></>} required name="name" maxLength={20} autoComplete="off" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={touched ? errors.name : ''} hint="한글, 영문, 숫자로 20자까지" />
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-bold">성별<Required /></legend>
+          <div className="flex flex-wrap gap-4">
+            {SEXES.map((s) => (
+              <label key={s.value} className="chip">
+                <input type="radio" name="sex" className="sr-only" checked={form.sex === s.value} onChange={() => setForm({ ...form, sex: s.value })} />
+                {s.label}
+              </label>
+            ))}
+          </div>
+          {touched && errors.sex && <p className="text-sm text-danger">{errors.sex}</p>}
+        </fieldset>
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input type="checkbox" checked={!!form.neutered} onChange={(e) => setForm({ ...form, neutered: e.target.checked })} />
+          중성화했어요
+        </label>
+        <label className="block text-sm font-medium">
+          견종
+          <select
+            className="field mt-2.5"
+            value={otherBreed ? OTHER : form.breed}
+            onChange={(e) => {
+              const other = e.target.value === OTHER
+              setOtherBreed(other)
+              setForm({ ...form, breed: other ? '' : e.target.value })
+            }}
+          >
+            <option value="">골라 주세요</option>
+            {BREEDS.map((b) => <option key={b}>{b}</option>)}
+            <option value={OTHER}>직접 입력</option>
+          </select>
+        </label>
+        {otherBreed && <TextField label="견종 직접 입력" name="breed" autoComplete="off" value={form.breed} onChange={(e) => setForm({ ...form, breed: e.target.value })} error={touched ? errors.breed : ''} />}
+        <TextField label="생일" name="birthDate" type="date" value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
+        <TextField label="몸무게 (kg)" name="weightKg" type="number" step="0.1" value={form.weightKg} onChange={(e) => setForm({ ...form, weightKg: e.target.value })} error={touched ? errors.weightKg : ''} />
+      </div>
+      <div className={`space-y-4 ${fill ? 'border-t-2 border-dashed border-line p-5' : ''}`}>
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        <div className="flex gap-4">
+          {onCancel && <button type="button" onClick={onCancel} disabled={isPending} className="btn-line flex-1">취소</button>}
+          <button type="submit" disabled={isPending} className="btn flex-1">
+            {isPending ? pendingLabel : submitLabel}
+          </button>
+        </div>
       </div>
     </form>
   )
