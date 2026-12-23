@@ -16,6 +16,7 @@ export function useAssignTracks(sessionId: number) {
       // 이전 지정의 리포트는 잠깐이라도 보이지 않게 지운다.
       qc.removeQueries({ queryKey: ['report', sessionId] })
       qc.removeQueries({ queryKey: ['summary', sessionId] })
+      qc.removeQueries({ queryKey: ['narrative', sessionId] })
       return Promise.all(AFFECTED.map((key) => qc.invalidateQueries({ queryKey: [key] })))
     },
   })

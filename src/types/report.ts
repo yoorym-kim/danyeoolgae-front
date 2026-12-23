@@ -13,6 +13,9 @@ export type ZoneStay = Schemas['ZoneStay']
 export type Comparison = Schemas['Comparison']
 export type Recommendation = Schemas['Recommendation']
 
+/** 쉬운 문장으로 옮긴 설명 */
+export type Narrative = Schemas['SessionNarrative']
+
 export type Summary = Schemas['SessionSummary']
 /** 화면에서 시간으로 보여 주는 두 값 */
 export type SummaryTimings = Pick<Schemas['SummaryMetrics'], 'calmAfterSec' | 'anxietyOnsetSec'>

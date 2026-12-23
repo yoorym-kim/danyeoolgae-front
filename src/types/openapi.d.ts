@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/narrative": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["narrative"];
+        put?: never;
+        post: operations["createNarrative"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenes": {
         parameters: {
             query?: never;
@@ -762,6 +778,15 @@ export interface components {
             status: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
             duplicate: boolean;
         };
+        ApiResponseSessionNarrative: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionNarrative"];
+        };
+        SessionNarrative: {
+            available: boolean;
+            text: string | null;
+        };
         CreateScene: {
             name: string;
         };
@@ -839,6 +864,7 @@ export interface components {
             status?: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
             /** Format: int32 */
             petCount?: number;
+            species?: string[];
             zones?: components["schemas"]["WorkerZone"][];
         };
         WorkerZone: {
@@ -1700,6 +1726,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUploadCompleted"];
+                };
+            };
+        };
+    };
+    narrative: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionNarrative"];
+                };
+            };
+        };
+    };
+    createNarrative: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionNarrative"];
                 };
             };
         };

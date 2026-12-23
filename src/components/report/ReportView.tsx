@@ -5,6 +5,7 @@ import { timingTexts } from '../../utils/report'
 import EvidenceMoments from './EvidenceMoments'
 import GradeBadge from './GradeBadge'
 import MetricBars from './MetricBars'
+import Narrative from './Narrative'
 import NextOuting from './NextOuting'
 import PreviousComparison from './PreviousComparison'
 import ScoreRing from './ScoreRing'
@@ -74,6 +75,8 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
           <MetricBars metrics={charts.metrics} />
         </section>
       )}
+
+      <Narrative key={report.petId} sessionId={report.sessionId} petId={petId} />
 
       <div className="lg:col-span-2"><EvidenceMoments sessionId={report.sessionId} petId={petId} /></div>
 
