@@ -31,7 +31,7 @@
 - 액세스 토큰은 메모리(zustand)에만 둔다. 리프레시 토큰만 localStorage에 두며(서버가 회전·해시 저장), 401이면 한 번만 재발급해 재시도한다.
 - 비밀 값(`.env`)은 커밋하지 않는다. 새 환경 변수는 `.env.example`에 키만 추가한다.
 - 브랜치: `main` 직접 푸시 금지(초기 뼈대 제외), `feat/기능명`, `fix/버그명`. 커밋 접두사 `feat:` `fix:` `docs:` `style:` `refactor:`만 쓴다(`chore:`는 쓰지 않는다). 제목은 한 줄로 무엇을 왜 바꿨는지 적는다.
-- 작업 순서: `git switch main` → `git pull` → `git switch -c feat/기능명` → 커밋 → 푸시 → PR → 레포 주인이 확인하고 머지. PR 본문에 관련 이슈 번호와 요구사항 ID를 적는다.
+- 작업 순서: `git switch main` → `git pull` → `git switch -c feat/기능명` → 커밋 → 푸시 → PR → 레포 주인이 확인하고 머지. 이슈와 PR의 제목, 양식, 담당자, 라벨, Type, 리뷰어는 백엔드 레포 `docs/convention.md`를 따른다.
 - 진단·치료·약물 안내 문구를 만들지 않는다. 불안지수는 그 아이의 평소 대비 상대 지표다.
 
 ## 커밋 작성자
