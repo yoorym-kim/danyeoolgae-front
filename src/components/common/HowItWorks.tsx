@@ -9,11 +9,11 @@ const STEPS: { icon: IconName; label: string }[] = [
 /** 어떤 서비스인지 세 칸으로 보여 준다. */
 export default function HowItWorks() {
   return (
-    <ol className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-5">
+    <ol className="mx-auto grid max-w-md grid-cols-3 gap-5">
       {STEPS.map(({ icon, label }) => (
         <li key={icon} className="flex flex-col items-center gap-2.5">
-          <span className="pixel-box flex size-12 items-center justify-center text-grape lg:size-14"><Icon name={icon} className="size-6 lg:size-7.5" /></span>
-          <span className="text-balance text-sm font-semibold lg:text-base">{label}</span>
+          <span className="card flex size-14 items-center justify-center rounded-2xl text-violet-deep"><Icon name={icon} className="size-6" /></span>
+          <span className="text-center text-sm font-semibold text-balance">{label}</span>
         </li>
       ))}
     </ol>

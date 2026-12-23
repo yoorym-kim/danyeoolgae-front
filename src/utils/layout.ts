@@ -23,7 +23,7 @@ export const NAV: Tab[] = [
   { to: ROUTES.home, label: '홈', icon: 'home', also: [] },
   { to: ROUTES.sessions, label: '기록', icon: 'record', also: [] },
   { to: ROUTES.upload, label: '올리기', icon: 'upload', also: [] },
-  { to: ROUTES.progress, label: '진척', icon: 'trend', also: [] },
+  { to: ROUTES.progress, label: '추세', icon: 'trend', also: [] },
   { to: ROUTES.more, label: '더보기', icon: 'more', also: MORE.map((m) => m.to) },
 ]
 
