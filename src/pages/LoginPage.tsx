@@ -2,9 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import KakaoButton from '../components/account/KakaoButton'
 import AuthLayout from '../components/common/AuthLayout'
-import LogoScene from '../components/common/LogoScene'
 import TextField from '../components/common/TextField'
-import HowItWorks from '../components/common/HowItWorks'
 import { ROUTES } from '../constants'
 import { useLogin } from '../hooks/useAuth'
 import { emailError } from '../utils/validation'
@@ -25,15 +23,8 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout
-      intro={
-        <>
-          <h1><LogoScene className="max-w-72 lg:max-w-lg" logoClassName="text-3xl [--px:4px] lg:text-5xl" /></h1>
-          <HowItWorks />
-        </>
-      }
-    >
-      <form onSubmit={submit} noValidate className="space-y-7">
+    <AuthLayout title="혼자 있는 시간을 살펴볼게요">
+      <form onSubmit={submit} noValidate className="space-y-5">
         <TextField label="이메일" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={touched ? errors.email : ''} />
         <TextField label="비밀번호" name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={touched ? errors.password : ''} />
         {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}

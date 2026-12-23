@@ -17,7 +17,7 @@ export default function DeletePet({ pet, className, onDeleted }: { pet: PetProfi
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>
-        <Icon name="trash" className="mr-1.5 size-4.5" />
+        <Icon name="trash" className="mr-1.5 size-5" />
         삭제<span className="sr-only">: {pet.name}</span>
       </button>
       {open && (
@@ -25,7 +25,7 @@ export default function DeletePet({ pet, className, onDeleted }: { pet: PetProfi
           <PetTag pet={pet} large />
           <ul className="list-disc space-y-1 pl-5 text-sm">
             <li>지금까지 만든 리포트와 외출 기록은 이름, 사진과 함께 그대로 남아요.</li>
-            <li>더 이상 이 아이의 새 기록을 올리거나 진척을 볼 수 없어요.</li>
+            <li>더 이상 이 아이의 새 기록을 올리거나 추세를 볼 수 없어요.</li>
             <li className="font-bold">삭제한 뒤에는 되돌릴 수 없어요.</li>
           </ul>
           {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}

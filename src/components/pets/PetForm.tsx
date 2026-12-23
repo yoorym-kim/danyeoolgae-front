@@ -97,7 +97,7 @@ export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel =
         <TextField label="생일" name="birthDate" type="date" value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
         <TextField label="몸무게 (kg)" name="weightKg" type="number" step="0.1" value={form.weightKg} onChange={(e) => setForm({ ...form, weightKg: e.target.value })} error={touched ? errors.weightKg : ''} />
       </div>
-      <div className={`space-y-4 ${fill ? 'border-t-2 border-dashed border-line p-5' : ''}`}>
+      <div className={`space-y-4 ${fill ? 'border-t border-line p-5' : ''}`}>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex gap-4">
           {onCancel && <button type="button" onClick={onCancel} disabled={isPending} className="btn-line flex-1">취소</button>}

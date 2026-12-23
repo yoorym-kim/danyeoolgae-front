@@ -8,6 +8,7 @@ import { usePeriodReport } from '../hooks/useShare'
 import { fill } from '../utils/progress'
 import { petOf } from '../utils/pet'
 import { weekKeys } from '../utils/share'
+import Icon from '../components/common/Icon'
 import Loading from '../components/common/Loading'
 
 function PeriodReport({ reportId }: { reportId: number }) {
@@ -31,8 +32,8 @@ function PeriodReport({ reportId }: { reportId: number }) {
 export default function PeriodReportPage() {
   const reportId = Number(useParams().reportId)
   return (
-    <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
-      <Link to={ROUTES.reports} className="back">‹ 전문가 공유</Link>
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
+      <Link to={ROUTES.reports} className="back"><Icon name="left" className="size-5" />전문가 공유</Link>
       <h1 className="title">기간 리포트</h1>
       {Number.isInteger(reportId) && reportId > 0 ? (
         <PeriodReport key={reportId} reportId={reportId} />

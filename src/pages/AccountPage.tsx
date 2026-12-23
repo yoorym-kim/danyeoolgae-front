@@ -5,7 +5,7 @@ import { useMe } from '../hooks/useMe'
 export default function AccountPage() {
   const { data } = useMe()
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-lg">
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-lg lg:p-6">
       <h1 className="title">내 계정</h1>
       {data?.nickname && (
         <section className="card p-5">

@@ -51,7 +51,7 @@ function Reports({ petId }: { petId: number }) {
         {reports.error && <p role="alert" className="text-sm text-danger">{reports.error.message}</p>}
         {!reports.data && !reports.error && <Loading />}
         {reports.data?.totalElements === 0 && <p className="text-sm text-muted">아직 만든 리포트가 없어요.</p>}
-        <ul className="space-y-5">
+        <ul className="space-y-3">
           {reports.data?.items.map((r) => (
             <li key={r.reportId}>
               <Link to={reportPath(r.reportId)} className="card card-link block px-5 py-4">
@@ -79,7 +79,7 @@ export default function PeriodReportsPage() {
   const petId = chosen ?? pets.data?.[0]?.petId
 
   return (
-    <main className="mx-auto max-w-md lg:max-w-lg space-y-6 p-6">
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-lg lg:p-6">
       <h1 className="title">전문가 공유</h1>
       {pets.error && <p role="alert" className="text-sm text-danger">{pets.error.message}</p>}
       {pets.isLoading && <Loading />}

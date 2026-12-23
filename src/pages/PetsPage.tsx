@@ -15,11 +15,11 @@ export default function PetsPage() {
   const [notice, setNotice] = useState('')
 
   return (
-    <main className="mx-auto max-w-md space-y-6 p-6 lg:max-w-[1100px]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:pr-16">
         <h1 className="title">반려동물 프로필</h1>
         <button type="button" onClick={() => setAdding(true)} className="btn gap-1.5 px-5">
-          <Icon name="plus" className="size-4.5" />
+          <Icon name="plus" className="size-5" />
           반려동물 등록
         </button>
       </div>
@@ -36,7 +36,7 @@ export default function PetsPage() {
               footer={
                 <>
                   <Link to={generatePath(ROUTES.pet, { petId: String(p.petId) })} state={{ edit: true }} className="btn-small flex-1 px-2 whitespace-nowrap">
-                    <Icon name="edit" className="mr-1.5 size-4.5" />
+                    <Icon name="edit" className="mr-1.5 size-5" />
                     수정<span className="sr-only">: {p.name}</span>
                   </Link>
                   <DeletePet pet={p} className="btn-small flex-1 px-2 whitespace-nowrap text-danger" onDeleted={() => setNotice(`${p.name} 정보를 삭제했어요. 지난 기록은 외출 기록에 남아 있어요.`)} />
