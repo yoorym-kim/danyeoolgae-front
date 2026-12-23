@@ -47,7 +47,7 @@ function UploadForm() {
     )
   }
 
-  // 반려견·장면이 하나뿐이면 미리 골라 둔다.
+  // 반려동물·장면이 하나뿐이면 미리 골라 둔다.
   const selectedPets = petIds.length ? petIds : pets.data.length === 1 ? [pets.data[0].petId!] : []
   const selectedScene = sceneId ?? scenes.data?.[0]?.sceneId
   const fileError = file ? videoError(file) : ''
