@@ -15,7 +15,8 @@ export const useSessionStatus = (sessionId: number | null) =>
       // 처음부터 불러오지 못한 세션(없는 번호 등)은 반복해서 묻지 않는다.
       if (!query.state.data && query.state.error) return false
       const status = query.state.data?.status
-      return status === 'ANALYZED' || status === 'FAILED' ? false : POLL_MS
+      if (status === 'ANALYZED' || status === 'FAILED') return false
+      return status === 'ENDED' ? LIST_POLL_MS : POLL_MS // 순서를 기다리는 동안은 천천히 확인한다
     },
   })
 

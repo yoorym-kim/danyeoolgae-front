@@ -12,7 +12,7 @@ import { useAllPets } from '../hooks/usePets'
 import { useReport, useSessionStatus, useSummary } from '../hooks/useSession'
 import { ApiError } from '../lib/api/client'
 import { petIntro, petOf } from '../utils/pet'
-import { dateTime, inProgress, STATUS_LABEL } from '../utils/report'
+import { dateTime, inProgress, STATUS_LABEL, WAITING_NOTE } from '../utils/report'
 import { reportPet } from '../utils/tracks'
 import Loading from '../components/common/Loading'
 
@@ -97,7 +97,7 @@ function Session({ sessionId }: { sessionId: number }) {
         {STATUS_LABEL[session.data.status]}
       </p>
       {session.data.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={session.data.progress ?? 0} />}
-      {session.data.status !== 'FAILED' && <p className="text-sm text-muted">분석이 끝나면 리포트가 여기에 나타나요.</p>}
+      {session.data.status !== 'FAILED' && <p className="text-sm text-muted">{session.data.status === 'ENDED' && `${WAITING_NOTE} `}분석이 끝나면 리포트가 여기에 나타나요.</p>}
     </section>
   )
 }

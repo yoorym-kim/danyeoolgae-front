@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Tokens } from '../types/auth'
 
 const REFRESH_KEY = 'dyg.refreshToken'
 
@@ -7,7 +8,9 @@ export const savedRefreshToken = () => localStorage.getItem(REFRESH_KEY)
 interface AuthState {
   accessToken: string | null
   refreshToken: string | null
-  setTokens: (tokens: { accessToken: string; refreshToken: string }) => void
+  /** 액세스 토큰이 만료되는 시각(ms) */
+  expiresAt: number
+  setTokens: (tokens: Tokens) => void
   clear: () => void
 }
 
@@ -16,9 +19,10 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
   refreshToken: savedRefreshToken(),
-  setTokens: ({ accessToken, refreshToken }) => {
+  expiresAt: 0,
+  setTokens: ({ accessToken, refreshToken, expiresIn }) => {
     localStorage.setItem(REFRESH_KEY, refreshToken)
-    set({ accessToken, refreshToken })
+    set({ accessToken, refreshToken, expiresAt: Date.now() + expiresIn * 1000 })
   },
   clear: () => {
     localStorage.removeItem(REFRESH_KEY)
