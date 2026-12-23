@@ -82,6 +82,16 @@ export function timingTexts({ calmAfterSec, anxietyOnsetSec }: SummaryTimings, g
   }
 }
 
+/** 이보다 적게 보였으면 결과가 실제와 다를 수 있다고 알린다(제안값). */
+const ENOUGH_VISIBLE = 0.5
+
+/** 아이가 화면에 보인 시간. 예전 기록이라 모르면 null. */
+export function visibleText({ visibleSec, durationSec }: { visibleSec: number | null; durationSec: number }) {
+  if (visibleSec === null || visibleSec === undefined || !durationSec) return null
+  const ratio = visibleSec / durationSec
+  return { text: `${duration(durationSec)} 중 ${duration(visibleSec)} (${percent(ratio)})`, low: ratio < ENOUGH_VISIBLE }
+}
+
 export function deltaText(delta: number | null) {
   if (delta === null) return '점수를 비교할 수 없어요'
   if (delta === 0) return '불안지수가 이전과 같아요'

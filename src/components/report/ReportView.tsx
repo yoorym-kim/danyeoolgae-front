@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../constants'
 import type { Report, Summary } from '../../types/report'
-import { timingTexts } from '../../utils/report'
+import { timingTexts, visibleText } from '../../utils/report'
 import EvidenceMoments from './EvidenceMoments'
 import GradeBadge from './GradeBadge'
 import MetricBars from './MetricBars'
@@ -23,6 +23,7 @@ interface Props {
 export default function ReportView({ report, petId, summary, summaryError }: Props) {
   const { grade, anxietyIndex, learning, charts, recommendations, disclaimer } = report
   const unknown = grade === 'UNKNOWN' || anxietyIndex === null
+  const visible = visibleText(charts)
   const timing = summary && timingTexts(summary.metrics, summary.grade)
 
   return (
@@ -62,6 +63,12 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
           <Loading />
         )}
         <p className="text-xs text-muted">영상 시작부터 잰 시간이에요.</p>
+        {visible && (
+          <div className="space-y-1 border-t-2 border-dashed border-line pt-3 text-sm">
+            <p><span className="text-muted">아이가 화면에 보인 시간</span> <b>{visible.text}</b></p>
+            {visible.low && <p className="text-danger">절반 넘게 화면에 보이지 않아 결과가 실제와 다를 수 있어요. 아이가 자주 머무는 곳이 가려지지 않게 카메라를 옮겨 보세요.</p>}
+          </div>
+        )}
       </section>
 
       {!unknown && (
