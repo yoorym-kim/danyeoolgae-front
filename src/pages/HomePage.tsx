@@ -69,7 +69,7 @@ function PetProfiles() {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="heading">반려동물 프로필</h2>
+        <h2 className="heading">함께 사는 친구들</h2>
         <Link to={ROUTES.pets} className="link text-sm">프로필 관리</Link>
       </div>
       {!pets.data.length && <p className="text-sm text-muted">등록된 아이가 없어요. 프로필 관리에서 등록해 주세요.</p>}
