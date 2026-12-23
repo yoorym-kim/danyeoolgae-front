@@ -58,7 +58,12 @@ async function refresh(): Promise<boolean> {
   }
 }
 
+const REFRESH_AHEAD_MS = 30_000
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  // 만료가 가까우면 먼저 재발급한다. 오래 열어 둔 화면이 15분마다 401을 받고 다시 보내지 않게 한다.
+  const { accessToken, expiresAt } = useAuthStore.getState()
+  if (accessToken && !path.startsWith('/auth/') && Date.now() > expiresAt - REFRESH_AHEAD_MS) await restoreSession()
   try {
     return await send<T>(path, init, useAuthStore.getState().accessToken)
   } catch (e) {
@@ -69,7 +74,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 }
 
-/** 앱 시작 시 저장된 리프레시 토큰으로 액세스 토큰을 복원한다. */
+/** 저장된 리프레시 토큰으로 액세스 토큰을 새로 받는다. 앱을 시작할 때와 만료가 가까울 때 쓴다. */
 export function restoreSession(): Promise<boolean> {
   refreshing ??= inTurn(refresh).finally(() => (refreshing = null))
   return refreshing

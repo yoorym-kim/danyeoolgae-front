@@ -13,7 +13,7 @@ import { useSessionStatus } from '../hooks/useSession'
 import { useUploadStore } from '../stores/uploadStore'
 import type { SessionStatus } from '../types/upload'
 import { fromKst, startedAtError, suggestStartedAt, toKst, toKstInput } from '../utils/kst'
-import { inProgress } from '../utils/report'
+import { inProgress, WAITING_NOTE } from '../utils/report'
 import { videoError } from '../utils/upload'
 import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
 import { readDuration } from '../utils/video'
@@ -177,6 +177,7 @@ function AnalysisStatus() {
         {(!data || data.status === 'PLANNED' || inProgress(data.status)) && !error && <PawTrail className="mb-2 h-12" />}
         {data ? statusText[data.status] : '상태를 확인하는 중…'}
       </p>
+      {data?.status === 'ENDED' && <p className="text-sm text-muted">{WAITING_NOTE}</p>}
       {data?.status === 'ANALYZING' && <ProgressBar label="분석 진행률" ratio={data.progress ?? 0} />}
       {error && <p role="alert" className="text-sm text-danger">상태를 불러오지 못했어요. {error.message}</p>}
       {sessionId !== null && (

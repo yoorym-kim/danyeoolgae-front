@@ -14,6 +14,8 @@ export const GRADES: Record<Grade, { symbol: string; label: string; className: s
 export const gradeOf = (grade: string | null | undefined) =>
   grade && Object.hasOwn(GRADES, grade) ? GRADES[grade as Grade] : null
 
+export const WAITING_NOTE = '차례가 되면 분석을 시작해요. 창을 닫아도 되고, 끝나면 앱 알림으로 알려 드려요.'
+
 export const STATUS_LABEL: Record<SessionStatus, string> = {
   PLANNED: '업로드 전',
   ACTIVE: '기록 중',
