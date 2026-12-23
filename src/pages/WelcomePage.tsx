@@ -56,7 +56,7 @@ function Done({ nickname, pets }: { nickname: string; pets: PetProfile[] }) {
   )
 }
 
-/** 가입 직후 한 번 거치는 화면: 반려견 → 닉네임 → 환영 인사 */
+/** 가입 직후 한 번 거치는 화면: 반려동물 → 닉네임 → 환영 인사 */
 export default function WelcomePage() {
   const me = useMe()
   const pets = usePets()
@@ -90,7 +90,7 @@ export default function WelcomePage() {
           <span className={`h-2 ${step === 'name' ? 'bg-grape' : 'bg-lavender'}`} />
         </div>
       </div>
-      <h1 ref={title} tabIndex={-1} className="title outline-none">{step === 'pet' ? '반려견을 소개해 주세요' : '어떻게 불러드릴까요?'}</h1>
+      <h1 ref={title} tabIndex={-1} className="title outline-none">{step === 'pet' ? '반려동물을 소개해 주세요' : '어떻게 불러드릴까요?'}</h1>
       <p className="text-muted">{step === 'pet' ? '한 마리 이상 등록하면 시작할 수 있어요.' : '홈 화면에서 이 이름으로 인사드릴게요.'}</p>
       {step === 'pet' ? (
         <PetStep pets={pets.data} onNext={() => setStep('name')} />
@@ -99,7 +99,7 @@ export default function WelcomePage() {
           <NicknameForm initial={me.data.nickname ?? ''} submitLabel="완료" onDone={() => setStep('done')} />
         </div>
       )}
-      {step === 'name' && <button type="button" onClick={() => setStep('pet')} className="back">‹ 반려견 입력으로 돌아가기</button>}
+      {step === 'name' && <button type="button" onClick={() => setStep('pet')} className="back">‹ 반려동물 입력으로 돌아가기</button>}
     </main>
   )
 }

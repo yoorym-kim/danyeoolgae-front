@@ -9,7 +9,7 @@ interface Props {
   onCancel?: () => void
 }
 
-/** 반려견 등록 폼. 등록 창과 처음 입력 화면에서 함께 쓴다. */
+/** 반려동물 등록 폼. 등록 창과 처음 입력 화면에서 함께 쓴다. */
 export default function RegisterPet({ onDone, onCancel }: Props) {
   const { mutate, isPending, error } = useCreatePet()
   return (

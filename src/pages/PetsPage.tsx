@@ -48,7 +48,7 @@ export default function PetsPage() {
       </ul>
 
       {adding && (
-        <Modal title="반려견 등록" onClose={() => setAdding(false)}>
+        <Modal title="반려동물 등록" onClose={() => setAdding(false)}>
           <RegisterPet
             onCancel={() => setAdding(false)}
             onDone={(pet, photoSaved) => {

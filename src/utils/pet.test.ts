@@ -3,7 +3,7 @@ import { breedLook, petErrors, petIntro, petName, petRows, petValues, toPetForm 
 
 const pets = [{ petId: 1, name: '보리' }]
 
-describe('N008 E001 반려견 이름 찾기', () => {
+describe('N008 E001 반려동물 이름 찾기', () => {
   it('petId가 같은 아이의 이름을 돌려준다', () => {
     expect(petName(pets, 1)).toBe('보리')
   })

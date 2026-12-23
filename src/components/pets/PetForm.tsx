@@ -16,7 +16,7 @@ interface Props {
   onCancel?: () => void
 }
 
-/** 반려견 등록과 수정이 함께 쓰는 입력 폼. */
+/** 반려동물 등록과 수정이 함께 쓰는 입력 폼. */
 export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel, isPending, error, note, onSubmit, onCancel }: Props) {
   const [form, setForm] = useState(initial)
   const [photo, setPhoto] = useState<PhotoChange>()
