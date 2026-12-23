@@ -54,7 +54,7 @@ function UploadForm() {
   if (!pets.data?.length) {
     return (
       <p className="mt-4 text-muted">
-        먼저 <Link to={ROUTES.pets} className="link">우리 아이를 등록</Link>해 주세요.
+        먼저 <Link to={ROUTES.pets} className="link">반려동물을 등록</Link>해 주세요.
       </p>
     )
   }

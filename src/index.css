@@ -53,15 +53,6 @@
   71%, 85% { opacity: 0.4; }
   86%, 100% { opacity: 0; }
 }
-@keyframes float {
-  0% { transform: none; opacity: 1; }
-  40% { transform: translateY(-2px); opacity: 1; }
-  80% { transform: translateY(-3px); opacity: 0; }
-}
-@keyframes wag {
-  0% { transform: none; }
-  50% { transform: translate(1px, 1px); }
-}
 
 @layer base {
   body:has(> #root > .on-lavender) {
@@ -154,6 +145,10 @@
   }
   .heading {
     @apply text-lg font-bold;
+  }
+  /* 흰 상자 바로 위에 두는 묶음 제목 */
+  .section-title {
+    @apply flex items-center gap-2.5 text-xl font-bold;
   }
   /* 이름처럼 눈에 띄어야 하는 말에 긋는 노란 형광펜 */
   .mark {
@@ -275,6 +270,35 @@
     --px: 4px;
     --fill: var(--color-ivory);
     max-height: calc(100dvh - 2rem);
+  }
+  /* 그래프에서 색에 더해 무늬로도 구분한다. */
+  .fill-stripes {
+    background: repeating-linear-gradient(135deg, var(--color-peach) 0 4px, #e0745a 4px 8px);
+  }
+  .fill-dots {
+    background: var(--color-butter) radial-gradient(#b98500 1.5px, transparent 2px) 0 0 / 8px 8px;
+  }
+  /* 편안함(왼쪽)에서 불안(오른쪽)까지의 눈금 */
+  .mood-scale {
+    background: linear-gradient(90deg, var(--color-mint) 0 33.3%, var(--color-butter-soft) 33.3% 66.6%, var(--color-peach) 66.6%);
+  }
+  /* 스프링을 끼운 공책. 줄 간격은 항목 높이와 같다. */
+  .notepad {
+    @apply pixel-box relative px-5 pt-9 pb-4 pl-13;
+    --px: 3px;
+    --fill: #fffdf4;
+    --frame: #cbb58a;
+    --drop: #e9dcc0;
+    background-image:
+      linear-gradient(90deg, transparent 2.35rem, #ffb8b8 2.35rem calc(2.35rem + 2px), transparent 0),
+      repeating-linear-gradient(transparent 0 calc(3.5rem - 2px), #dbe6f5 calc(3.5rem - 2px) 3.5rem);
+    background-position: 0 0, 0 2.25rem;
+    background-repeat: no-repeat;
+    &::before {
+      content: "";
+      @apply absolute inset-x-5 -top-3 h-7;
+      background: repeating-linear-gradient(90deg, var(--color-edge) 0 5px, transparent 5px 22px);
+    }
   }
   /* 막대는 칸이 이어진 게이지로 그린다. */
   .bar {

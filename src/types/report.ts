@@ -28,4 +28,5 @@ export type ProgressUnit = 'WEEK' | 'DAY'
 export type SessionEvidence = Schemas['SessionEvidence']
 export type EvidenceMoment = Schemas['EvidenceMoment']
 export type EvidenceReason = EvidenceMoment['reasons'][number]
+export type TimelineSpan = Schemas['TimelineSpan']
 export type PreviousSession = NonNullable<Comparison['previous']>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { breedLook, familyGreeting, petErrors, petIntro, petName, petRows, petValues, toCreate, toPetForm } from './pet'
+import { breedLook, familyGreeting, petErrors, petIntro, petName, petRows, petValues, toCreate, toPetForm, insightRows } from './pet'
 
 const pets = [{ petId: 1, name: '보리' }]
 
@@ -78,4 +78,11 @@ describe('P001 C001 프로필 카드와 품종 얼굴', () => {
     expect(breedLook('비글').ears).toBe('down')
     expect(breedLook('처음 듣는 견종')).toEqual(breedLook(null))
   })
+})
+
+it('최근 외출 요약을 말로 옮기고 모르는 값은 뺀다', () => {
+  const base = { petId: 1, sessions: 5, stableRatio: 0.8, avgCalmAfterSec: 1090, favoriteZone: '러그' }
+  expect(insightRows(base).map((r) => r.text)).toEqual(['대체로 편안하게 기다려요', '평균 18분 뒤 안정돼요', '가장 오래 머문 곳은 러그'])
+  // 기록이 적으면 성향을 단정하지 않는다
+  expect(insightRows({ ...base, sessions: 2, avgCalmAfterSec: null, favoriteZone: null }).map((r) => r.text)).toEqual(['아직 알아가는 중이에요'])
 })

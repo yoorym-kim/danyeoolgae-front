@@ -71,7 +71,7 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
         <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto p-6 text-center">
           <p className="text-lg"><strong className="mark">{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
           <div className="flex flex-wrap justify-center gap-2">{drafts.map((d) => <PetTag key={d.key} pet={face(d)} large />)}</div>
-          {!save.data?.photosSaved && <p role="status" className="text-sm text-muted">사진 일부는 올리지 못했어요. 우리 아이 관리에서 다시 넣어 주세요.</p>}
+          {!save.data?.photosSaved && <p role="status" className="text-sm text-muted">사진 일부는 올리지 못했어요. 반려동물 프로필에서 다시 넣어 주세요.</p>}
         </div>
         <div className="border-t-2 border-dashed border-line p-5"><Link to={ROUTES.home} replace className="btn w-full">시작하기</Link></div>
       </WelcomeLayout>
