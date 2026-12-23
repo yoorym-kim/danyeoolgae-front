@@ -222,17 +222,27 @@
     @apply file:mr-3 file:border-0 file:bg-lavender file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-ink;
     --frame: var(--color-edge);
   }
-  .field[aria-invalid="true"] {
+  .field[aria-invalid="true"]:not(:focus) {
     --frame: var(--color-danger);
   }
+  /* 입력 중인 칸은 바깥 검은 선 대신 칸의 테두리 색을 바꾼다. 고대비 모드에서는 투명한 선이 보이게 바뀐다. */
+  .field:focus {
+    outline-color: transparent;
+    --frame: var(--color-grape);
+  }
   /* 라벤더 바탕에서는 칸이 묻히지 않게 점 테두리를 두 줄로 둔다. */
-  .on-lavender .field {
+  .on-lavender .field:not(.card *) {
     @apply border-2 border-edge;
     --px: 3px;
     --fill: #f3eeff;
     --frame: var(--color-ink);
   }
-  .on-lavender .field[aria-invalid="true"] {
+  .on-lavender .field:focus:not(.card *) {
+    @apply border-grape;
+    --fill: #fff;
+    --frame: #fff;
+  }
+  .on-lavender .field[aria-invalid="true"]:not(:focus, .card *) {
     --frame: var(--color-danger);
   }
   /* 브라우저 자동 완성이 칸을 다른 색으로 덮지 않게 한다. */

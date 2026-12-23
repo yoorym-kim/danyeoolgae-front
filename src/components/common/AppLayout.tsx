@@ -12,8 +12,7 @@ import Logo from './Logo'
 // 현재 위치는 색만이 아니라 굵은 글자와 채운 배경으로도 표시한다.
 const link =
   'group flex min-h-16 flex-col items-center justify-center gap-0.5 whitespace-nowrap text-xs font-medium text-muted aria-[current]:font-bold aria-[current]:text-ink lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-5 lg:text-base lg:pixel-clip lg:hover:bg-lavender-soft lg:aria-[current]:bg-lavender'
-const pill = 'flex h-8 w-14 items-center justify-center pixel-clip group-aria-[current]:bg-lavender lg:h-auto lg:w-auto lg:group-aria-[current]:bg-transparent'
-const uploadPill = 'flex h-8 w-14 items-center justify-center pixel-clip bg-butter text-ink lg:h-auto lg:w-auto lg:bg-transparent lg:text-inherit'
+const pill = 'flex h-8 w-14 items-center justify-center pixel-clip group-hover:bg-lavender-soft group-aria-[current]:bg-lavender lg:h-auto lg:w-auto lg:group-hover:bg-transparent lg:group-aria-[current]:bg-transparent'
 
 /** 로그인 후 화면의 공통 헤더와 메뉴. 메뉴는 좁으면 아래, 1024px부터 왼쪽에 둔다. */
 export default function AppLayout() {
@@ -59,7 +58,7 @@ export default function AppLayout() {
           {NAV.map((tab) => (
             <li key={tab.to} className={tab.to === ROUTES.more ? 'flex-1 lg:hidden' : 'flex-1'}>
               <Link to={tab.to} onClick={guard} aria-current={navCurrent(tab, pathname)} className={link}>
-                <span className={tab.to === ROUTES.upload ? uploadPill : pill}>
+                <span className={pill}>
                   <Icon name={tab.icon} />
                 </span>
                 {tab.label}
