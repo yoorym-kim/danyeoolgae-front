@@ -1,4 +1,4 @@
-import type { PetProfile } from '../types/pet'
+import type { CreatePetRequest, PetProfile } from '../types/pet'
 import { toKst } from './kst'
 
 export const petOf = <T extends Partial<PetProfile>>(pets: T[] | undefined, petId: number | null | undefined) =>
@@ -14,38 +14,63 @@ export interface PetFormValues {
   weightKg: string
   /** null은 입력 안 함 */
   neutered: boolean | null
+  /** 빈 글자는 아직 고르지 않음 */
+  sex: '' | 'MALE' | 'FEMALE'
 }
 
-export const toPetForm = ({ name, breed, birthDate, weightKg, neutered }: Partial<PetProfile>): PetFormValues => ({
+export const EMPTY_PET: PetFormValues = { name: '', breed: '', birthDate: '', weightKg: '', neutered: false, sex: '' }
+
+export const SEXES = [{ value: 'MALE', label: '수컷' }, { value: 'FEMALE', label: '암컷' }] as const
+
+export const toPetForm = ({ name, breed, birthDate, weightKg, neutered, sex }: Partial<PetProfile>): PetFormValues => ({
   name: name ?? '',
   breed: breed ?? '',
   birthDate: birthDate ?? '',
   weightKg: weightKg == null ? '' : String(weightKg),
   neutered: neutered ?? null,
+  sex: sex ?? '',
 })
 
-export function petErrors({ name, breed, weightKg }: PetFormValues) {
+/** 백엔드 규칙과 같다. 띄어쓰기는 받고 기호와 이모지는 받지 않는다. */
+const NAME_PATTERN = /^[가-힣a-zA-Z0-9 ]+$/
+
+/** savedName은 지금 저장된 이름. 글자 규칙이 생기기 전에 지었어도 그대로 두면 받는다. */
+export function petErrors({ name, breed, weightKg, sex }: PetFormValues, savedName = '') {
   const weight = weightKg ? Number(weightKg) : undefined
   return {
-    name: name.trim() && name.length <= 20 ? '' : '이름을 1~20자로 입력해 주세요',
+    name: !name.trim() || name.length > 20 ? '이름을 1~20자로 입력해 주세요' : name !== savedName && !NAME_PATTERN.test(name) ? '이름은 한글, 영문, 숫자로만 지어 주세요' : '',
+    sex: sex ? '' : '성별을 골라 주세요',
     breed: breed.trim().length <= 50 ? '' : '견종은 50자까지 입력해 주세요',
     weightKg: weight === undefined || (weight >= 0.1 && weight <= 100) ? '' : '몸무게는 0.1~100kg 사이로 입력해 주세요',
   }
 }
 
 /** 저장할 값. 비운 선택 값은 null이다. */
-export const petValues = ({ name, breed, birthDate, weightKg, neutered }: PetFormValues) => ({
+export const petValues = ({ name, breed, birthDate, weightKg, neutered, sex }: PetFormValues) => ({
   name: name.trim(),
   breed: breed.trim() || null,
   birthDate: birthDate || null,
   weightKg: weightKg ? Number(weightKg) : null,
   neutered,
+  sex: sex || null,
 })
 
-export function petRows({ breed, birthDate, weightKg, neutered }: Partial<PetProfile>) {
+/** 등록 API는 비운 값을 보내지 않는다. */
+export const toCreate = ({ name, breed, birthDate, weightKg, neutered, sex }: ReturnType<typeof petValues>): CreatePetRequest => ({
+  name,
+  species: 'DOG',
+  breed: breed ?? undefined,
+  birthDate: birthDate ?? undefined,
+  weightKg: weightKg ?? undefined,
+  neutered: neutered ?? false,
+  sex: sex ?? undefined,
+})
+
+export function petRows({ breed, birthDate, weightKg, neutered, sex }: Partial<PetProfile>) {
   const none = '입력 안 함'
   return [
     { label: '견종', value: breed || none },
+    { label: '성별', value: SEXES.find((s) => s.value === sex)?.label ?? none },
     { label: '생일', value: birthDate || none },
     { label: '몸무게', value: weightKg == null ? none : `${weightKg}kg` },
     { label: '중성화', value: neutered == null ? none : neutered ? '했어요' : '안 했어요' },
@@ -60,6 +85,14 @@ const fullYears = (birthDate: string, today: string) =>
 export const petIntro = ({ breed, birthDate, ageYears, weightKg }: Partial<PetProfile>, today = toKst(Date.now()).slice(0, 10)) => {
   const age = birthDate ? fullYears(birthDate, today) : ageYears
   return [breed, age == null ? null : age < 1 ? '1살 미만' : `${age}살`, weightKg == null ? null : `${weightKg}kg`].filter(Boolean).join(' · ')
+}
+
+/** 처음 등록을 마친 가족에게 건네는 짧은 인사 */
+export function familyGreeting(pets: { name: string; species?: string }[]) {
+  if (pets.length < 2) return pets.length ? `반가워요, ${pets[0].name}!` : ''
+  const cats = pets.filter((p) => p.species === 'CAT').length
+  if (!cats) return '다견 가정이네요! 모두 반가워요.'
+  return cats === pets.length ? '다묘 가정이네요! 모두 반가워요.' : '강아지와 고양이가 함께 사는 집이네요! 모두 반가워요.'
 }
 
 /** 견종을 고르기 쉽게 보여 주는 목록. 다른 견종도 직접 적을 수 있다. */

@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/common/AppLayout'
+import GuestRoute from './components/common/GuestRoute'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import OnboardingGate from './components/onboarding/OnboardingGate'
 import { ROUTES } from './constants'
@@ -26,9 +27,11 @@ import ZonesPage from './pages/ZonesPage'
 export default function App() {
   return (
     <Routes>
-      <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route element={<GuestRoute />}>
+        <Route path={ROUTES.login} element={<LoginPage />} />
+        <Route path={ROUTES.signup} element={<SignupPage />} />
+      </Route>
       <Route path={ROUTES.kakaoLogin} element={<KakaoLoginPage />} />
-      <Route path={ROUTES.signup} element={<SignupPage />} />
       <Route path={ROUTES.share} element={<SharedPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path={ROUTES.welcome} element={<WelcomePage />} />

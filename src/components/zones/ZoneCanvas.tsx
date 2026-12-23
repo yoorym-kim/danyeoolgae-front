@@ -5,7 +5,8 @@ interface Props {
   background?: string
   zones: ZoneDraft[]
   points: Point[]
-  onAddPoint: (point: Point) => void
+  /** 없으면 보여 주기만 한다 */
+  onAddPoint?: (point: Point) => void
 }
 
 const toSvg = (points: Point[]) => points.map((p) => p.join(',')).join(' ')
@@ -28,10 +29,10 @@ export default function ZoneCanvas({ background, zones, points, onAddPoint }: Pr
         viewBox="0 0 1 1"
         preserveAspectRatio="none"
         role="img"
-        aria-label="구역 그리기 영역"
-        className={`absolute inset-0 h-full w-full ${background ? 'cursor-crosshair touch-manipulation' : ''}`}
+        aria-label={onAddPoint ? '구역 그리기 영역' : '지정한 구역'}
+        className={`absolute inset-0 h-full w-full ${background && onAddPoint ? 'cursor-crosshair touch-manipulation' : ''}`}
         onClick={(e) => {
-          if (background) onAddPoint(toNormalized(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect()))
+          if (background) onAddPoint?.(toNormalized(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect()))
         }}
       >
         {zones.map((z) => (

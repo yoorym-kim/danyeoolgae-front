@@ -1,58 +1,164 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
-import Logo from '../components/common/Logo'
-import WaitingPets from '../components/common/WaitingPets'
-import NicknameForm from '../components/onboarding/NicknameForm'
-import PetTag from '../components/pets/PetTag'
-import RegisterPet from '../components/pets/RegisterPet'
-import { ROUTES } from '../constants'
-import { useConfirmedLogout } from '../hooks/useConfirmedLogout'
-import { useMe } from '../hooks/useMe'
-import { usePets } from '../hooks/usePets'
-import type { PetProfile } from '../types/pet'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import Icon from '../components/common/Icon'
 import Loading from '../components/common/Loading'
+import Modal from '../components/common/Modal'
+import NicknameForm from '../components/onboarding/NicknameForm'
+import WelcomeLayout from '../components/onboarding/WelcomeLayout'
+import PetAvatar from '../components/pets/PetAvatar'
+import PetForm from '../components/pets/PetForm'
+import PetTag from '../components/pets/PetTag'
+import { ROUTES } from '../constants'
+import { useMe } from '../hooks/useMe'
+import { useOnboarding, type PetDraft } from '../hooks/useOnboarding'
+import { usePets } from '../hooks/usePets'
+import type { PetFace, PetProfile } from '../types/pet'
+import { EMPTY_PET, familyGreeting, petIntro, petValues, toPetForm } from '../utils/pet'
 
-type Step = 'pet' | 'name' | 'done'
+/** 화면마다 방문 기록을 남겨 뒤로 가기가 앞 단계로 간다. */
+type Step = { step: 'pet'; edit?: string } | { step: 'list' | 'name' | 'done' }
 
-function PetStep({ pets, onNext }: { pets: PetProfile[]; onNext: () => void }) {
-  const [adding, setAdding] = useState(false)
-  const [notice, setNotice] = useState('')
-  if (!pets.length || adding) {
-    return (
-      <div className="card p-5">
-        <RegisterPet
-          key={pets.length}
-          onDone={(_, photoSaved) => {
-            setAdding(false)
-            setNotice(photoSaved ? '' : '사진은 올리지 못했어요. 나중에 우리 아이 관리에서 다시 넣어 주세요.')
-          }}
-          onCancel={pets.length ? () => setAdding(false) : undefined}
-        />
-      </div>
-    )
-  }
+const face = (d: PetDraft): PetFace => ({ name: d.form.name, breed: d.form.breed, photoUrl: d.photoUrl })
+const fromServer = (p: PetProfile): PetDraft => ({ key: String(p.petId), form: toPetForm(p), photo: undefined, photoUrl: p.photoUrl, petId: p.petId })
+
+function DraftCard({ draft, onEdit, onRemove }: { draft: PetDraft; onEdit: () => void; onRemove: () => void }) {
   return (
-    <div className="card space-y-5 p-5">
-      <p className="font-semibold">등록한 아이</p>
-      <div className="flex flex-wrap gap-2">{pets.map((p) => <PetTag key={p.petId} pet={p} large />)}</div>
-      {notice && <p role="status" className="text-sm text-muted">{notice}</p>}
-      <div className="flex flex-col gap-5 sm:flex-row-reverse">
-        <button type="button" onClick={onNext} className="btn flex-1">다음</button>
-        <button type="button" onClick={() => setAdding(true)} className="btn-line flex-1">아이 더 등록하기</button>
+    <article className="card">
+      <PetAvatar pet={face(draft)} className="aspect-square w-full" />
+      <div className="space-y-1 px-3 py-4">
+        <h2 className="text-lg font-bold break-all">{draft.form.name}</h2>
+        <p className="text-sm text-muted">{petIntro(petValues(draft.form)) || '강아지'}</p>
       </div>
-    </div>
+      <div className="flex gap-3 px-3 pb-4">
+        <button type="button" onClick={onEdit} className="btn-small flex-1 px-2 whitespace-nowrap"><Icon name="edit" className="mr-1.5 hidden size-4.5 sm:block" />수정<span className="sr-only">: {draft.form.name}</span></button>
+        <button type="button" onClick={onRemove} className="btn-small flex-1 px-2 whitespace-nowrap text-danger"><Icon name="trash" className="mr-1.5 hidden size-4.5 sm:block" />삭제<span className="sr-only">: {draft.form.name}</span></button>
+      </div>
+    </article>
   )
 }
 
-function Done({ nickname, pets }: { nickname: string; pets: PetProfile[] }) {
+/** 입력은 이 안에만 두고 마지막에 한 번에 저장한다. 중간에 나가면 처음부터 다시 한다. */
+function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetProfile[]; onboarded: boolean }) {
+  // 이미 마친 사용자가 주소로 들어온 경우. 이 화면에서 마치면 환영 인사까지 보여 준다.
+  const [already] = useState(onboarded)
+  const navigate = useNavigate()
+  const state = useLocation().state as Step | null
+  const [drafts, setDrafts] = useState(() => saved.map(fromServer))
+  const [removing, setRemoving] = useState<PetDraft>()
+  const save = useOnboarding()
+  const title = useRef<HTMLHeadingElement>(null)
+  const urls = useRef<string[]>([])
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), [])
+
+  // 새로고침하면 방문 기록만 남고 입력은 사라지므로 처음 단계로 돌린다.
+  const first: Step = drafts.length ? { step: 'list' } : { step: 'pet' }
+  const now: Step = !state?.step || (!drafts.length && state.step !== 'pet') || (state.step === 'done' && !save.isSuccess) ? first : state
+  const go = (next: Step, replace = false) => navigate(ROUTES.welcome, { state: next, replace })
+
+  const edit = now.step === 'pet' ? now.edit : undefined
+  // 단계가 바뀌면 화면 낭독기가 새 제목부터 읽게 한다.
+  const moved = useRef(false)
+  useEffect(() => {
+    if (moved.current) title.current?.focus()
+    moved.current = true
+  }, [now.step, edit])
+
+  if (already) return <Navigate to={ROUTES.home} replace />
+
+  if (now.step === 'done') {
+    return (
+      <WelcomeLayout title="환영합니다!" titleRef={title}>
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto p-6 text-center">
+          <p className="text-lg"><strong className="mark">{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
+          <div className="flex flex-wrap justify-center gap-2">{drafts.map((d) => <PetTag key={d.key} pet={face(d)} large />)}</div>
+          {!save.data?.photosSaved && <p role="status" className="text-sm text-muted">사진 일부는 올리지 못했어요. 우리 아이 관리에서 다시 넣어 주세요.</p>}
+        </div>
+        <div className="border-t-2 border-dashed border-line p-5"><Link to={ROUTES.home} replace className="btn w-full">시작하기</Link></div>
+      </WelcomeLayout>
+    )
+  }
+
+  if (now.step === 'pet') {
+    const editing = drafts.find((d) => d.key === edit)
+    return (
+      <WelcomeLayout
+        step={1}
+        title={editing ? `${editing.form.name} 정보 수정` : '반려동물을 소개해 주세요'}
+        titleRef={title}
+        lead={!editing && drafts.length > 0 && <div aria-label="지금까지 입력한 아이" className="flex flex-wrap gap-2 lg:justify-center">{drafts.map((d) => <PetTag key={d.key} pet={face(d)} />)}</div>}
+      >
+        <PetForm
+          key={edit ?? drafts.length}
+          fill
+          initial={editing?.form ?? EMPTY_PET}
+          photoUrl={editing?.photoUrl}
+          submitLabel={editing ? '저장하기' : '다음'}
+          onCancel={drafts.length ? () => navigate(-1) : undefined}
+          onSubmit={(values, photo) => {
+            let photoUrl = photo === undefined ? editing?.photoUrl : null
+            if (photo) urls.current.push((photoUrl = URL.createObjectURL(photo)))
+            const next: PetDraft = {
+              ...editing,
+              key: editing?.key ?? crypto.randomUUID(),
+              form: toPetForm(values),
+              // 아직 저장하지 않은 아이는 지울 사진도 없다.
+              photo: photo === undefined ? editing?.photo : (photo ?? (editing?.petId ? null : undefined)),
+              photoUrl,
+            }
+            setDrafts(editing ? drafts.map((d) => (d.key === editing.key ? next : d)) : [...drafts, next])
+            go({ step: 'list' }, true)
+          }}
+        />
+      </WelcomeLayout>
+    )
+  }
+
+  if (now.step === 'name') {
+    return (
+      <WelcomeLayout step={2} title="어떻게 불러드릴까요?" titleRef={title} lead="홈 화면에서 이 이름으로 인사드릴게요.">
+        <div className="flex flex-1 flex-col justify-center overflow-y-auto p-5 lg:p-7">
+          <NicknameForm
+            initial={nickname}
+            submitLabel="완료"
+            isPending={save.isPending}
+            error={save.error?.message}
+            onSubmit={(name) =>
+              save.mutate(
+                {
+                  drafts,
+                  removed: saved.filter((p) => !drafts.some((d) => d.petId === p.petId)),
+                  nickname: name,
+                  onSaved: (key, petId) => setDrafts((prev) => prev.map((d) => (d.key === key ? { ...d, petId } : d))),
+                },
+                { onSuccess: () => go({ step: 'done' }, true) },
+              )
+            }
+          />
+        </div>
+        <div className="px-5 pb-5"><button type="button" onClick={() => go({ step: 'list' }, true)} disabled={save.isPending} className="back">‹ 반려동물 입력으로 돌아가기</button></div>
+      </WelcomeLayout>
+    )
+  }
+
   return (
-    <main className="on-lavender flex min-h-dvh flex-col items-center justify-center gap-6 px-6 py-10 text-center">
-      <WaitingPets className="w-full max-w-80 lg:max-w-md" />
-      <h1 className="font-display text-4xl lg:text-5xl">환영합니다!</h1>
-      <p className="text-lg"><strong className="mark">{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
-      <div className="flex flex-wrap justify-center gap-2">{pets.map((p) => <PetTag key={p.petId} pet={p} large />)}</div>
-      <Link to={ROUTES.home} replace className="btn w-full max-w-xs">시작하기</Link>
-    </main>
+    <WelcomeLayout step={1} title="함께 사는 아이들" titleRef={title} lead={familyGreeting(drafts.map((d) => d.form))}>
+      <ul className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-5 grid-cols-2 lg:p-7">
+        {drafts.map((d) => <li key={d.key}><DraftCard draft={d} onEdit={() => go({ step: 'pet', edit: d.key })} onRemove={() => setRemoving(d)} /></li>)}
+      </ul>
+      <div className="flex flex-row-reverse gap-5 border-t-2 border-dashed border-line p-5">
+        <button type="button" onClick={() => go({ step: 'name' })} className="btn flex-1">다음</button>
+        <button type="button" onClick={() => go({ step: 'pet' })} className="btn-line flex-1 px-3">아이 더 등록하기</button>
+      </div>
+      {removing && (
+        <Modal title="이 아이를 지울까요?" onClose={() => setRemoving(undefined)}>
+          <PetTag pet={face(removing)} large />
+          <div className="flex gap-4">
+            <button type="button" onClick={() => setRemoving(undefined)} className="btn-line flex-1">취소</button>
+            <button type="button" onClick={() => { setDrafts(drafts.filter((d) => d !== removing)); setRemoving(undefined) }} className="btn-danger flex-1">삭제하기</button>
+          </div>
+        </Modal>
+      )}
+    </WelcomeLayout>
   )
 }
 
@@ -60,46 +166,7 @@ function Done({ nickname, pets }: { nickname: string; pets: PetProfile[] }) {
 export default function WelcomePage() {
   const me = useMe()
   const pets = usePets()
-  const logout = useConfirmedLogout()
-  const [chosen, setStep] = useState<Step>()
-  const title = useRef<HTMLHeadingElement>(null)
-
-  // 단계가 바뀌면 화면 낭독기가 새 제목부터 읽게 한다.
-  useEffect(() => {
-    if (chosen) title.current?.focus()
-  }, [chosen])
-
+  if (me.data && pets.data) return <Welcome nickname={me.data.nickname ?? ''} saved={pets.data} onboarded={me.data.onboarded} />
   const error = me.error ?? pets.error
-  if (error) return <p role="alert" className="p-6 text-danger">{error.message}</p>
-  if (!me.data || !pets.data) return <Loading className="p-6" />
-  if (chosen === 'done') return <Done nickname={me.data.nickname ?? ''} pets={pets.data} />
-  // 이미 마친 사용자가 주소로 들어온 경우
-  if (!chosen && me.data.onboarded) return <Navigate to={ROUTES.home} replace />
-  const step = chosen ?? 'pet'
-
-  return (
-    <main className="mx-auto max-w-md space-y-5 p-6 lg:max-w-lg">
-      <div className="flex items-center justify-between">
-        <Logo />
-        <button type="button" onClick={logout} className="btn-small">로그아웃</button>
-      </div>
-      <div className="space-y-2">
-        <p className="text-sm font-semibold text-muted">{step === 'pet' ? 1 : 2} / 2</p>
-        <div aria-hidden="true" className="grid grid-cols-2 gap-2">
-          <span className="h-2 bg-grape" />
-          <span className={`h-2 ${step === 'name' ? 'bg-grape' : 'bg-lavender'}`} />
-        </div>
-      </div>
-      <h1 ref={title} tabIndex={-1} className="title outline-none">{step === 'pet' ? '반려동물을 소개해 주세요' : '어떻게 불러드릴까요?'}</h1>
-      <p className="text-muted">{step === 'pet' ? '한 마리 이상 등록하면 시작할 수 있어요.' : '홈 화면에서 이 이름으로 인사드릴게요.'}</p>
-      {step === 'pet' ? (
-        <PetStep pets={pets.data} onNext={() => setStep('name')} />
-      ) : (
-        <div className="card space-y-3 p-5">
-          <NicknameForm initial={me.data.nickname ?? ''} submitLabel="완료" onDone={() => setStep('done')} />
-        </div>
-      )}
-      {step === 'name' && <button type="button" onClick={() => setStep('pet')} className="back">‹ 반려동물 입력으로 돌아가기</button>}
-    </main>
-  )
+  return error ? <p role="alert" className="p-6 text-danger">{error.message}</p> : <Loading className="p-6" />
 }

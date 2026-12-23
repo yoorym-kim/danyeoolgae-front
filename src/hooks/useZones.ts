@@ -3,8 +3,8 @@ import { getZones, putZones } from '../lib/api/scenes'
 import type { ZoneInput } from '../types/zone'
 
 // 편집기는 처음 받은 값으로 시작하므로, 이전에 받아 둔 값을 다시 쓰지 않는다(gcTime 0).
-export const useZones = (sceneId: number) =>
-  useQuery({ queryKey: ['zones', sceneId], queryFn: () => getZones(sceneId), gcTime: 0 })
+export const useZones = (sceneId: number | undefined) =>
+  useQuery({ queryKey: ['zones', sceneId], queryFn: () => getZones(sceneId!), gcTime: 0, enabled: sceneId !== undefined })
 
 export function useSaveZones(sceneId: number) {
   const qc = useQueryClient()

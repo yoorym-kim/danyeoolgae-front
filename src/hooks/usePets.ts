@@ -18,7 +18,7 @@ export const usePet = (petId: number) =>
 export type PhotoChange = Blob | null | undefined
 
 /** 정보는 이미 저장됐으므로 사진만 실패해도 전체를 실패로 돌리지 않는다. */
-async function savePhoto(petId: number, photo: PhotoChange) {
+export async function savePhoto(petId: number, photo: PhotoChange) {
   if (photo === undefined) return true
   try {
     await (photo ? putPetPhoto(petId, photo) : deletePetPhoto(petId))
