@@ -4,19 +4,23 @@ import LiveMode from '../components/common/LiveMode'
 import ProgressBar from '../components/common/ProgressBar'
 import SceneSelect from '../components/common/SceneSelect'
 import PawTrail from '../components/common/PawTrail'
+import UploadZones from '../components/zones/UploadZones'
 import TextField from '../components/common/TextField'
 import PetTag from '../components/pets/PetTag'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
 import { useScenes } from '../hooks/useScenes'
+import { useZones } from '../hooks/useZones'
 import { useSessionStatus } from '../hooks/useSession'
 import { useUploadStore } from '../stores/uploadStore'
 import type { SessionStatus } from '../types/upload'
+import type { ZoneDraft } from '../types/zone'
 import { fromKst, startedAtError, suggestStartedAt, toKst, toKstInput } from '../utils/kst'
 import { inProgress, WAITING_NOTE } from '../utils/report'
 import { videoError } from '../utils/upload'
 import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
-import { readDuration } from '../utils/video'
+import { captureFrame, readDuration } from '../utils/video'
+import { toDraft, toInput, zoneNameError } from '../utils/zones'
 import Loading from '../components/common/Loading'
 
 const primary = 'btn w-full'
@@ -31,10 +35,18 @@ function UploadForm() {
   const [sceneId, setSceneId] = useState<number>()
   const [file, setFile] = useState<File>()
   const [startedAt, setStartedAt] = useState('')
+  const [frame, setFrame] = useState<string | null>()
+  /** 이 화면에서 고친 구역. 고치지 않았으면 장면에 남아 있는 지난번 구역을 쓴다 */
+  const [ownZones, setOwnZones] = useState<ZoneDraft[]>()
+  const [drawing, setDrawing] = useState(false)
   const [estimated, setEstimated] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   // 길이를 읽는 동안 다른 파일을 고르거나 직접 입력하면 늦게 온 제안을 버린다.
   const suggestion = useRef(0)
+  const picking = useRef(0)
+
+  const selectedScene = sceneId ?? scenes.data?.[0]?.sceneId
+  const saved = useZones(selectedScene)
 
   if (pets.isLoading || scenes.isLoading) return <Loading className="mt-4" />
   const loadError = pets.error ?? scenes.error
@@ -49,16 +61,23 @@ function UploadForm() {
 
   // 반려동물·장면이 하나뿐이면 미리 골라 둔다.
   const selectedPets = petIds.length ? petIds : pets.data.length === 1 ? [pets.data[0].petId!] : []
-  const selectedScene = sceneId ?? scenes.data?.[0]?.sceneId
+  const zones = ownZones ?? (selectedScene === undefined ? [] : saved.data?.map(toDraft))
+  const zonesReady = !!zones && !drawing && frame !== undefined && !zones.some((z) => zoneNameError(z.name))
   const fileError = file ? videoError(file) : ''
+  const missing = !selectedPets.length ? '영상에 나오는 아이를 골라 주세요.' : !selectedScene ? '촬영한 장면을 골라 주세요.' : !file ? '' : drawing ? '그리던 구역을 추가하거나 취소해 주세요.' : ''
   const timeError = startedAt ? startedAtError(startedAt, now) : ''
 
   const pickFile = async (picked: File | undefined) => {
     const request = ++suggestion.current
+    const pick = ++picking.current
     setFile(picked)
+    setFrame(undefined)
+    setOwnZones(undefined)
+    setDrawing(false)
     setStartedAt('')
     setEstimated(false)
     if (!picked || videoError(picked)) return
+    void captureFrame(picked).then((f) => pick === picking.current && setFrame(f))
     const duration = await readDuration(picked)
     if (request !== suggestion.current) return
     setNow(Date.now())
@@ -68,9 +87,9 @@ function UploadForm() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!file || fileError || !selectedScene || !selectedPets.length) return
+    if (!file || fileError || !selectedScene || !selectedPets.length || !zonesReady) return
     if (startedAtError(startedAt, Date.now())) return setNow(Date.now())
-    begin({ file, sceneId: selectedScene, petIds: selectedPets, startedAt: toKst(fromKst(startedAt)) })
+    begin({ file, sceneId: selectedScene, petIds: selectedPets, startedAt: toKst(fromKst(startedAt)), zones: zones.map(toInput) })
   }
 
   return (
@@ -93,7 +112,7 @@ function UploadForm() {
         ))}
       </fieldset>
 
-      <SceneSelect label="촬영한 장면" scenes={scenes.data ?? []} value={selectedScene} onChange={setSceneId} />
+      <SceneSelect label="촬영한 장면" scenes={scenes.data ?? []} value={selectedScene} onChange={(id) => { setSceneId(id); if (selectedScene !== undefined) setOwnZones(undefined) }} />
 
       <TextField
         label="영상 파일"
@@ -104,6 +123,14 @@ function UploadForm() {
         error={fileError}
         onChange={(e) => void pickFile(e.target.files?.[0])}
       />
+
+      {file && !fileError && (
+        saved.error ? (
+          <p role="alert" className="text-sm text-danger">구역을 불러오지 못했어요. {saved.error.message}</p>
+        ) : zones && (
+          <UploadZones key={`${file.name}-${file.lastModified}`} frame={frame} zones={zones} reused={!ownZones} onChange={setOwnZones} onDrawingChange={setDrawing} />
+        )
+      )}
 
       <TextField
         label="외출 시작 시각 (한국 시각)"
@@ -122,9 +149,10 @@ function UploadForm() {
         }}
       />
 
-      <button type="submit" disabled={!file || !!fileError || !startedAt || !!timeError || !selectedScene || !selectedPets.length} className={primary}>
+      <button type="submit" disabled={!file || !!fileError || !startedAt || !!timeError || !selectedScene || !selectedPets.length || !zonesReady} className={primary}>
         올리기
       </button>
+      {missing && <p className="text-sm text-muted">{missing}</p>}
     </form>
   )
 }

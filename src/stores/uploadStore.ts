@@ -2,17 +2,19 @@ import { create } from 'zustand'
 import { ApiError } from '../lib/api/client'
 import { createSession } from '../lib/api/sessions'
 import { cancelUpload, completeUpload, getPartUrls, putPart, startUpload } from '../lib/api/upload'
-import type { StartedUpload } from '../types/upload'
+import type { CreateSessionRequest, StartedUpload } from '../types/upload'
 import { uploadParts, videoContentType, withRetry } from '../utils/upload'
 import { isSameFile, loadRecord, removeRecord, saveRecord, type UploadRecord } from '../utils/uploadRecord'
 import { useAuthStore } from './authStore'
 
 export type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'failed' | 'done'
 
+type Target = Required<Pick<CreateSessionRequest, 'sceneId' | 'petIds' | 'startedAt'>> & Pick<CreateSessionRequest, 'zones'>
+
 interface Job {
   file: File
   /** 새 세션을 만들 때 쓴다. 기록에서 이어 올리는 작업에는 없다. */
-  target?: { sceneId: number; petIds: number[]; startedAt: string }
+  target?: Target
   sessionId?: number
   upload?: StartedUpload
   etags: Map<number, string>
@@ -30,7 +32,7 @@ interface UploadState {
   notice: string
   /** 새로고침 전에 올리다 만 업로드 */
   resumable: UploadRecord | null
-  begin: (input: { file: File; sceneId: number; petIds: number[]; startedAt: string }) => void
+  begin: (input: Target & { file: File }) => void
   resume: (file: File) => void
   discard: () => Promise<void>
   retry: () => void
@@ -156,10 +158,10 @@ export const useUploadStore = create<UploadState>((set, get) => {
   return {
     ...initial,
     resumable: loadRecord(),
-    begin: ({ file, sceneId, petIds, startedAt }) => {
+    begin: ({ file, ...target }) => {
       if (get().phase !== 'idle') return
       removeRecord()
-      job = { file, target: { sceneId, petIds, startedAt }, etags: new Map(), restored: [] }
+      job = { file, target, etags: new Map(), restored: [] }
       set({ ...initial, phase: 'preparing', fileName: file.name, totalBytes: file.size })
       launch()
     },

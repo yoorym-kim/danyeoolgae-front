@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Greeting from '../components/common/Greeting'
@@ -11,9 +10,7 @@ import LineChart from '../components/report/LineChart'
 import SessionCard from '../components/report/SessionCard'
 import { ROUTES } from '../constants'
 import { useAllPets, usePets, useProgress } from '../hooks/usePets'
-import { useScenes } from '../hooks/useScenes'
 import { useSessions } from '../hooks/useSession'
-import { getZones } from '../lib/api/scenes'
 import { toKst } from '../utils/kst'
 import { latestGrade, latestSession } from '../utils/layout'
 import { buckets, fill, shortDate } from '../utils/progress'
@@ -22,13 +19,8 @@ import Loading from '../components/common/Loading'
 /** 기록이 없을 때 처음 할 일 */
 function FirstSteps() {
   const pets = usePets()
-  const scenes = useScenes()
-  const zones = useQueries({
-    queries: (scenes.data ?? []).map((s) => ({ queryKey: ['zones', s.sceneId], queryFn: () => getZones(s.sceneId!), gcTime: 0 })),
-  })
   const steps = [
     { to: ROUTES.pets, label: '우리 아이 등록', done: !!pets.data?.length },
-    { to: ROUTES.zones, label: '구역 지정', done: zones.some((z) => !!z.data?.length) },
     { to: ROUTES.upload, label: '영상 올리기', done: false },
   ]
   return (

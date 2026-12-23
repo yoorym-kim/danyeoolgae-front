@@ -19,3 +19,41 @@ export function readDuration(file: Blob): Promise<number | null> {
     video.src = url
   })
 }
+
+/** 영상에서 배경으로 쓸 한 장면을 뽑는다. 기기 안에서만 처리하고, 열 수 없는 형식이면 null. */
+export function captureFrame(file: Blob, atSec = 1): Promise<string | null> {
+  return new Promise((resolve) => {
+    const video = document.createElement('video')
+    const url = URL.createObjectURL(file)
+    let timer = 0
+    const done = (value: string | null) => {
+      clearTimeout(timer)
+      video.onloadeddata = video.onseeked = video.onerror = null
+      video.removeAttribute('src')
+      URL.revokeObjectURL(url)
+      resolve(value)
+    }
+    const draw = () => {
+      // 소리만 있거나 그림을 풀 수 없는 영상은 크기가 0이다.
+      if (!video.videoWidth) return done(null)
+      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(video.videoWidth * scale)
+      canvas.height = Math.round(video.videoHeight * scale)
+      canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height)
+      done(canvas.toDataURL('image/jpeg', 0.85))
+    }
+    timer = window.setTimeout(() => done(null), 8000)
+    video.muted = true
+    video.playsInline = true
+    video.preload = 'auto'
+    video.onseeked = draw
+    video.onloadeddata = () => {
+      const at = Math.min(atSec, (video.duration || 0) / 2)
+      if (Number.isFinite(at) && at > 0) video.currentTime = at
+      else draw()
+    }
+    video.onerror = () => done(null)
+    video.src = url
+  })
+}

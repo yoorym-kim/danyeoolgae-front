@@ -32,6 +32,7 @@ export default function ZonesPage() {
   return (
     <main className="mx-auto max-w-md lg:max-w-[1100px] space-y-6 p-6">
       <h1 className="title">구역 지정</h1>
+      <p className="text-muted">여기에 저장한 구역은 다음 영상을 올릴 때 먼저 겹쳐 보여 드려요. 지난 외출 기록은 바뀌지 않아요.</p>
 
       {scenes.isLoading && <Loading />}
       {scenes.error && <p role="alert" className="text-sm text-danger">{scenes.error.message}</p>}
