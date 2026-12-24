@@ -6,9 +6,9 @@ const H = 270
 const R = 82
 const score = (ratio: number) => Math.round(Math.min(Math.max(ratio, 0), 1) * 100)
 
-const TONE = { up: 'bg-anxious text-anxious-ink', down: 'bg-calm text-calm-ink', same: 'bg-lilac text-ink' }
+const tone = (worse: boolean | null) => (worse === null ? 'bg-lilac text-ink' : worse ? 'bg-anxious text-anxious-ink' : 'bg-calm text-calm-ink')
 
-/** 지표를 축마다 하나씩 놓고 평소와 이번의 모양을 겹친다. 바깥쪽일수록 불안 쪽이고, 값과 차이는 글로도 적는다. */
+/** 지표를 축마다 하나씩 놓고 평소와 이번의 모양을 겹친다. 강아지는 바깥쪽일수록 불안 쪽이고, 값과 차이는 글로도 적는다. */
 export default function MetricRadar({ metrics }: { metrics: Metric[] }) {
   const axes = metrics.map((m, i) => {
     const angle = (i / metrics.length) * 2 * Math.PI
@@ -56,7 +56,7 @@ export default function MetricRadar({ metrics }: { metrics: Metric[] }) {
             <li key={m.name} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 last:pb-0">
               <span className="font-medium">{METRIC_LABEL[m.name] ?? m.name}</span>
               <span className="ml-auto text-muted"><b className="text-base text-ink">{score(m.value)}</b>점{m.baseline !== null && ` · 평소 ${score(m.baseline)}점`}</span>
-              {change && <span className={`tag ${TONE[change.tone]}`}><span aria-hidden="true">{change.symbol}</span>{change.text}</span>}
+              {change && <span className={`tag ${tone(change.worse)}`}><span aria-hidden="true">{change.symbol}</span>{change.text}</span>}
             </li>
           )
         })}

@@ -33,6 +33,10 @@ export const METRIC_LABEL: Record<MetricName, string> = {
   onsetEarliness: '불안 신호가 일찍 시작한 정도',
   doorZoneRatio: '문 구역에 머문 비율',
   pacingScore: '서성인 정도',
+  restRatio: '편히 누워 쉰 비율',
+  hiddenRatio: '숨는 곳에 있던 비율',
+  activity: '움직인 정도',
+  groomingRatio: '그루밍한 비율',
 }
 
 /** 그래프의 꼭짓점에 적는 짧은 이름 */
@@ -41,6 +45,10 @@ export const METRIC_SHORT: Record<MetricName, string> = {
   onsetEarliness: '이른 신호',
   doorZoneRatio: '문 앞 비율',
   pacingScore: '서성임',
+  restRatio: '쉼',
+  hiddenRatio: '숨음',
+  activity: '움직임',
+  groomingRatio: '그루밍',
 }
 
 export const percent = (ratio: number) => `${Math.round(Math.min(Math.max(ratio, 0), 1) * 100)}%`
@@ -48,14 +56,19 @@ export const percent = (ratio: number) => `${Math.round(Math.min(Math.max(ratio,
 /** 5%p까지는 평소와 비슷하다고 본다. */
 const SIMILAR_POINTS = 5
 
-/** 평소 값과 이번 값의 차이를 말로 옮긴다. 모든 지표는 클수록 불안 쪽이다. */
-export function metricChange({ value, baseline }: Pick<Metric, 'value' | 'baseline'>) {
+/** 고양이의 지표인지. 강아지와 달리 점수가 클수록 불안 쪽이라는 뜻이 아니다. */
+export const isHabit = (metrics: Pick<Metric, 'name'>[]) => metrics.some((m) => m.name === 'restRatio')
+
+/** 평소 값과 이번 값의 차이를 말로 옮긴다. worse는 불안 쪽으로 달라졌는지. 강아지의 지표는 클수록 불안 쪽이다. */
+export function metricChange({ name, value, baseline }: Pick<Metric, 'name' | 'value' | 'baseline'>) {
   if (baseline === null) return null
   const points = Math.round(value * 100) - Math.round(baseline * 100)
-  if (Math.abs(points) <= SIMILAR_POINTS) return { tone: 'same', symbol: '=', text: '평소와 비슷해요' } as const
+  if (Math.abs(points) <= SIMILAR_POINTS) return { worse: null, symbol: '=', text: '평소와 비슷해요' } as const
+  // 쉼은 줄었을 때, 활동량과 그루밍은 어느 쪽이든 평소와 다르면 불안 쪽으로 본다
+  const worse = name === 'restRatio' ? points < 0 : name === 'activity' || name === 'groomingRatio' || points > 0
   return points > 0
-    ? ({ tone: 'up', symbol: '▲', text: `평소보다 ${points}%p 높아요` } as const)
-    : ({ tone: 'down', symbol: '▼', text: `평소보다 ${-points}%p 낮아요` } as const)
+    ? ({ worse, symbol: '▲', text: `평소보다 ${points}%p 높아요` } as const)
+    : ({ worse, symbol: '▼', text: `평소보다 ${-points}%p 낮아요` } as const)
 }
 
 export const REASON_LABEL: Record<EvidenceReason, string> = {
