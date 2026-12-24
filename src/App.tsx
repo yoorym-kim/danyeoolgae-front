@@ -4,6 +4,7 @@ import GuestRoute from './components/common/GuestRoute'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import OnboardingGate from './components/onboarding/OnboardingGate'
 import { ROUTES } from './constants'
+import { usePushNavigation } from './hooks/usePush'
 import FamilyPage from './pages/FamilyPage'
 import HomePage from './pages/HomePage'
 import AccountPage from './pages/AccountPage'
@@ -27,6 +28,7 @@ import WelcomePage from './pages/WelcomePage'
 import ZonesPage from './pages/ZonesPage'
 
 export default function App() {
+  usePushNavigation()
   return (
     <Routes>
       <Route element={<GuestRoute />}>
