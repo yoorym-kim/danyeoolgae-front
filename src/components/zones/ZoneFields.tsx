@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { Point, ZoneDraft } from '../../types/zone'
 import { isDoorZone, MAX_NAME, MAX_POINTS, MIN_POINTS, zoneNameError } from '../../utils/zones'
+import Icon from '../common/Icon'
 import TextField from '../common/TextField'
 import ZoneCanvas from './ZoneCanvas'
 
@@ -58,18 +59,20 @@ export default function ZoneFields({ background, zones, onChange, onDrawingChang
           zones={zones.filter((z) => z.key !== redrawing)}
           points={points}
           onAddPoint={(p) => points.length < MAX_POINTS && setPoints([...points, p])}
+          toolbar={background && (
+            <div className="flex justify-end gap-1 bg-ink px-1.5">
+              <button type="button" onClick={() => setPoints(points.slice(0, -1))} disabled={!points.length} className="btn-tool"><Icon name="undo" className="size-4.5" />마지막 점 취소</button>
+              <button type="button" onClick={stopDrawing} disabled={!points.length && !target} className="btn-tool"><Icon name="close" className="size-4.5" />그리기 취소</button>
+            </div>
+          )}
         />
 
         {background ? (
           <div className="space-y-2">
             <p className="text-sm text-muted">
               {target ? `"${target.name}" 다시 그리기: ` : ''}
-              화면을 눌러 점 {MIN_POINTS}~{MAX_POINTS}개를 찍어 주세요. 지금 {points.length}개
+              화면을 눌러 점 {MIN_POINTS}~{MAX_POINTS}개를 찍어 주세요.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <button type="button" onClick={() => setPoints(points.slice(0, -1))} disabled={!points.length} className={small}>마지막 점 취소</button>
-              <button type="button" onClick={stopDrawing} disabled={!points.length && !target} className={small}>그리기 취소</button>
-            </div>
             {!target && (
               <TextField
                 label="구역 이름"

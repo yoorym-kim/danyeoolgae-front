@@ -78,6 +78,25 @@ describe('업로드 이어 올리기', () => {
     expect(loadRecord()).toBeNull()
   })
 
+  it('연결이 끊기면 기다렸다가 알아서 남은 파트를 올린다', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.mocked(upload.putPart).mockRejectedValue(new TypeError('Failed to fetch'))
+      const store = await load(record)
+      store.getState().resume(file)
+      await vi.advanceTimersByTimeAsync(4_000) // 파트마다 세 번 시도하는 동안
+      expect(store.getState().phase).toBe('waiting')
+      expect(loadRecord()?.parts).toEqual([[1, 'old-1']])
+
+      vi.mocked(upload.putPart).mockImplementation(async (url) => `etag-${url}`)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(store.getState().phase).toBe('done')
+      expect(createSession).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('같은 파일이면 새 세션 없이 남은 파트만 올린다', async () => {
     const store = await load(record)
     store.getState().resume(new File(['x'], 'walk.mp4'))

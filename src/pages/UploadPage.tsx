@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { generatePath, Link } from 'react-router-dom'
 import LiveMode from '../components/common/LiveMode'
+import FileField from '../components/common/FileField'
 import ProgressBar from '../components/common/ProgressBar'
 import SceneSelect from '../components/common/SceneSelect'
 import Character from '../components/common/Character'
@@ -25,6 +26,7 @@ import Loading from '../components/common/Loading'
 
 const primary = 'btn w-full'
 const secondary = 'btn-line w-full'
+const VIDEO_ACCEPT = 'video/mp4,video/quicktime,.mp4,.mov'
 
 function UploadForm() {
   const begin = useUploadStore((s) => s.begin)
@@ -67,7 +69,7 @@ function UploadForm() {
   const missing = !selectedPets.length ? '영상에 나오는 아이를 골라 주세요.' : !selectedScene ? '촬영한 장면을 골라 주세요.' : !file ? '' : drawing ? '그리던 구역을 추가하거나 취소해 주세요.' : ''
   const timeError = startedAt ? startedAtError(startedAt, now) : ''
 
-  const pickFile = async (picked: File | undefined) => {
+  const pickFile = async (picked: File) => {
     const request = ++suggestion.current
     const pick = ++picking.current
     setFile(picked)
@@ -76,7 +78,7 @@ function UploadForm() {
     setDrawing(false)
     setStartedAt('')
     setEstimated(false)
-    if (!picked || videoError(picked)) return
+    if (videoError(picked)) return
     void captureFrame(picked).then((f) => pick === picking.current && setFrame(f))
     const duration = await readDuration(picked)
     if (request !== suggestion.current) return
@@ -114,21 +116,13 @@ function UploadForm() {
 
       <SceneSelect label="촬영한 장면" scenes={scenes.data ?? []} value={selectedScene} onChange={(id) => { setSceneId(id); if (selectedScene !== undefined) setOwnZones(undefined) }} />
 
-      <TextField
-        label="영상 파일"
-        name="video"
-        type="file"
-        accept="video/mp4,video/quicktime,.mp4,.mov"
-        hint="mp4·mov, 최대 5GB"
-        error={fileError}
-        onChange={(e) => void pickFile(e.target.files?.[0])}
-      />
+      <FileField label="영상 파일" accept={VIDEO_ACCEPT} fileName={file?.name} hint="mp4·mov, 최대 5GB" error={fileError} onPick={(f) => void pickFile(f)} />
 
       {file && !fileError && (
         saved.error ? (
           <p role="alert" className="text-sm text-danger">구역을 불러오지 못했어요. {saved.error.message}</p>
         ) : zones && (
-          <UploadZones key={`${file.name}-${file.lastModified}`} frame={frame} zones={zones} reused={!ownZones} onChange={setOwnZones} onDrawingChange={setDrawing} />
+          <UploadZones key={`${file.name}-${file.lastModified}`} file={file} frame={frame} zones={zones} reused={!ownZones} onChange={setOwnZones} onDrawingChange={setDrawing} />
         )
       )}
 
@@ -168,16 +162,13 @@ function ResumeForm({ record }: { record: UploadRecord }) {
       <p className="break-all">
         올리다 만 영상이 있어요: <strong>{record.fileName}</strong> (약 {uploaded}% 올림)
       </p>
-      <TextField
+      <FileField
         label="같은 파일을 고르면 이어서 올려요"
-        name="video"
-        type="file"
-        accept="video/mp4,video/quicktime,.mp4,.mov"
+        accept={VIDEO_ACCEPT}
         error={wrongFile ? '올리던 파일과 이름이나 크기가 달라요' : ''}
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          setWrongFile(!!file && !isSameFile(record, file))
-          if (file) resume(file)
+        onPick={(file) => {
+          setWrongFile(!isSameFile(record, file))
+          resume(file)
         }}
       />
       <button type="button" onClick={discard} className={secondary}>버리고 새로 올리기</button>
@@ -225,8 +216,9 @@ function UploadProgress() {
     uploading: '올리는 중',
     completing: '마무리하는 중',
     cancelling: '취소하는 중',
+    waiting: '연결을 기다리는 중',
     failed: '업로드가 멈췄어요',
-  }[phase as 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'failed']
+  }[phase as 'waiting' | 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'failed']
 
   return (
     <section className="card mt-4 space-y-4 p-5">
@@ -238,7 +230,11 @@ function UploadProgress() {
           <button type="button" onClick={retry} className={primary}>다시 시도</button>
         </>
       ) : (
-        <p className="text-xs text-muted">창을 닫으면 멈춰요. 같은 파일을 다시 고르면 이어서 올릴 수 있어요.</p>
+        <>
+          <p role="status" className="text-sm text-muted">{phase === 'waiting' ? '연결이 끊겨 잠시 멈췄어요. 연결되면 멈춘 곳부터 알아서 이어 올려요.' : '화면이 켜져 있는 동안 올려요. 다른 앱을 쓰다 돌아오면 멈춘 곳부터 이어 올려요.'}</p>
+          {phase === 'waiting' && <button type="button" onClick={retry} className="btn-soft w-full">지금 다시 시도</button>}
+          <p className="text-xs text-muted">창을 닫았다면 같은 파일을 다시 골라 이어서 올릴 수 있어요.</p>
+        </>
       )}
       <button type="button" onClick={cancel} disabled={phase === 'completing' || phase === 'cancelling'} className={secondary}>
         취소

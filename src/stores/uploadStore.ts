@@ -5,9 +5,11 @@ import { cancelUpload, completeUpload, getPartUrls, putPart, startUpload } from 
 import type { CreateSessionRequest, StartedUpload } from '../types/upload'
 import { uploadParts, videoContentType, withRetry } from '../utils/upload'
 import { isSameFile, loadRecord, removeRecord, saveRecord, type UploadRecord } from '../utils/uploadRecord'
+import { keepAwake } from '../utils/wakeLock'
 import { useAuthStore } from './authStore'
 
-export type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'failed' | 'done'
+/** waiting은 연결이 끊겨 멈춘 상태로, 연결되거나 화면으로 돌아오면 알아서 이어 올린다. failed는 사람이 다시 시도해야 한다. */
+export type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'waiting' | 'failed' | 'done'
 
 type Target = Required<Pick<CreateSessionRequest, 'sceneId' | 'petIds' | 'startedAt'>> & Pick<CreateSessionRequest, 'zones'>
 
@@ -56,6 +58,9 @@ const initial = {
 let job: Job | null = null
 let controller: AbortController | null = null
 let running: Promise<void> = Promise.resolve()
+
+const RETRY_MS = 10_000
+let retryTimer: ReturnType<typeof setTimeout> | undefined
 
 const hasCode = (e: unknown, ...codes: string[]) => e instanceof ApiError && codes.includes(e.code)
 
@@ -144,8 +149,12 @@ export const useUploadStore = create<UploadState>((set, get) => {
       if (hasCode(e, 'INVALID_SESSION_STATE', 'SESSION_NOT_FOUND')) current.upload = undefined
       if (hasCode(e, 'SESSION_NOT_FOUND')) current.sessionId = undefined
       persist(current)
-      const error = e instanceof TypeError ? '네트워크 연결을 확인해 주세요' : (e as Error).message
-      set({ phase: 'failed', error })
+      // 토큰 재발급이 연결 문제로 실패하면 401이 온다. 정말 로그아웃됐으면 스토어가 비워져 여기까지 오지 않는다.
+      if (e instanceof TypeError || (e instanceof ApiError && (e.status === 401 || e.status >= 500))) {
+        set({ phase: 'waiting' })
+        clearTimeout(retryTimer)
+        retryTimer = setTimeout(resumeWaiting, RETRY_MS)
+      } else set({ phase: 'failed', error: (e as Error).message })
     }
   }
 
@@ -184,13 +193,14 @@ export const useUploadStore = create<UploadState>((set, get) => {
       set({ ...initial, notice: cancelNotice(cleaned) })
     },
     retry: () => {
-      if (get().phase !== 'failed') return
+      const { phase } = get()
+      if (phase !== 'failed' && phase !== 'waiting') return
       set({ phase: 'preparing', error: '' })
       launch()
     },
     cancel: async () => {
       const { phase } = get()
-      if (phase !== 'preparing' && phase !== 'uploading' && phase !== 'failed') return
+      if (phase !== 'preparing' && phase !== 'uploading' && phase !== 'waiting' && phase !== 'failed') return
       set({ phase: 'cancelling' })
       controller?.abort()
       await running
@@ -209,6 +219,16 @@ export const useUploadStore = create<UploadState>((set, get) => {
     },
   }
 })
+
+function resumeWaiting() {
+  const { phase, retry } = useUploadStore.getState()
+  if (phase === 'waiting') retry()
+}
+globalThis.window?.addEventListener?.('online', resumeWaiting)
+globalThis.window?.addEventListener?.('pageshow', resumeWaiting)
+globalThis.document?.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && resumeWaiting())
+
+useUploadStore.subscribe(({ phase }) => keepAwake(phase === 'preparing' || phase === 'uploading' || phase === 'waiting' || phase === 'completing'))
 
 // 로그아웃하면 이전 사용자의 업로드와 기록을 버린다.
 useAuthStore.subscribe((s) => {

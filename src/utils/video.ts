@@ -43,17 +43,20 @@ export function captureFrame(file: Blob, atSec = 1): Promise<string | null> {
       canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height)
       done(canvas.toDataURL('image/jpeg', 0.85))
     }
-    timer = window.setTimeout(() => done(null), 8000)
+    timer = window.setTimeout(() => done(null), 15_000)
     video.muted = true
     video.playsInline = true
     video.preload = 'auto'
     video.onseeked = draw
     video.onloadeddata = () => {
+      video.pause()
       const at = Math.min(atSec, (video.duration || 0) / 2)
       if (Number.isFinite(at) && at > 0) video.currentTime = at
       else draw()
     }
     video.onerror = () => done(null)
     video.src = url
+    // 휴대폰 브라우저는 데이터를 아끼려고 재생하기 전에는 화면을 읽지 않아 소리 없이 재생했다가 멈춘다. 막히면 읽히는지만 기다린다.
+    video.play().catch(() => undefined)
   })
 }
