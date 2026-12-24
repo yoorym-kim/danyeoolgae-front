@@ -153,3 +153,6 @@ const LOOKS: [RegExp, BreedLook][] = [
 ]
 
 export const breedLook = (breed: string | null | undefined): BreedLook => LOOKS.find(([words]) => words.test(breed ?? ''))?.[1] ?? 'mix'
+
+/** 종까지 본 얼굴. 고양이는 품종을 나누지 않는다. */
+export const petLook = ({ species, breed }: Partial<Pick<PetProfile, 'species' | 'breed'>>) => (species === 'CAT' ? 'cat' : breedLook(breed))

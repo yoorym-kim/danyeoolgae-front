@@ -16,9 +16,11 @@ import Timeline from './Timeline'
 import UnseenPlaces from './UnseenPlaces'
 import ZoneMap from './ZoneMap'
 import ZoneStayDonut from './ZoneStayDonut'
-import Character from '../common/Character'
 import Loading from '../common/Loading'
 import Section from '../common/Section'
+import PetCharacter from '../pets/PetCharacter'
+import { useAllPets } from '../../hooks/usePets'
+import { petOf } from '../../utils/pet'
 import { useEvidence } from '../../hooks/useSession'
 
 interface Props {
@@ -32,6 +34,7 @@ interface Props {
 export default function ReportView({ report, petId, summary, summaryError }: Props) {
   const { grade, anxietyIndex, learning, charts, recommendations, disclaimer, comparison } = report
   const unknown = grade === 'UNKNOWN' || anxietyIndex === null
+  const pet = petOf(useAllPets().data, report.petId)
   const habit = isHabit(charts.metrics)
   const visible = visibleText(charts)
   const evidence = useEvidence(report.sessionId, true, petId).data
@@ -43,10 +46,10 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
       {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice habit={habit} /></div>}
       <section className="card flex flex-col items-center gap-4 px-4 pt-4 pb-6 text-center lg:col-span-2 print:col-span-2 lg:flex-row lg:gap-10 lg:px-10 lg:py-6 lg:text-left print:flex-row print:gap-8 print:text-left">
         <div className="flex items-end justify-center">
-          {unknown ? <Character name="wait" className="w-24" /> : (
+          {unknown ? pet && <PetCharacter pet={pet} className="w-24" /> : (
             <>
               <ScoreGauge value={anxietyIndex}><GradeBadge grade={grade} /></ScoreGauge>
-              <Character name={grade === 'ANXIOUS' ? 'pace' : 'wait'} className={`-ml-3 ${grade === 'ANXIOUS' ? 'w-22' : 'w-16'}`} />
+              {pet && <PetCharacter pet={pet} worried={grade === 'ANXIOUS'} className={`-ml-3 ${grade === 'ANXIOUS' ? 'w-22' : 'w-16'}`} />}
             </>
           )}
         </div>
