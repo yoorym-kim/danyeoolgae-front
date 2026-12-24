@@ -71,13 +71,13 @@ function LatestSession() {
 /** 홈에 보여 주는 가장 많은 마릿수. 더 있으면 프로필 화면으로 잇는다. */
 const MAX_PETS = 6
 
-/** 한 마리면 큰 카드, 여러 마리면 낮은 카드로 보여 준다. */
+/** 두 마리까지는 큰 카드, 세 마리부터 낮은 카드로 보여 준다. */
 function PetProfiles() {
   const pets = usePets()
   const { data } = useSessions(0)
   if (pets.error) return <p role="alert" className="text-sm text-danger">{pets.error.message}</p>
   if (!pets.data) return <Loading />
-  const several = pets.data.length > 1
+  const small = pets.data.length > 2
   return (
     <section className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
@@ -85,11 +85,11 @@ function PetProfiles() {
         <Link to={ROUTES.pets} className="link text-sm">프로필 관리</Link>
       </div>
       {!pets.data.length && <p className="text-sm text-muted">등록된 아이가 없어요. 프로필 관리에서 등록해 주세요.</p>}
-      <ul className={`grid flex-1 auto-rows-fr gap-3 ${several ? `grid-cols-2 ${pets.data.length > 3 ? '' : 'lg:grid-cols-1'}` : ''}`}>
+      <ul className={`grid flex-1 auto-rows-fr gap-3 ${pets.data.length > 1 ? 'grid-cols-2' : ''} ${pets.data.length === 3 ? 'lg:grid-cols-1' : ''}`}>
         {pets.data.slice(0, MAX_PETS).map((p) => {
           const last = latestGrade(data?.items, p.petId)
           const badge = last && <GradeBadge grade={last.grade} />
-          return <li key={p.petId} className="min-w-0">{several ? <PetMiniCard pet={p} badge={badge} /> : <PetCard pet={p} badge={badge} brief />}</li>
+          return <li key={p.petId} className="min-w-0">{small ? <PetMiniCard pet={p} badge={badge} /> : <PetCard pet={p} badge={badge} brief />}</li>
         })}
       </ul>
       {pets.data.length > MAX_PETS && <Link to={ROUTES.pets} className="link self-end text-sm">{pets.data.length - MAX_PETS}마리 더 보기</Link>}

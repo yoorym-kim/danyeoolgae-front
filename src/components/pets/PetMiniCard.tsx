@@ -5,7 +5,7 @@ import type { PetProfile } from '../../types/pet'
 import { petIntro } from '../../utils/pet'
 import PetAvatar from './PetAvatar'
 
-/** 여러 마리일 때 홈에서 쓰는 낮은 카드. 얼굴, 이름, 최근 등급만 두고 소개는 넓은 화면에서만 적는다. */
+/** 세 마리부터 홈에서 쓰는 낮은 카드. 얼굴, 이름, 최근 등급만 두고 소개는 넓은 화면에서만 적는다. */
 export default function PetMiniCard({ pet, badge }: { pet: PetProfile; badge?: ReactNode }) {
   return (
     <Link to={generatePath(ROUTES.pet, { petId: String(pet.petId) })} className="card card-link flex h-full items-center gap-3 rounded-3xl p-2.5 lg:px-4">
