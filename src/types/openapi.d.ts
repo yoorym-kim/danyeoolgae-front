@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put: operations["replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenes/{id}/zones": {
         parameters: {
             query?: never;
@@ -260,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["chat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenes": {
         parameters: {
             query?: never;
@@ -267,7 +299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post: operations["create_1"];
         delete?: never;
@@ -299,7 +331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post: operations["create_2"];
         delete?: never;
@@ -812,7 +844,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -957,6 +989,36 @@ export interface components {
             /** Format: int32 */
             firstSeenSec: number;
             thumbnailUrl: string | null;
+        };
+        Correction: {
+            /** Format: int32 */
+            startSec: number;
+            /** Format: int32 */
+            endSec: number;
+            /**
+             * @description 실제로 한 일. REST 편히 쉼, MOVE 그냥 움직임(물 마시기, 놀이), PACING 서성임, ABSENT 화면에 없었거나 다른 동물·사람
+             * @enum {string}
+             */
+            actual: "REST" | "MOVE" | "PACING" | "ABSENT";
+        };
+        CorrectionsRequest: {
+            items: components["schemas"]["Correction"][];
+        };
+        ApiResponseApplied: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Applied"];
+        };
+        Applied: {
+            items: components["schemas"]["Correction"][];
+            before: components["schemas"]["Score"];
+            after: components["schemas"]["Score"];
+        };
+        Score: {
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
+            /** Format: int32 */
+            anxietyIndex: number | null;
         };
         PutZones: {
             zones: components["schemas"]["ZoneIn"][];
@@ -1155,6 +1217,27 @@ export interface components {
         SessionNarrative: {
             available: boolean;
             text: string | null;
+        };
+        ChatRequest: {
+            message: string;
+            /** @description 지난 대화. 오래된 순 */
+            history: components["schemas"]["ChatTurn"][];
+        };
+        /** @description 지난 대화. 오래된 순 */
+        ChatTurn: {
+            /** @enum {string} */
+            role: "USER" | "ASSISTANT";
+            text: string;
+        };
+        Answer: {
+            reply: string;
+            /** @description 고칠 구간 제안. 저장하지 않았다. 없으면 [] */
+            corrections: components["schemas"]["Correction"][];
+        };
+        ApiResponseAnswer: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Answer"];
         };
         CreateScene: {
             name: string;
@@ -1834,6 +1917,21 @@ export interface components {
             endSec?: number;
             zone?: string;
         };
+        ApiResponseSessionCorrections: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionCorrections"];
+        };
+        SessionCorrections: {
+            items: components["schemas"]["Correction"][];
+            /**
+             * Format: int32
+             * @description 영상 길이(초)
+             */
+            durationSec: number;
+            /** @description AI와 대화할 수 있다 */
+            chatAvailable: boolean;
+        };
         ApiResponseListSceneItem: {
             code?: string;
             message?: string;
@@ -2168,6 +2266,58 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListTrack"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionCorrections"];
+                };
+            };
+        };
+    };
+    replace: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseApplied"];
                 };
             };
         };
@@ -2683,7 +2833,35 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    chat: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAnswer"];
+                };
+            };
+        };
+    };
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2775,7 +2953,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 includeDeleted?: boolean;
@@ -3735,7 +3913,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: never;
             header?: never;

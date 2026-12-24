@@ -13,8 +13,8 @@ export default function SharedOuting({ outing }: { outing: NonNullable<SharedVie
   const { grade, anxietyIndex, learning, charts, anxietyIndexDelta, recommendations } = outing
   const timing = timingTexts(outing, grade)
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-6">
-      {learning && <div className="lg:col-span-2"><LearningNotice /></div>}
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-6 print:grid print:grid-cols-2 print:gap-3">
+      {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice /></div>}
       <Section title="불안지수" className="items-center text-center">
         {anxietyIndex === null ? <p className="font-display text-3xl">판단 불가</p> : <ScoreGauge value={anxietyIndex}><GradeBadge grade={grade} /></ScoreGauge>}
         {anxietyIndex !== null && anxietyIndexDelta !== null && <p className="tag bg-lilac">{deltaText(anxietyIndexDelta)}</p>}
@@ -41,7 +41,7 @@ export default function SharedOuting({ outing }: { outing: NonNullable<SharedVie
           <ZoneStayDonut zones={charts.zoneStay} otherSec={charts.otherSec} indexOf={(zone) => charts.zoneStay.findIndex((z) => z.zone === zone)} />
         </Section>
       )}
-      <div className="lg:col-span-2"><NextOuting items={recommendations} storageKey={`shared-${outing.startedAt}`} /></div>
+      <div className="lg:col-span-2 print:col-span-2"><NextOuting items={recommendations} storageKey={`shared-${outing.startedAt}`} /></div>
     </div>
   )
 }

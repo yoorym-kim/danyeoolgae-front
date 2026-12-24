@@ -14,7 +14,7 @@ export default function Narrative({ sessionId, petId }: { sessionId: number; pet
   if (!explain && !chat) return null
 
   return (
-    <Section title={explain ? '쉬운 설명' : 'AI에게 물어보기'} className={`lg:col-span-2 ${data?.text ? '' : 'print:hidden'}`}>
+    <Section title={explain ? '쉬운 설명' : 'AI에게 물어보기'} className={`lg:col-span-2 print:col-span-2 ${data?.text ? '' : 'print:hidden'}`}>
       {!explain ? null : data.text ? (
         <>
           <p className="leading-relaxed break-words">{data.text}</p>

@@ -14,7 +14,7 @@ export default function ZoneMap({ evidence, stay }: { evidence: SessionEvidence;
   if (!zones.length || (!shot && !video)) return null
 
   return (
-    <figure className="relative mx-auto w-fit overflow-hidden rounded-2xl bg-ink">
+    <figure className="print:hidden relative mx-auto w-fit overflow-hidden rounded-2xl bg-ink">
       {shot ? (
         <img src={shot} alt={`이번 영상에서 나눈 구역: ${zones.map((z, i) => `${i + 1}. ${z.name}`).join(', ')}`} onError={() => setBrokenShot(true)} className="block max-h-96 max-w-full" />
       ) : (
