@@ -1,5 +1,5 @@
 import type { ChatReply, ChatTurn, Correction, CorrectionResult, Corrections } from '../../types/correction'
-import type { Narrative, Report, SessionEvidence, SessionPage, Summary } from '../../types/report'
+import type { Narrative, Report, SessionEvidence, SessionPage, SessionScenes, Summary } from '../../types/report'
 import type { ChangedStart, CreatedSession, CreateSessionRequest, SessionDetail } from '../../types/upload'
 import { api } from './client'
 
@@ -35,6 +35,7 @@ export const recordView = (id: number) =>
 const forPet = (petId?: number) => (petId === undefined ? '' : `?petId=${petId}`)
 export const getReport = (id: number, petId?: number) => api<Report>(`/sessions/${id}/report${forPet(petId)}`)
 export const getSummary = (id: number, petId?: number) => api<Summary>(`/sessions/${id}/summary${forPet(petId)}`)
+export const getScenes = (id: number, petId?: number) => api<SessionScenes>(`/sessions/${id}/scenes${forPet(petId)}`)
 export const getEvidence = (id: number, petId?: number) => api<SessionEvidence>(`/sessions/${id}/evidence${forPet(petId)}`)
 export const getNarrative = (id: number, petId?: number) => api<Narrative>(`/sessions/${id}/narrative${forPet(petId)}`)
 export const createNarrative = (id: number, petId?: number) =>

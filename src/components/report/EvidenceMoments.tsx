@@ -1,13 +1,15 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
-import { recordView } from '../../lib/api/sessions'
-import { useEvidence } from '../../hooks/useSession'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useEvidence, useRecordView } from '../../hooks/useSession'
 import type { EvidenceMoment } from '../../types/report'
 import { clock, REASON_LABEL } from '../../utils/report'
 import { shortDate } from '../../utils/progress'
+import { mainMoments } from '../../utils/scenes'
+import { scenesPath } from '../../utils/tracks'
 import Icon from '../common/Icon'
 import Loading from '../common/Loading'
 import Section from '../common/Section'
+import ScenePlayer from './ScenePlayer'
 
 const frame = 'aspect-video w-full bg-ink object-cover'
 
@@ -16,7 +18,6 @@ function Moment({ moment, videoUrl, onPlay }: { moment: EvidenceMoment; videoUrl
   const [playing, setPlaying] = useState(false)
   const [brokenVideo, setBrokenVideo] = useState(false)
   const [brokenShot, setBrokenShot] = useState(false)
-  const player = useRef<HTMLVideoElement>(null)
   const range = `${clock(startSec)} ~ ${clock(endSec)}`
   const video = videoUrl && !brokenVideo ? videoUrl : null
   const shot = snapshotUrl && !brokenShot ? snapshotUrl : null
@@ -25,27 +26,7 @@ function Moment({ moment, videoUrl, onPlay }: { moment: EvidenceMoment; videoUrl
   return (
     <li className="inset overflow-hidden">
       {playing && video ? (
-        <video
-          ref={player}
-          src={video}
-          controls
-          autoPlay
-          muted
-          playsInline
-          aria-label={`${title} ${range}`}
-          onPlaying={onPlay}
-          onLoadedMetadata={(e) => { e.currentTarget.currentTime = startSec }}
-          // 구간 끝에서 한 번 멈춘다. 이어서 보려면 다시 재생하면 된다.
-          onTimeUpdate={(e) => {
-            const v = e.currentTarget
-            if (!v.dataset.stopped && v.currentTime >= endSec) {
-              v.dataset.stopped = 'y'
-              v.pause()
-            }
-          }}
-          onError={() => { setBrokenVideo(true); setPlaying(false) }}
-          className={`${frame} object-contain`}
-        />
+        <ScenePlayer src={video} label={`${title} ${range}`} startSec={startSec} endSec={endSec} onPlay={onPlay} onError={() => { setBrokenVideo(true); setPlaying(false) }} />
       ) : (
         <div className="relative">
           {shot ? (
@@ -81,14 +62,8 @@ function Moment({ moment, videoUrl, onPlay }: { moment: EvidenceMoment; videoUrl
 /** 점수와 지표가 영상의 어느 구간에서 나왔는지 보여 준다. */
 export default function EvidenceMoments({ sessionId, petId }: { sessionId: number; petId?: number }) {
   const { data, error } = useEvidence(sessionId, true, petId)
-  const qc = useQueryClient()
-  const logged = useRef(false)
-  /** 열람 기록은 부가 정보라 실패해도 알리지 않는다. 이 화면을 여는 동안 한 번만 보낸다. */
-  const onPlay = () => {
-    if (logged.current) return
-    logged.current = true
-    recordView(sessionId).then(() => qc.invalidateQueries({ queryKey: ['views'] }), () => { logged.current = false })
-  }
+  const onPlay = useRecordView(sessionId)
+  const shown = mainMoments(data?.moments ?? [])
   return (
     <Section title="이렇게 판단한 장면">
       {error ? (
@@ -104,9 +79,10 @@ export default function EvidenceMoments({ sessionId, petId }: { sessionId: numbe
               ? '보관 기간이 지나 영상과 캡처를 지웠어요. 분석 결과는 그대로 볼 수 있어요.'
               : `장면을 누르면 그 구간의 영상이 재생돼요. 영상은 ${shortDate(data.videoExpiresAt.slice(0, 10))}에 지워져요.`}
           </p>
-          <ul className={`grid gap-6 sm:grid-cols-2 ${data.moments.length > 2 ? 'lg:grid-cols-3' : ''}`}>
-            {data.moments.map((m) => <Moment key={`${m.startSec}-${m.endSec}`} moment={m} videoUrl={data.videoUrl} onPlay={onPlay} />)}
+          <ul className={`grid gap-6 sm:grid-cols-2 ${shown.length > 2 ? 'lg:grid-cols-3' : ''}`}>
+            {shown.map((m) => <Moment key={`${m.startSec}-${m.endSec}`} moment={m} videoUrl={data.videoUrl} onPlay={onPlay} />)}
           </ul>
+          <Link to={scenesPath(sessionId, petId)} className="btn-small self-center">주요 장면 더보기</Link>
         </>
       )}
     </Section>

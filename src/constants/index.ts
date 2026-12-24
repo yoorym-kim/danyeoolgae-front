@@ -21,6 +21,7 @@ export const ROUTES = {
   zones: '/zones',
   reports: '/reports',
   report: '/reports/:reportId',
+  reportScenes: '/reports/:reportId/scenes',
   share: '/share/:token',
   family: '/family',
   invite: '/invite/:token', // 서버 HouseholdController가 만드는 주소와 같게 둔다
@@ -28,6 +29,7 @@ export const ROUTES = {
   progress: '/progress',
   sessions: '/sessions',
   session: '/sessions/:sessionId',
+  sessionScenes: '/sessions/:sessionId/scenes',
 } as const
 
 /** 푸시의 /notifications 주소로 들어오면 이 값을 들고 홈으로 가서 알림 창을 연다. */

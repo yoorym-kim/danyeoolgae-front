@@ -25,3 +25,5 @@ export function reportPet(petIds: number[], grades: PetGrade[], requested: strin
 
 export const sessionPath = (sessionId: number, petId?: number | null) =>
   `${ROUTES.session.replace(':sessionId', String(sessionId))}${petId == null ? '' : `?petId=${petId}`}`
+/** 그 외출의 주요 장면을 모두 모은 화면 */
+export const scenesPath = (sessionId: number, petId?: number | null) => sessionPath(sessionId, petId).replace(/(?=\?|$)/, '/scenes')

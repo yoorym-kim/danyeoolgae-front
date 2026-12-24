@@ -12,6 +12,9 @@ export const usePeriodReports = (petId: number, page: number, size: number) =>
 export const usePeriodReport = (id: number) =>
   useQuery({ queryKey: ['periodReport', id], queryFn: () => share.getPeriodReport(id) })
 
+export const usePeriodClips = (id: number) =>
+  useQuery({ queryKey: ['periodClips', id], queryFn: () => share.listPeriodClips(id) })
+
 export function useCreatePeriodReport(petId: number) {
   const qc = useQueryClient()
   return useMutation({

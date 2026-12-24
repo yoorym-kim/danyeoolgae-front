@@ -11,6 +11,7 @@ import { useAllPets } from '../hooks/usePets'
 import { usePeriodReport } from '../hooks/useShare'
 import { fill } from '../utils/progress'
 import { petOf } from '../utils/pet'
+import { mainClips } from '../utils/scenes'
 import { weekKeys } from '../utils/share'
 import { sessionPath } from '../utils/tracks'
 import Icon from '../components/common/Icon'
@@ -31,8 +32,8 @@ function PeriodReport({ reportId }: { reportId: number }) {
       <PeriodSummary report={data} owner={owner} />
       <TrendCharts rows={fill(weekKeys(data.fromDate, data.toDate), data.trend)} period="그 주의 월요일" />
       {!!data.clips.length && (
-        <ClipGrid hint="불안지수가 높은 외출부터 최대 6개를 골라 날짜 순으로 보여 드려요. 사진은 영상을 올린 지 30일 뒤에 지워져요.">
-          {data.clips.map(({ sessionId, scene }) => (
+        <ClipGrid more={ROUTES.reportScenes.replace(':reportId', String(reportId))} hint="불안지수가 높은 외출의 장면이에요. 사진은 영상을 올린 지 30일 뒤에 지워져요.">
+          {mainClips(data.clips).map(({ sessionId, scene }) => (
             <ClipCard key={sessionId} clip={scene}>
               <Link to={sessionPath(sessionId, data.petId)} className="btn-small mt-auto self-start">리포트에서 영상 보기</Link>
             </ClipCard>

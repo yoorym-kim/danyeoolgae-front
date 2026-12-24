@@ -869,6 +869,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/scenes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["scenes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{id}/report": {
         parameters: {
             query?: never;
@@ -941,6 +957,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["report_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{id}/clips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["clips"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2020,7 +2052,7 @@ export interface components {
             /** Format: int32 */
             endSec: number;
             zone: string | null;
-            /** @description 사진 주소(10분 유효) */
+            /** @description 사진 주소. 로그인하면 1시간, 공유 링크에서는 10분 유효 */
             imageUrl: string;
         };
         /** @description 외출 하나를 공유한 링크일 때만. 이때 trend는 비어 있다 */
@@ -2213,6 +2245,32 @@ export interface components {
              */
             lastAccessedAt: string | null;
         };
+        ApiResponseSessionScenes: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionScenes"];
+        };
+        /** @description 시작 시각 순. 최대 60개 */
+        SessionScene: {
+            /** @enum {string} */
+            kind: "REST" | "MOVE" | "PACING" | "WAIT" | "ABNORMAL";
+            /** @description 리포트의 근거로 고른 장면이면 그 이유. 아니면 비어 있다 */
+            reasons: ("ONSET" | "DOOR" | "PACING" | "ABNORMAL" | "CALM" | "REST" | "ACTIVE")[];
+            /** Format: int32 */
+            startSec: number;
+            /** Format: int32 */
+            endSec: number;
+            zone: string | null;
+            snapshotUrl: string | null;
+        };
+        SessionScenes: {
+            /** @description 외출 영상 주소(1시간 유효). 보관 기간이 지나 지웠으면 null */
+            videoUrl: string | null;
+            /** @description 보관 기간이 지나 영상과 캡처를 지웠다 */
+            videoDeleted: boolean;
+            /** @description 시작 시각 순. 최대 60개 */
+            scenes: components["schemas"]["SessionScene"][];
+        };
         ApiResponseSessionReport: {
             code?: string;
             message?: string;
@@ -2398,6 +2456,11 @@ export interface components {
             summary: string | null;
             /** @description 요약을 만들 수 있는 서버인지 */
             summaryAvailable: boolean;
+        };
+        ApiResponseListReportClip: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ReportClip"][];
         };
         ApiResponsePushKey: {
             code?: string;
@@ -4458,6 +4521,30 @@ export interface operations {
             };
         };
     };
+    scenes: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionScenes"];
+                };
+            };
+        };
+    };
     report: {
         parameters: {
             query?: {
@@ -4571,6 +4658,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTrendReport"];
+                };
+            };
+        };
+    };
+    clips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReportClip"];
                 };
             };
         };
