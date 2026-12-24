@@ -4,6 +4,7 @@ import type {
   StartedUpload,
   StartUploadRequest,
   UploadedPart,
+  UploadProgress,
 } from '../../types/upload'
 import { UploadError } from '../../utils/upload'
 import { api } from './client'
@@ -15,6 +16,8 @@ const base = (sessionId: number) => `/sessions/${sessionId}/upload`
 
 export const startUpload = (sessionId: number, r: StartUploadRequest) =>
   post<StartedUpload>(base(sessionId), r)
+/** 저장소에 실제로 올라간 파트 */
+export const getUpload = (sessionId: number) => api<UploadProgress>(base(sessionId))
 export const getPartUrls = async (sessionId: number, partNumbers: number[]) =>
   (await post<PartUrls>(`${base(sessionId)}/part-urls`, { partNumbers })).urls
 export const completeUpload = (sessionId: number, parts: UploadedPart[]) =>

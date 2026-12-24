@@ -8,6 +8,7 @@ import MetricRadar from './MetricRadar'
 import Narrative from './Narrative'
 import NextOuting from './NextOuting'
 import PreviousComparison from './PreviousComparison'
+import Reanalyze from './Reanalyze'
 import ScoreGauge from './ScoreGauge'
 import Timeline from './Timeline'
 import ZoneMap from './ZoneMap'
@@ -117,6 +118,17 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
       </Section>
 
       <div className="lg:col-span-2"><NextOuting items={recommendations} /></div>
+
+      {evidence && !evidence.videoDeleted && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1 lg:col-span-2">
+          <p className="text-sm text-muted">분석이 새로워졌다면 같은 영상으로 결과를 다시 받을 수 있어요.</p>
+          <Reanalyze
+            sessionId={report.sessionId}
+            confirm={`지금 리포트를 새 분석 결과로 바꿔요.${petId === undefined ? '' : ' 어느 아이인지도 다시 지정해야 해요.'} 다시 분석할까요?`}
+            className="btn-small"
+          />
+        </div>
+      )}
 
       <p role="note" className="px-1 text-xs text-muted lg:col-span-2">{disclaimer}</p>
     </div>

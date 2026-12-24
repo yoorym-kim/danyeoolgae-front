@@ -139,7 +139,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["progress_1"];
         put?: never;
         post: operations["start"];
         delete: operations["cancel"];
@@ -174,6 +174,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{id}/reanalyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reanalyze"];
         delete?: never;
         options?: never;
         head?: never;
@@ -484,6 +500,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stream/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description session.status {sessionId, status, progress}, alert.created {type, sessionId}. 15분마다 끊기므로 다시 연결한다 */
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/share/{token}": {
         parameters: {
             query?: never;
@@ -587,7 +620,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["events"];
+        get: operations["events_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1182,6 +1215,10 @@ export interface components {
             /** Format: int64 */
             totalElements: number;
         };
+        SseEmitter: {
+            /** Format: int64 */
+            timeout?: number;
+        };
         ApiResponseSharedView: {
             code?: string;
             message?: string;
@@ -1275,6 +1312,29 @@ export interface components {
             needsAssignment: boolean;
             petIds: number[];
             petGrades: components["schemas"]["PetGrade"][];
+        };
+        ApiResponseUploadProgress: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["UploadProgress"];
+        };
+        StoredPart: {
+            /** Format: int32 */
+            partNumber: number;
+            etag: string;
+        };
+        UploadProgress: {
+            uploadId: string;
+            /** Format: int32 */
+            partSize: number;
+            /** Format: int32 */
+            totalParts: number;
+            uploadedParts: components["schemas"]["StoredPart"][];
+            /**
+             * Format: int32
+             * @description 아직 올리지 않은 가장 앞 파트. 다 올렸으면 null
+             */
+            nextPart: number | null;
         };
         ApiResponseSessionSummary: {
             code?: string;
@@ -1986,6 +2046,28 @@ export interface operations {
             };
         };
     };
+    progress_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadProgress"];
+                };
+            };
+        };
+    };
     start: {
         parameters: {
             query?: never;
@@ -2082,6 +2164,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUploadCompleted"];
+                };
+            };
+        };
+    };
+    reanalyze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionCreated"];
                 };
             };
         };
@@ -2758,6 +2862,26 @@ export interface operations {
             };
         };
     };
+    events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["SseEmitter"];
+                };
+            };
+        };
+    };
     view: {
         parameters: {
             query?: never;
@@ -2896,7 +3020,7 @@ export interface operations {
             };
         };
     };
-    events: {
+    events_1: {
         parameters: {
             query?: {
                 type?: "STATE" | "ABNORMAL";

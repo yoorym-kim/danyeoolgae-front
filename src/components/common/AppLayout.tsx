@@ -1,6 +1,7 @@
 import { useEffect, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../constants'
+import { useLiveUpdates } from '../../hooks/useLiveUpdates'
 import { useUnreadCount } from '../../hooks/useNotifications'
 import { useUploadStore } from '../../stores/uploadStore'
 import { canLeave, MORE, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
@@ -16,6 +17,7 @@ const side = 'flex min-h-12 w-full items-center gap-3 rounded-2xl px-3.5 font-se
 /** 로그인 후 화면의 공통 헤더와 메뉴. 메뉴는 좁으면 아래, 1024px부터 왼쪽에 둔다. */
 export default function AppLayout() {
   const { pathname } = useLocation()
+  useLiveUpdates()
   const { data: unread, refetch } = useUnreadCount()
   // 헤더는 화면을 옮겨도 남아 있으므로 옮길 때마다 읽지 않은 수를 다시 받는다.
   useEffect(() => {

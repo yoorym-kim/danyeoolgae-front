@@ -60,12 +60,17 @@ async function refresh(): Promise<boolean> {
 
 const REFRESH_AHEAD_MS = 30_000
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  // 만료가 가까우면 먼저 재발급한다. 오래 열어 둔 화면이 15분마다 401을 받고 다시 보내지 않게 한다.
+/** 만료가 가까우면 먼저 재발급한다. 오래 열어 둔 화면이 15분마다 401을 받고 다시 보내지 않게 한다. */
+export async function freshAccessToken() {
   const { accessToken, expiresAt } = useAuthStore.getState()
-  if (accessToken && !path.startsWith('/auth/') && Date.now() > expiresAt - REFRESH_AHEAD_MS) await restoreSession()
+  if (accessToken && Date.now() > expiresAt - REFRESH_AHEAD_MS) await restoreSession()
+  return useAuthStore.getState().accessToken
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = path.startsWith('/auth/') ? useAuthStore.getState().accessToken : await freshAccessToken()
   try {
-    return await send<T>(path, init, useAuthStore.getState().accessToken)
+    return await send<T>(path, init, token)
   } catch (e) {
     if (!(e instanceof ApiError) || e.status !== 401 || path.startsWith('/auth/')) throw e
     refreshing ??= inTurn(refresh).finally(() => (refreshing = null))

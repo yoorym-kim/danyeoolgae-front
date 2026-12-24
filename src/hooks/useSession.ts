@@ -1,13 +1,17 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getEvidence, getReport, getSession, getSummary, listSessions } from '../lib/api/sessions'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { getEvidence, getReport, getSession, getSummary, listSessions, reanalyzeSession } from '../lib/api/sessions'
+import { useLiveStore } from '../stores/liveStore'
 import { inProgress } from '../utils/report'
 
 const POLL_MS = 3000
 const LIST_POLL_MS = 10_000
+/** 서버가 바뀔 때 알려 주고 있으면 혹시 놓친 것만 확인한다. */
+const LIVE_POLL_MS = 60_000
 
 /** 분석이 끝나거나 실패할 때까지 상태를 주기적으로 확인한다. */
-export const useSessionStatus = (sessionId: number | null) =>
-  useQuery({
+export function useSessionStatus(sessionId: number | null) {
+  const live = useLiveStore((s) => s.connected)
+  return useQuery({
     queryKey: ['session', sessionId],
     queryFn: () => getSession(sessionId!),
     enabled: sessionId !== null,
@@ -16,18 +20,35 @@ export const useSessionStatus = (sessionId: number | null) =>
       if (!query.state.data && query.state.error) return false
       const status = query.state.data?.status
       if (status === 'ANALYZED' || status === 'FAILED') return false
+      if (live) return LIVE_POLL_MS
       return status === 'ENDED' ? LIST_POLL_MS : POLL_MS // 순서를 기다리는 동안은 천천히 확인한다
     },
   })
+}
+
+/** 올려 둔 영상을 다시 분석한다. 이전 결과는 새 결과로 바뀌므로 받아 둔 리포트를 버린다. */
+export function useReanalyze(sessionId: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => reanalyzeSession(sessionId),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['session', sessionId] })
+      ;['report', 'summary', 'evidence', 'narrative', 'tracks'].forEach((name) => qc.removeQueries({ queryKey: [name, sessionId] }))
+      void qc.invalidateQueries({ queryKey: ['sessions'] })
+    },
+  })
+}
 
 /** 분석 중인 기록이 있으면 끝날 때까지 목록도 다시 받는다. */
-export const useSessions = (page: number, petId?: number) =>
-  useQuery({
+export function useSessions(page: number, petId?: number) {
+  const live = useLiveStore((s) => s.connected)
+  return useQuery({
     queryKey: ['sessions', page, petId],
     queryFn: () => listSessions(page, petId),
     placeholderData: keepPreviousData,
-    refetchInterval: (query) => (query.state.data?.items.some((s) => inProgress(s.status)) ? LIST_POLL_MS : false),
+    refetchInterval: (query) => (query.state.data?.items.some((s) => inProgress(s.status)) ? (live ? LIVE_POLL_MS : LIST_POLL_MS) : false),
   })
+}
 
 export const useReport = (sessionId: number, enabled: boolean, petId?: number) =>
   useQuery({ queryKey: ['report', sessionId, petId], queryFn: () => getReport(sessionId, petId), enabled })

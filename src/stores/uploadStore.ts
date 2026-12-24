@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { ApiError } from '../lib/api/client'
 import { createSession } from '../lib/api/sessions'
-import { cancelUpload, completeUpload, getPartUrls, putPart, startUpload } from '../lib/api/upload'
+import { cancelUpload, completeUpload, getPartUrls, getUpload, putPart, startUpload } from '../lib/api/upload'
 import type { CreateSessionRequest, StartedUpload } from '../types/upload'
 import { uploadParts, videoContentType, withRetry } from '../utils/upload'
 import { isSameFile, loadRecord, removeRecord, saveRecord, type UploadRecord } from '../utils/uploadRecord'
@@ -79,6 +79,19 @@ async function abortOnServer(sessionId: number) {
   }
 }
 
+/** 올라간 파트를 저장소 기준으로 맞춘다. 응답을 못 받은 파트를 다시 올리지 않고, 사라진 파트를 올렸다고 여기지 않는다. */
+async function syncParts(current: Job, sessionId: number) {
+  try {
+    const { uploadedParts } = await getUpload(sessionId)
+    current.etags.clear()
+    uploadedParts.forEach((p) => current.etags.set(p.partNumber, p.etag))
+    current.restored = []
+  } catch (e) {
+    // 물어보지 못하면 이 기기의 기록으로 이어 간다. 이미 끝난 업로드도 아래의 완료 요청이 확인한다.
+    if (hasCode(e, 'SESSION_NOT_FOUND')) throw e
+  }
+}
+
 const cancelNotice = (cleaned: boolean) =>
   cleaned ? '업로드를 취소했어요' : '업로드는 멈췄지만 서버에 올라간 조각은 정리하지 못했어요'
 
@@ -97,6 +110,7 @@ export const useUploadStore = create<UploadState>((set, get) => {
       signal.throwIfAborted()
       const sessionId = current.sessionId
 
+      if (current.upload) await syncParts(current, sessionId)
       if (!current.upload) {
         const request = { contentType: videoContentType(current.file)!, sizeBytes: current.file.size }
         current.etags.clear()
