@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { createPet, deletePet, deletePetPhoto, getPet, getPetInsights, getPlaces, getProgress, listPets, putPetPhoto, updatePet } from '../lib/api/pets'
-import type { CreatePetRequest, UpdatePetRequest } from '../types/pet'
+import { createPet, deletePet, deletePetPhoto, getPet, getPetInsights, getPlaces, getProgress, getSuggestion, getTrainingRule, listPets, putPetPhoto, putTrainingRule, updatePet } from '../lib/api/pets'
+import type { CreatePetRequest, TrainingRuleRequest, UpdatePetRequest } from '../types/pet'
 import type { ProgressUnit } from '../types/report'
 import { ME_KEY } from './useMe'
 
@@ -59,6 +59,27 @@ export function useCreatePet() {
 export function useDeletePet() {
   const qc = useQueryClient()
   return useMutation({ mutationFn: deletePet, onSuccess: () => refreshPets(qc) })
+}
+
+const suggestionKey = (petId: number) => ['suggestion', petId]
+const ruleKey = (petId: number) => ['trainingRule', petId]
+
+export const useSuggestion = (petId: number) =>
+  useQuery({ queryKey: suggestionKey(petId), queryFn: () => getSuggestion(petId), retry: false })
+
+export const useTrainingRule = (petId: number) =>
+  useQuery({ queryKey: ruleKey(petId), queryFn: () => getTrainingRule(petId) })
+
+export function useUpdateTrainingRule(petId: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (r: TrainingRuleRequest) => putTrainingRule(petId, r),
+    onSuccess: (rule) => {
+      qc.setQueryData(ruleKey(petId), rule)
+      // 리포트의 제안도 같은 규칙으로 계산한다.
+      return Promise.all([suggestionKey(petId), ['report']].map((queryKey) => qc.invalidateQueries({ queryKey })))
+    },
+  })
 }
 
 export const useProgress = (petId: number | undefined, from: string, to: string, unit: ProgressUnit) =>

@@ -4,6 +4,9 @@ import type { components } from './openapi'
 export type CreatePetRequest = components['schemas']['CreatePetRequest']
 export type PetProfile = components['schemas']['PetProfile']
 export type PetInsight = components['schemas']['PetInsight']
+export type OutingSuggestion = components['schemas']['OutingSuggestion']
+export type TrainingRule = components['schemas']['TrainingRule']
+export type TrainingRuleRequest = components['schemas']['TrainingRuleRequest']
 /** 이름표와 얼굴을 그리는 데 필요한 값 */
 export type PetFace = Pick<PetProfile, 'name'> & Partial<Pick<PetProfile, 'breed' | 'photoUrl'>>
 

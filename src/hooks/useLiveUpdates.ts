@@ -39,7 +39,7 @@ export function useLiveUpdates() {
       if (known?.status === status) return qc.setQueryData<SessionDetail>(key, { ...known, progress })
       refresh(key)
       if (status !== 'ANALYZING' || progress === 0) refresh(['sessions'])
-      if (status === 'ANALYZED') refresh(['pets', 'insights'])
+      if (status === 'ANALYZED') refresh(['pets', 'insights'], ['suggestion'])
     }
 
     void (async () => {
