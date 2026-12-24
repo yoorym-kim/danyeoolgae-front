@@ -32,7 +32,7 @@ function Shared({ token }: { token: string }) {
 export default function SharedPage() {
   const { token = '' } = useParams()
   return (
-    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6 print:max-w-none print:space-y-3 print:p-0">
       {/* 주소에 토큰이 있으므로 다른 곳으로 주소가 전달되지 않게 하고 검색에 남기지 않는다. */}
       <meta name="referrer" content="no-referrer" />
       <meta name="robots" content="noindex" />

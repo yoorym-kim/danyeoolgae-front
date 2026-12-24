@@ -31,7 +31,7 @@ export default function NotificationSettings() {
                   <span className="block font-semibold">{label}</span>
                   <span className="block text-sm text-muted">{hint}</span>
                 </span>
-                <input type="checkbox" checked={data[key] ?? false} disabled={update.isPending} onChange={(e) => update.mutate({ ...data, [key]: e.target.checked })} />
+                <input type="checkbox" checked={data[key]} disabled={update.isPending} onChange={(e) => update.mutate({ ...data, [key]: e.target.checked })} />
               </label>
             </li>
           ))}
@@ -51,7 +51,7 @@ export default function NotificationSettings() {
       )}
       <div className="divide-y divide-line border-t border-line">
         <DevicePush />
-        {data && <QuietHours quietStart={data.quietStart ?? null} quietEnd={data.quietEnd ?? null} disabled={update.isPending} onChange={(quiet) => update.mutate({ ...data, ...quiet })} />}
+        {data && <QuietHours quietStart={data.quietStart} quietEnd={data.quietEnd} disabled={update.isPending} onChange={(quiet) => update.mutate({ ...data, ...quiet })} />}
       </div>
       {problem && <p role="alert" className="text-sm text-danger">{problem.message}</p>}
       <p className="text-xs text-muted">꺼도 이미 받은 알림은 남아 있고, 리포트는 외출 기록에서 볼 수 있어요.</p>

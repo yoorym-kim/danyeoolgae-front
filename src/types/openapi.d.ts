@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put: operations["replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenes/{id}/zones": {
         parameters: {
             query?: never;
@@ -260,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["chat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenes": {
         parameters: {
             query?: never;
@@ -267,7 +299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post: operations["create_1"];
         delete?: never;
@@ -292,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets": {
         parameters: {
             query?: never;
@@ -299,7 +347,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post: operations["create_2"];
         delete?: never;
@@ -741,6 +789,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push-subscriptions/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["key"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{petId}/suggestion": {
         parameters: {
             query?: never;
@@ -812,7 +876,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -901,6 +965,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push-subscriptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["unsubscribe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -919,16 +999,34 @@ export interface components {
             /** Format: int32 */
             updated: number;
         };
-        NotificationSettings: {
+        UpdateNotificationSettings: {
             /** @description 분석 완료·실패 */
             analysis: boolean;
             /** @description 평소와 다른 기록 */
             deviation: boolean;
+            /** @description 매일 20시의 하루 요약. 빼면 지금 값을 유지한다 */
+            digest?: boolean;
+            /** @description HH:mm(한국 시각). quietEnd와 함께 정하거나 함께 null로 끈다. 빼면 지금 값을 유지한다 */
+            quietStart?: string | null;
+            /** @description HH:mm. quietStart보다 이르면 다음 날이다. 빼면 지금 값을 유지한다 */
+            quietEnd?: string | null;
         };
         ApiResponseNotificationSettings: {
             code?: string;
             message?: string;
             data?: components["schemas"]["NotificationSettings"];
+        };
+        NotificationSettings: {
+            /** @description 분석 완료·실패 */
+            analysis: boolean;
+            /** @description 평소와 다른 기록 */
+            deviation: boolean;
+            /** @description 매일 20시의 하루 요약 */
+            digest: boolean;
+            /** @description 푸시를 보내지 않는 시간의 시작 HH:mm(한국 시각). 정하지 않았으면 null */
+            quietStart: string | null;
+            /** @description 끝 HH:mm. 시작보다 이르면 다음 날이다 */
+            quietEnd: string | null;
         };
         AssignTracks: {
             assignments: components["schemas"]["TrackPet"][];
@@ -957,6 +1055,36 @@ export interface components {
             /** Format: int32 */
             firstSeenSec: number;
             thumbnailUrl: string | null;
+        };
+        Correction: {
+            /** Format: int32 */
+            startSec: number;
+            /** Format: int32 */
+            endSec: number;
+            /**
+             * @description 실제로 한 일. REST 편히 쉼, MOVE 그냥 움직임(물 마시기, 놀이), PACING 서성임, ABSENT 화면에 없었거나 다른 동물·사람
+             * @enum {string}
+             */
+            actual: "REST" | "MOVE" | "PACING" | "ABSENT";
+        };
+        CorrectionsRequest: {
+            items: components["schemas"]["Correction"][];
+        };
+        ApiResponseApplied: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Applied"];
+        };
+        Applied: {
+            items: components["schemas"]["Correction"][];
+            before: components["schemas"]["Score"];
+            after: components["schemas"]["Score"];
+        };
+        Score: {
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
+            /** Format: int32 */
+            anxietyIndex: number | null;
         };
         PutZones: {
             zones: components["schemas"]["ZoneIn"][];
@@ -1156,6 +1284,27 @@ export interface components {
             available: boolean;
             text: string | null;
         };
+        ChatRequest: {
+            message: string;
+            /** @description 지난 대화. 오래된 순 */
+            history: components["schemas"]["ChatTurn"][];
+        };
+        /** @description 지난 대화. 오래된 순 */
+        ChatTurn: {
+            /** @enum {string} */
+            role: "USER" | "ASSISTANT";
+            text: string;
+        };
+        Answer: {
+            reply: string;
+            /** @description 고칠 구간 제안. 저장하지 않았다. 없으면 [] */
+            corrections: components["schemas"]["Correction"][];
+        };
+        ApiResponseAnswer: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Answer"];
+        };
         CreateScene: {
             name: string;
         };
@@ -1173,6 +1322,22 @@ export interface components {
             /** Format: int32 */
             expiresInDays: number;
             scope: string;
+        };
+        Subscribe: {
+            endpoint: string;
+            /** @description base64url */
+            p256dh: string;
+            /** @description base64url */
+            auth: string;
+        };
+        ApiResponseSubscribed: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Subscribed"];
+        };
+        Subscribed: {
+            /** Format: int64 */
+            subscriptionId: number;
         };
         CreatePetRequest: {
             name: string;
@@ -1451,7 +1616,7 @@ export interface components {
             /** Format: int64 */
             notificationId: number;
             /** @enum {string} */
-            type: "ANALYSIS_DONE" | "ANALYSIS_FAILED" | "BASELINE_DEVIATION";
+            type: "ANALYSIS_DONE" | "ANALYSIS_FAILED" | "BASELINE_DEVIATION" | "DAILY_DIGEST";
             /** Format: int64 */
             sessionId: number | null;
             /** Format: int64 */
@@ -1462,6 +1627,16 @@ export interface components {
              */
             createdAt: string;
             read: boolean;
+            /**
+             * Format: date
+             * @description DAILY_DIGEST가 요약한 날(한국 시각). 다른 알림은 null
+             */
+            date: string | null;
+            /**
+             * Format: int32
+             * @description DAILY_DIGEST에서 그날 분석이 끝난 외출 수. 다른 알림은 null
+             */
+            sessions: number | null;
         };
         NotificationPage: {
             items: components["schemas"]["NotificationItem"][];
@@ -1834,6 +2009,21 @@ export interface components {
             endSec?: number;
             zone?: string;
         };
+        ApiResponseSessionCorrections: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SessionCorrections"];
+        };
+        SessionCorrections: {
+            items: components["schemas"]["Correction"][];
+            /**
+             * Format: int32
+             * @description 영상 길이(초)
+             */
+            durationSec: number;
+            /** @description AI와 대화할 수 있다 */
+            chatAvailable: boolean;
+        };
         ApiResponseListSceneItem: {
             code?: string;
             message?: string;
@@ -1870,6 +2060,15 @@ export interface components {
             trend: components["schemas"]["ProgressPoint"][];
             clips: Record<string, never>[];
             disclaimer: string;
+        };
+        ApiResponsePushKey: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PushKey"];
+        };
+        PushKey: {
+            /** @description 브라우저가 구독할 때 쓰는 공개 키(base64url). 서버에서 꺼져 있으면 null */
+            publicKey: string | null;
         };
         ApiResponseListPetProfile: {
             code?: string;
@@ -2131,7 +2330,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NotificationSettings"];
+                "application/json": components["schemas"]["UpdateNotificationSettings"];
             };
         };
         responses: {
@@ -2168,6 +2367,58 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListTrack"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionCorrections"];
+                };
+            };
+        };
+    };
+    replace: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseApplied"];
                 };
             };
         };
@@ -2679,7 +2930,35 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    chat: {
+        parameters: {
+            query?: {
+                petId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAnswer"];
+                };
+            };
+        };
+    };
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2771,7 +3050,31 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Subscribe"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubscribed"];
+                };
+            };
+        };
+    };
+    list_5: {
         parameters: {
             query?: {
                 includeDeleted?: boolean;
@@ -3631,6 +3934,26 @@ export interface operations {
             };
         };
     };
+    key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePushKey"];
+                };
+            };
+        };
+    };
     suggestion: {
         parameters: {
             query?: never;
@@ -3731,7 +4054,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -3839,6 +4162,28 @@ export interface operations {
             header?: never;
             path: {
                 linkId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    unsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
             };
             cookie?: never;
         };

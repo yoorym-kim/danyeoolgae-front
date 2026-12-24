@@ -5,6 +5,7 @@ import Icon from '../components/common/Icon'
 import Character from '../components/common/Character'
 import PetCard from '../components/pets/PetCard'
 import GradeBadge from '../components/report/GradeBadge'
+import HomePlan from '../components/report/HomePlan'
 import LineChart from '../components/report/LineChart'
 import SessionCard from '../components/report/SessionCard'
 import { ROUTES } from '../constants'
@@ -138,9 +139,12 @@ export default function HomePage() {
       <div className="flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="space-y-7">
           <PetProfiles />
-          <LatestSession />
+          <HomePlan />
         </div>
-        <RecentTrend />
+        <div className="space-y-7">
+          <LatestSession />
+          <RecentTrend />
+        </div>
       </div>
     </main>
   )

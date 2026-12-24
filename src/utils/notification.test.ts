@@ -17,7 +17,7 @@ describe('N008 알림 목록', () => {
   it('N003 하루 요약은 날짜와 외출 수를 적는다', () => {
     expect(messageOf({ type: 'DAILY_DIGEST', date: '2026-12-04', sessions: 2 })).toBe('12월 4일에 외출 2번을 분석했어요.')
     expect(messageOf({ type: 'DAILY_DIGEST', date: null, sessions: null })).toBe(KINDS.DAILY_DIGEST.message)
-    expect(messageOf({ type: 'ANALYSIS_DONE' })).toBe(KINDS.ANALYSIS_DONE.message)
+    expect(messageOf({ type: 'ANALYSIS_DONE', date: null, sessions: null })).toBe(KINDS.ANALYSIS_DONE.message)
   })
 
   it('N005 조용한 시간은 30분 간격으로 고르고 오전·오후로 읽는다', () => {
