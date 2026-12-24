@@ -13,6 +13,7 @@ vi.mock('../lib/api/sessions', () => ({ createSession: vi.fn(async () => ({ sess
 vi.mock('../lib/api/upload', () => ({
   startUpload: vi.fn(),
   getPartUrls: vi.fn(),
+  getUpload: vi.fn(),
   completeUpload: vi.fn(),
   cancelUpload: vi.fn(),
   putPart: vi.fn(),
@@ -53,6 +54,7 @@ beforeEach(() => {
   stored.clear()
   vi.clearAllMocks()
   vi.mocked(upload.startUpload).mockResolvedValue(record.upload)
+  vi.mocked(upload.getUpload).mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'no')) // 물어보지 못할 때는 이 기기의 기록을 쓴다
   vi.mocked(upload.getPartUrls).mockImplementation(async (_id, ns) => ns.map((n) => ({ partNumber: n, url: `u${n}`, expiresIn: 900 })))
   vi.mocked(upload.putPart).mockImplementation(async (url) => `etag-${url}`)
   vi.mocked(upload.completeUpload).mockResolvedValue({ sessionId: 3, status: 'ENDED', duplicate: false })
@@ -111,6 +113,22 @@ describe('업로드 이어 올리기', () => {
       { partNumber: 1, etag: 'old-1' },
       { partNumber: 2, etag: 'etag-u2' },
       { partNumber: 3, etag: 'etag-u3' },
+    ])
+  })
+
+  it('올라간 파트는 이 기기의 기록보다 서버를 믿는다', async () => {
+    vi.mocked(upload.getUpload).mockResolvedValue({
+      uploadId: 'u', partSize: 10, totalParts: 3, nextPart: 1,
+      uploadedParts: [{ partNumber: 2, etag: 's2' }, { partNumber: 3, etag: 's3' }],
+    })
+    const store = await load(record) // 기록에는 1번만 있다
+    store.getState().resume(file)
+    await settled(store, 'done')
+    expect(uploadedParts()).toEqual(['u1'])
+    expect(upload.completeUpload).toHaveBeenCalledWith(3, [
+      { partNumber: 1, etag: 'etag-u1' },
+      { partNumber: 2, etag: 's2' },
+      { partNumber: 3, etag: 's3' },
     ])
   })
 

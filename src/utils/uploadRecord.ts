@@ -2,7 +2,7 @@ import type { StartedUpload } from '../types/upload'
 
 const KEY = 'dyg.upload'
 
-/** 새로고침 뒤에도 이어 올릴 수 있게 남기는 기록. 서버에 파트 조회 API가 없어 이 기록만 믿는다. */
+/** 새로고침 뒤에도 이어 올릴 수 있게 남기는 기록. 어느 세션인지 찾는 데 쓰고, 올라간 파트는 서버에 다시 묻는다. 서버에 묻지 못하면 이 기록을 쓴다. */
 export interface UploadRecord {
   sessionId: number
   fileName: string
