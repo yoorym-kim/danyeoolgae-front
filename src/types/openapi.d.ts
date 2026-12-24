@@ -2269,6 +2269,8 @@ export interface components {
             zones: components["schemas"]["EvidenceZone"][];
             /** @description 시간 순서로 본 상태. 화면에 보이지 않은 시간은 들어 있지 않다 */
             timeline: components["schemas"]["TimelineSpan"][];
+            /** @description 보이다가 안 보인 구간과 마지막으로 보인 곳. 그곳에 있었다는 추정이며 지표와 등급에는 쓰지 않는다 */
+            unseen: components["schemas"]["UnseenSpan"][];
         };
         /** @description 시간 순서로 본 상태. 화면에 보이지 않은 시간은 들어 있지 않다 */
         TimelineSpan: {
@@ -2278,6 +2280,15 @@ export interface components {
             startSec: number;
             /** Format: int32 */
             endSec: number;
+        };
+        /** @description 보이다가 안 보인 구간과 마지막으로 보인 곳. 그곳에 있었다는 추정이며 지표와 등급에는 쓰지 않는다 */
+        UnseenSpan: {
+            /** Format: int32 */
+            startSec: number;
+            /** Format: int32 */
+            endSec: number;
+            /** @description 마지막으로 보인 구역. 구역 밖이었으면 null */
+            lastZone: string | null;
         };
         ApiResponseListEvent: {
             code?: string;

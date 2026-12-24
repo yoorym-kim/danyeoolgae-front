@@ -34,4 +34,6 @@ export type SessionEvidence = Schemas['SessionEvidence']
 export type EvidenceMoment = Schemas['EvidenceMoment']
 export type EvidenceReason = EvidenceMoment['reasons'][number]
 export type TimelineSpan = Schemas['TimelineSpan']
+/** 보이다가 안 보인 구간. 마지막으로 보인 곳에 있었다고 추정한다 */
+export type UnseenSpan = Schemas['UnseenSpan']
 export type PreviousSession = NonNullable<Comparison['previous']>

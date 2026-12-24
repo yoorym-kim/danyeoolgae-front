@@ -110,6 +110,12 @@
 }
 
 /* 뒤가 흐리게 비치는 판. 흐림은 스크롤을 느리게 하므로 화면에 하나뿐인 메뉴에만 쓴다. */
+/* 추정한 시간. 확인한 시간의 단색과 구분한다 */
+@utility hatch {
+  border: 1px dashed var(--color-edge);
+  background: repeating-linear-gradient(45deg, var(--color-edge) 0 1.5px, transparent 1.5px 6px);
+}
+
 @utility glass {
   background: rgb(255 255 255 / 0.72);
   backdrop-filter: blur(22px) saturate(1.3);
