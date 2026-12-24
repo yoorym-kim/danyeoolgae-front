@@ -7,6 +7,7 @@ export const createSession = (r: CreateSessionRequest) =>
 export const getSession = (id: number) => api<SessionDetail>(`/sessions/${id}`)
 export const listSessions = (page: number, petId?: number) =>
   api<SessionPage>(`/sessions?page=${page}&size=20${petId === undefined ? '' : `&petId=${petId}`}`)
+export const reanalyzeSession = (id: number) => api<CreatedSession>(`/sessions/${id}/reanalyze`, { method: 'POST' })
 const forPet = (petId?: number) => (petId === undefined ? '' : `?petId=${petId}`)
 export const getReport = (id: number, petId?: number) => api<Report>(`/sessions/${id}/report${forPet(petId)}`)
 export const getSummary = (id: number, petId?: number) => api<Summary>(`/sessions/${id}/summary${forPet(petId)}`)
