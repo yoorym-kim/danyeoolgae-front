@@ -27,6 +27,8 @@ export const listSessions = (page: number, { petId, from, to, minMinutes, maxMin
 export const changeStart = (id: number, startedAt: string) =>
   api<ChangedStart>(`/sessions/${id}`, { method: 'PATCH', body: JSON.stringify({ startedAt }) })
 export const reanalyzeSession = (id: number) => api<CreatedSession>(`/sessions/${id}/reanalyze`, { method: 'POST' })
+export const recordView = (id: number) =>
+  api<null>('/view-logs', { method: 'POST', body: JSON.stringify({ targetType: 'SESSION', targetId: id }) })
 const forPet = (petId?: number) => (petId === undefined ? '' : `?petId=${petId}`)
 export const getReport = (id: number, petId?: number) => api<Report>(`/sessions/${id}/report${forPet(petId)}`)
 export const getSummary = (id: number, petId?: number) => api<Summary>(`/sessions/${id}/summary${forPet(petId)}`)

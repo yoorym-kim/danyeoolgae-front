@@ -22,6 +22,9 @@ export function fill(keys: string[], points: ProgressPoint[]) {
   return keys.map((key) => ({ key, point: byKey.get(key) ?? null }))
 }
 
+/** 횟수 그래프의 세로축 끝. 반으로 나눠도 정수가 되도록 짝수로 올린다. */
+export const evenMax = (max: number) => Math.max(Math.ceil(max / 2) * 2, 2)
+
 /** "2026-12-21" → "12/21" */
 export const shortDate = (key: string) => key.slice(5).split('-').map(Number).join('/')
 

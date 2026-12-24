@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/view-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions": {
         parameters: {
             query?: never;
@@ -805,6 +821,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pets/{petId}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["views"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{petId}/suggestion": {
         parameters: {
             query?: never;
@@ -1170,6 +1202,12 @@ export interface components {
         ProgressRequest: {
             /** Format: double */
             progress: number;
+        };
+        ViewLogRequest: {
+            /** @enum {string} */
+            targetType: "SESSION";
+            /** Format: int64 */
+            targetId: number;
         };
         CreateSession: {
             /** Format: int64 */
@@ -2075,6 +2113,22 @@ export interface components {
             message?: string;
             data?: components["schemas"]["PetProfile"][];
         };
+        ApiResponseViews: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Views"];
+        };
+        /** @description 본 구간만, 날짜 순서 */
+        ViewPoint: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            count: number;
+        };
+        Views: {
+            /** @description 본 구간만, 날짜 순서 */
+            points: components["schemas"]["ViewPoint"][];
+        };
         ApiResponseOutingSuggestion: {
             code?: string;
             message?: string;
@@ -2635,6 +2689,30 @@ export interface operations {
             };
         };
     };
+    record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewLogRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     list_1: {
         parameters: {
             query?: {
@@ -2644,6 +2722,10 @@ export interface operations {
                 from?: string;
                 /** @description 외출 시작일. 이날까지 */
                 to?: string;
+                /** @description 외출 시간(분). 이만큼부터 */
+                minMinutes?: number;
+                /** @description 외출 시간(분). 이만큼까지. 30이면 30분 59초도 들어간다 */
+                maxMinutes?: number;
                 page?: number;
                 size?: number;
             };
@@ -3950,6 +4032,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePushKey"];
+                };
+            };
+        };
+    };
+    views: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                unit?: string;
+            };
+            header?: never;
+            path: {
+                petId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseViews"];
                 };
             };
         };

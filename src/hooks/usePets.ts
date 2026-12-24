@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { createPet, deletePet, deletePetPhoto, getPet, getPetInsights, getPlaces, getProgress, getSuggestion, getTrainingRule, listPets, putPetPhoto, putTrainingRule, updatePet } from '../lib/api/pets'
+import { createPet, deletePet, deletePetPhoto, getPet, getPetInsights, getPlaces, getProgress, getSuggestion, getTrainingRule, getViews, listPets, putPetPhoto, putTrainingRule, updatePet } from '../lib/api/pets'
 import type { CreatePetRequest, TrainingRuleRequest, UpdatePetRequest } from '../types/pet'
 import type { ProgressUnit } from '../types/report'
 import { ME_KEY } from './useMe'
@@ -91,3 +91,6 @@ export const useProgress = (petId: number | undefined, from: string, to: string,
 
 export const usePlaces = (petId: number, from: string, to: string, unit: ProgressUnit) =>
   useQuery({ queryKey: ['places', petId, from, to, unit], queryFn: () => getPlaces(petId, from, to, unit) })
+
+export const useViews = (petId: number, from: string, to: string, unit: ProgressUnit) =>
+  useQuery({ queryKey: ['views', petId, from, to, unit], queryFn: () => getViews(petId, from, to, unit) })
