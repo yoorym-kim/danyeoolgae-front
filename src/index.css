@@ -170,6 +170,10 @@
   .btn-small {
     @apply min-h-11 rounded-2xl px-4 py-2 text-sm;
   }
+  /* 그림에 붙은 막대 안의 단추. 화면의 다른 단추와 구분되게 바탕 없이 둔다. */
+  .btn-tool {
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-white transition-colors enabled:hover:bg-white/15 disabled:opacity-40;
+  }
   .btn-danger {
     @apply bg-danger text-white enabled:hover:bg-[#961a30];
   }
