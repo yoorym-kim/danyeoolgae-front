@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { assignTracks, getTracks } from '../lib/api/tracks'
+import type { SessionPage } from '../types/report'
 import type { TrackPet } from '../types/track'
 
 export const useTracks = (sessionId: number) =>
@@ -17,6 +18,8 @@ export function useAssignTracks(sessionId: number) {
       qc.removeQueries({ queryKey: ['report', sessionId] })
       qc.removeQueries({ queryKey: ['summary', sessionId] })
       qc.removeQueries({ queryKey: ['narrative', sessionId] })
+      // 목록으로 바로 돌아가도 새 목록이 올 때까지 '아이 지정 필요'가 남아 보이지 않게 한다.
+      qc.setQueriesData<SessionPage>({ queryKey: ['sessions'] }, (page) => page && { ...page, items: page.items.map((s) => (s.sessionId === sessionId ? { ...s, needsAssignment: false } : s)) })
       return Promise.all(AFFECTED.map((key) => qc.invalidateQueries({ queryKey: [key] })))
     },
   })
