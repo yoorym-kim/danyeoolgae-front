@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../constants'
 import { useLiveUpdates } from '../../hooks/useLiveUpdates'
 import { useUnreadCount } from '../../hooks/useNotifications'
+import { useRenewPush } from '../../hooks/usePush'
 import { useUploadStore } from '../../stores/uploadStore'
 import { canLeave, MORE, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
 import LogoutButton from '../account/LogoutButton'
@@ -18,6 +19,7 @@ const side = 'flex min-h-12 w-full items-center gap-3 rounded-2xl px-3.5 font-se
 export default function AppLayout() {
   const { pathname } = useLocation()
   useLiveUpdates()
+  useRenewPush()
   const { data: unread, refetch } = useUnreadCount()
   // 헤더는 화면을 옮겨도 남아 있으므로 옮길 때마다 읽지 않은 수를 다시 받는다.
   useEffect(() => {

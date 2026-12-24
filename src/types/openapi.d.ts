@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets": {
         parameters: {
             query?: never;
@@ -773,6 +789,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push-subscriptions/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["key"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{petId}/suggestion": {
         parameters: {
             query?: never;
@@ -933,6 +965,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/push-subscriptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["unsubscribe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -951,16 +999,34 @@ export interface components {
             /** Format: int32 */
             updated: number;
         };
-        NotificationSettings: {
+        UpdateNotificationSettings: {
             /** @description 분석 완료·실패 */
             analysis: boolean;
             /** @description 평소와 다른 기록 */
             deviation: boolean;
+            /** @description 매일 20시의 하루 요약. 빼면 지금 값을 유지한다 */
+            digest?: boolean;
+            /** @description HH:mm(한국 시각). quietEnd와 함께 정하거나 함께 null로 끈다. 빼면 지금 값을 유지한다 */
+            quietStart?: string | null;
+            /** @description HH:mm. quietStart보다 이르면 다음 날이다. 빼면 지금 값을 유지한다 */
+            quietEnd?: string | null;
         };
         ApiResponseNotificationSettings: {
             code?: string;
             message?: string;
             data?: components["schemas"]["NotificationSettings"];
+        };
+        NotificationSettings: {
+            /** @description 분석 완료·실패 */
+            analysis: boolean;
+            /** @description 평소와 다른 기록 */
+            deviation: boolean;
+            /** @description 매일 20시의 하루 요약 */
+            digest: boolean;
+            /** @description 푸시를 보내지 않는 시간의 시작 HH:mm(한국 시각). 정하지 않았으면 null */
+            quietStart: string | null;
+            /** @description 끝 HH:mm. 시작보다 이르면 다음 날이다 */
+            quietEnd: string | null;
         };
         AssignTracks: {
             assignments: components["schemas"]["TrackPet"][];
@@ -1257,6 +1323,22 @@ export interface components {
             expiresInDays: number;
             scope: string;
         };
+        Subscribe: {
+            endpoint: string;
+            /** @description base64url */
+            p256dh: string;
+            /** @description base64url */
+            auth: string;
+        };
+        ApiResponseSubscribed: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Subscribed"];
+        };
+        Subscribed: {
+            /** Format: int64 */
+            subscriptionId: number;
+        };
         CreatePetRequest: {
             name: string;
             species: string;
@@ -1534,7 +1616,7 @@ export interface components {
             /** Format: int64 */
             notificationId: number;
             /** @enum {string} */
-            type: "ANALYSIS_DONE" | "ANALYSIS_FAILED" | "BASELINE_DEVIATION";
+            type: "ANALYSIS_DONE" | "ANALYSIS_FAILED" | "BASELINE_DEVIATION" | "DAILY_DIGEST";
             /** Format: int64 */
             sessionId: number | null;
             /** Format: int64 */
@@ -1545,6 +1627,16 @@ export interface components {
              */
             createdAt: string;
             read: boolean;
+            /**
+             * Format: date
+             * @description DAILY_DIGEST가 요약한 날(한국 시각). 다른 알림은 null
+             */
+            date: string | null;
+            /**
+             * Format: int32
+             * @description DAILY_DIGEST에서 그날 분석이 끝난 외출 수. 다른 알림은 null
+             */
+            sessions: number | null;
         };
         NotificationPage: {
             items: components["schemas"]["NotificationItem"][];
@@ -1969,6 +2061,15 @@ export interface components {
             clips: Record<string, never>[];
             disclaimer: string;
         };
+        ApiResponsePushKey: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["PushKey"];
+        };
+        PushKey: {
+            /** @description 브라우저가 구독할 때 쓰는 공개 키(base64url). 서버에서 꺼져 있으면 null */
+            publicKey: string | null;
+        };
         ApiResponseListPetProfile: {
             code?: string;
             message?: string;
@@ -2229,7 +2330,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["NotificationSettings"];
+                "application/json": components["schemas"]["UpdateNotificationSettings"];
             };
         };
         responses: {
@@ -2543,10 +2644,6 @@ export interface operations {
                 from?: string;
                 /** @description 외출 시작일. 이날까지 */
                 to?: string;
-                /** @description 외출 시간(분). 이만큼부터 */
-                minMinutes?: number;
-                /** @description 외출 시간(분). 이만큼까지. 30이면 30분 59초도 들어간다 */
-                maxMinutes?: number;
                 page?: number;
                 size?: number;
             };
@@ -2949,6 +3046,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseShareLinkCreated"];
+                };
+            };
+        };
+    };
+    subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Subscribe"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSubscribed"];
                 };
             };
         };
@@ -3813,6 +3934,26 @@ export interface operations {
             };
         };
     };
+    key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePushKey"];
+                };
+            };
+        };
+    };
     suggestion: {
         parameters: {
             query?: never;
@@ -4021,6 +4162,28 @@ export interface operations {
             header?: never;
             path: {
                 linkId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    unsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
             };
             cookie?: never;
         };

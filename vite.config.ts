@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { importScripts: ['push-sw.js'] }, // 푸시를 받고 누르는 처리. public/push-sw.js
       manifest: {
         name: '다녀올개!',
         short_name: '다녀올개',
