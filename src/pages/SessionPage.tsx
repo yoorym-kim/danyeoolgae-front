@@ -121,7 +121,7 @@ function Session({ sessionId }: { sessionId: number }) {
 export default function SessionPage() {
   const sessionId = Number(useParams().sessionId)
   return (
-    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
+    <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6 print:max-w-none print:space-y-3 print:p-0">
       <Link to={ROUTES.sessions} className="back"><Icon name="left" className="size-5" />외출 기록</Link>
       <h1 className="title">세션 리포트</h1>
       {Number.isInteger(sessionId) && sessionId > 0 ? (

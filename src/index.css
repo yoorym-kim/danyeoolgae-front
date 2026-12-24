@@ -258,6 +258,12 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  /* 글자와 간격이 모두 rem이라 기준 크기만 줄이면 A4에 맞는 비율이 된다. 작은 글자는 읽을 수 있게 덜 줄인다. */
+  html {
+    font-size: 12px;
+    --text-xs: 0.8rem;
+    --text-sm: 0.92rem;
+  }
   body::before {
     display: none;
   }

@@ -42,7 +42,7 @@ export default function AppLayout() {
 
   return (
     <div className="pb-32 lg:pb-0 lg:pl-60 print:p-0!">
-      <div className="relative mx-auto max-w-md lg:max-w-[1100px]">
+      <div className="relative mx-auto max-w-md lg:max-w-[1100px] print:max-w-none">
         <header className="print:hidden! flex items-center justify-between gap-2 px-5 pt-5 lg:absolute lg:top-6 lg:right-6 lg:z-1 lg:p-0">
           <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
             <Logo />
