@@ -1,4 +1,6 @@
-# 🐶 다녀올개! — 프론트엔드
+<p align="center"><img src="docs/logo.webp" alt="다녀올개!" width="420"></p>
+
+# 다녀올개! 프론트엔드
 
 외출 중 집에서 찍은 영상을 올리면 반려동물의 행동을 분석해 외출마다 불안지수 리포트를 보여 주는 웹앱(PWA)입니다. https://danyeoolgae-front.vercel.app 에 배포되어 있습니다. 백엔드와 분석 워커는 [danyeoolgae](https://github.com/yoorym-kim/danyeoolgae)에 있습니다.
 

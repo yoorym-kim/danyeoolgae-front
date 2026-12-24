@@ -46,7 +46,7 @@ export default function SharedPage() {
       {/* 주소에 토큰이 있으므로 다른 곳으로 주소가 전달되지 않게 하고 검색에 남기지 않는다. */}
       <meta name="referrer" content="no-referrer" />
       <meta name="robots" content="noindex" />
-      <p><Logo /></p>
+      <p><Logo small className="h-8" /></p>
       <Shared key={token} token={token} />
     </main>
   )
