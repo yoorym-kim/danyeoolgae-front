@@ -1,5 +1,4 @@
 import type { ReactNode, Ref } from 'react'
-import Character from '../common/Character'
 import Logo from '../common/Logo'
 
 interface Props {
@@ -19,10 +18,7 @@ export default function WelcomeLayout({ step, title, titleRef, lead, plain = fal
   return (
     <main className="flex min-h-dvh flex-col p-6 lg:grid lg:grid-cols-[1fr_28rem] lg:items-center lg:justify-center lg:gap-16 lg:px-16 xl:grid-cols-[32rem_30rem] xl:gap-24">
       <div className="mb-6 shrink-0 space-y-3 lg:mb-0 lg:space-y-5 lg:text-center">
-        <div className="hidden flex-col items-center gap-6 lg:flex">
-          <Logo className="text-4xl" />
-          <Character name="wave" className="w-48" />
-        </div>
+        <Logo className="mx-auto hidden w-80 lg:block" />
         {step && (
           <div className="space-y-2">
             <p className="text-sm font-semibold text-muted">{step} / 2</p>

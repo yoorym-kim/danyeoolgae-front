@@ -47,7 +47,7 @@ export default function AppLayout() {
       <div className="relative mx-auto max-w-md lg:max-w-[1100px] print:max-w-none">
         <header className="print:hidden! flex items-center justify-between gap-2 px-5 pt-5 lg:absolute lg:top-6 lg:right-6 lg:z-1 lg:p-0">
           <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
-            <Logo />
+            <Logo small className="h-8" />
           </Link>
           <NotificationBell />
         </header>
@@ -78,7 +78,7 @@ export default function AppLayout() {
       </nav>
 
       <nav aria-label="주 메뉴" className="glass print:hidden! fixed inset-y-0 left-0 z-10 hidden w-56 overflow-y-auto rounded-r-[2.25rem] px-4 py-8 lg:block">
-        <Link to={ROUTES.home} onClick={guard} className="mb-6 block px-3.5"><Logo className="text-[1.7rem]" /></Link>
+        <Link to={ROUTES.home} onClick={guard} className="mb-6 block px-3.5"><Logo small className="h-10" /></Link>
         <div className="divide-y divide-edge/40">
           {MENU_GROUPS.map((group, i) => (
             <ul key={group[0].to} className="space-y-1.5 py-4 first:pt-0">
