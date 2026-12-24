@@ -5,7 +5,7 @@ import { petOf } from '../../utils/pet'
 import { dateTime, duration } from '../../utils/report'
 import { sessionPath } from '../../utils/tracks'
 import PetTag from '../pets/PetTag'
-import SessionGrades from './SessionGrades'
+import GradeBadge from './GradeBadge'
 import StatusText from './StatusText'
 
 interface Props {
@@ -15,24 +15,29 @@ interface Props {
   petId?: number
 }
 
-/** 외출 기록 한 줄. 여러 마리의 등급이 나온 기록은 이름표가 등급 옆에 붙는다. */
+/** 외출 기록 한 장. 마릿수와 관계없이 위에는 외출 정보, 아래에는 아이마다 한 줄씩 이름과 등급을 둔다. */
 export default function SessionCard({ session, pets, petId }: Props) {
-  const graded = session.petIds.length > 1 && !session.needsAssignment && session.petGrades.length > 0
+  const gradeOf = (id: number) => session.petGrades.find((g) => g.petId === id)?.grade
   return (
-    <Link to={sessionPath(session.sessionId, session.petIds.length > 1 ? petId : undefined)} className="card card-link flex items-center justify-between gap-3 px-5 py-4">
-      <span className="min-w-0 space-y-1.5">
-        {!graded && (
-          <span className="flex flex-wrap gap-1.5">
-            {session.petIds.map((id) => <PetTag key={id} pet={petOf(pets, id)} />)}
-          </span>
-        )}
-        <span className="block font-medium">{dateTime(session.startedAt)}</span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {!!session.durationSec && <span className="text-sm font-semibold">{duration(session.durationSec)} 외출</span>}
-          <StatusText status={session.status} />
+    <Link to={sessionPath(session.sessionId, session.petIds.length > 1 ? petId : undefined)} className="card card-link block space-y-3 px-5 py-4">
+      <span className="flex items-start justify-between gap-3">
+        <span className="min-w-0 space-y-1">
+          <span className="block font-semibold">{dateTime(session.startedAt)}</span>
+          {!!session.durationSec && <span className="block text-sm text-muted">{duration(session.durationSec)} 외출</span>}
         </span>
+        {session.needsAssignment ? <span className="tag shrink-0 bg-ink text-white">아이 지정 필요</span> : <span className="shrink-0"><StatusText status={session.status} /></span>}
       </span>
-      <SessionGrades session={session} pets={pets} />
+      <span className="flex flex-col gap-2 border-t border-line pt-3">
+        {session.petIds.map((id) => {
+          const grade = gradeOf(id)
+          return (
+            <span key={id} className="flex min-h-7 items-center justify-between gap-3">
+              <PetTag pet={petOf(pets, id)} />
+              {grade && <GradeBadge grade={grade} />}
+            </span>
+          )
+        })}
+      </span>
     </Link>
   )
 }
