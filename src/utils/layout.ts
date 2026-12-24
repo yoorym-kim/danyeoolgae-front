@@ -11,14 +11,17 @@ interface Tab {
   also: string[]
 }
 
-/** 좁은 화면에서는 '더보기' 안에, 넓은 화면에서는 왼쪽 메뉴에 바로 보이는 화면 */
-export const MORE: Tab[] = [
-  { to: ROUTES.pets, label: '반려동물 프로필', icon: 'pet', also: [] },
-  { to: ROUTES.zones, label: '카메라/구역 관리', icon: 'zone', also: [] },
-  { to: ROUTES.reports, label: '전문가 공유', icon: 'share', also: [] },
-  { to: ROUTES.family, label: '가족', icon: 'family', also: [] },
-  { to: ROUTES.account, label: '내 계정', icon: 'account', also: [] },
+/** 좁은 화면에서는 '더보기' 안에, 넓은 화면에서는 왼쪽 메뉴에 바로 보이는 화면. 묶음 사이에 구분선을 둔다. 로그아웃은 마지막 묶음에 붙인다. */
+export const MORE_GROUPS: Tab[][] = [
+  [
+    { to: ROUTES.pets, label: '반려동물 프로필', icon: 'pet', also: [] },
+    { to: ROUTES.zones, label: '카메라/구역 관리', icon: 'zone', also: [] },
+    { to: ROUTES.reports, label: '전문가 공유', icon: 'share', also: [] },
+    { to: ROUTES.family, label: '우리집 초대하기', icon: 'family', also: [] },
+  ],
+  [{ to: ROUTES.account, label: '내 계정', icon: 'account', also: [] }],
 ]
+const MORE = MORE_GROUPS.flat()
 
 export const NAV: Tab[] = [
   { to: ROUTES.home, label: '홈', icon: 'home', also: [] },
@@ -27,6 +30,9 @@ export const NAV: Tab[] = [
   { to: ROUTES.progress, label: '추세', icon: 'trend', also: [] },
   { to: ROUTES.more, label: '더보기', icon: 'more', also: MORE.map((m) => m.to) },
 ]
+
+/** 넓은 화면의 왼쪽 메뉴: 외출 기록 | 우리집 | 계정 */
+export const MENU_GROUPS: Tab[][] = [NAV.filter((item) => item.to !== ROUTES.more), ...MORE_GROUPS]
 
 /** aria-current 값 */
 export function navCurrent({ to, also }: Pick<Tab, 'to' | 'also'>, pathname: string) {

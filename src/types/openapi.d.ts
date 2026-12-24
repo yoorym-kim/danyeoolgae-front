@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/users/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/notifications/{id}/read": {
         parameters: {
             query?: never;
@@ -174,6 +190,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/password/email-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendPasswordCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/password/email-code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyPasswordCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendFeedback"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1013,6 +1077,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invites/{token}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/internal/zone-suggestions/{id}": {
         parameters: {
             query?: never;
@@ -1113,6 +1193,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ChangePassword: {
+            password: string;
+            /** @description 메일로 받은 코드 */
+            emailCode: string;
+        };
+        ApiResponseTokens: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Tokens"];
+        };
+        Tokens: {
+            accessToken?: string;
+            refreshToken?: string;
+            /** Format: int64 */
+            expiresIn?: number;
+        };
         ApiResponseVoid: {
             code?: string;
             message?: string;
@@ -1304,6 +1400,41 @@ export interface components {
             targetType: "SESSION";
             /** Format: int64 */
             targetId: number;
+        };
+        ApiResponseSent: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Sent"];
+        };
+        Sent: {
+            /**
+             * Format: int64
+             * @description 코드를 쓸 수 있는 시간(초)
+             */
+            expiresIn: number;
+            /**
+             * Format: int64
+             * @description 다시 받을 수 있을 때까지(초)
+             */
+            resendAfter: number;
+        };
+        PasswordCode: {
+            code: string;
+        };
+        ApiResponseVerified: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Verified"];
+        };
+        Verified: {
+            /**
+             * Format: int64
+             * @description 가입하거나 비밀번호를 바꿔야 하는 시간(초)
+             */
+            expiresIn: number;
+        };
+        SendFeedback: {
+            content: string;
         };
         CreateSession: {
             /** Format: int64 */
@@ -1620,17 +1751,6 @@ export interface components {
         TokenRequest: {
             refreshToken: string;
         };
-        ApiResponseTokens: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["Tokens"];
-        };
-        Tokens: {
-            accessToken?: string;
-            refreshToken?: string;
-            /** Format: int64 */
-            expiresIn?: number;
-        };
         LoginRequest: {
             email: string;
             password: string;
@@ -1658,38 +1778,9 @@ export interface components {
         EmailCodeRequest: {
             email: string;
         };
-        ApiResponseSent: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["Sent"];
-        };
-        Sent: {
-            /**
-             * Format: int64
-             * @description 코드를 쓸 수 있는 시간(초)
-             */
-            expiresIn: number;
-            /**
-             * Format: int64
-             * @description 다시 받을 수 있을 때까지(초)
-             */
-            resendAfter: number;
-        };
         VerifyEmailCodeRequest: {
             email: string;
             code: string;
-        };
-        ApiResponseVerified: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["Verified"];
-        };
-        Verified: {
-            /**
-             * Format: int64
-             * @description 가입을 마쳐야 하는 시간(초)
-             */
-            expiresIn: number;
         };
         UpdateMe: {
             nickname: string;
@@ -1708,6 +1799,13 @@ export interface components {
             onboarded: boolean;
             /** @description 카카오로 가입했으면 false */
             hasPassword: boolean;
+            /** @description 카카오가 이메일을 주지 않았으면 null */
+            email: string | null;
+            /**
+             * @description 가입하고 로그인하는 방법
+             * @enum {string}
+             */
+            loginType: "EMAIL" | "KAKAO";
         };
         ChangeStart: {
             /**
@@ -1795,6 +1893,23 @@ export interface components {
              * @description DAILY_DIGEST에서 그날 분석이 끝난 외출 수. 다른 알림은 null
              */
             sessions: number | null;
+            /** @description 이 알림이 말하는 아이들. petId가 있으면 그 아이, 없으면 외출에 함께 나온 아이 모두 */
+            pets: components["schemas"]["NotificationPet"][];
+            /**
+             * Format: date-time
+             * @description 외출 시작 시각(한국 시각)
+             */
+            startedAt: string | null;
+            /**
+             * Format: int32
+             * @description 영상 길이(초). 분석이 끝나야 안다
+             */
+            durationSec: number | null;
+            /**
+             * @description BASELINE_DEVIATION에서 평소와 달랐던 지표
+             * @enum {string|null}
+             */
+            metric: "calmDelay" | "onsetEarliness" | "doorZoneRatio" | "pacingScore" | null;
         };
         NotificationPage: {
             items: components["schemas"]["NotificationItem"][];
@@ -1802,6 +1917,17 @@ export interface components {
             page: number;
             /** Format: int64 */
             totalElements: number;
+        };
+        /** @description 이 알림이 말하는 아이들. petId가 있으면 그 아이, 없으면 외출에 함께 나온 아이 모두 */
+        NotificationPet: {
+            /** Format: int64 */
+            petId: number;
+            name: string;
+            /**
+             * @description 지금 그 외출의 등급. 아직 없으면 null
+             * @enum {string|null}
+             */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN" | null;
         };
         SseEmitter: {
             /** Format: int64 */
@@ -2406,6 +2532,20 @@ export interface components {
              */
             expiresAt: string;
         };
+        ApiResponseInviteCheck: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["InviteCheck"];
+        };
+        InviteCheck: {
+            /**
+             * @description 참여할 수 없는 이유. 참여할 수 있으면 null
+             * @enum {string|null}
+             */
+            blocked: "OWN_INVITE" | "ALREADY_MEMBER" | "HOUSEHOLD_IN_USE" | "NICKNAME_DUPLICATED" | null;
+            /** @description 사용자에게 보여 줄 이유 */
+            reason: string | null;
+        };
         ApiResponseZoneImage: {
             code?: string;
             message?: string;
@@ -2449,6 +2589,30 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePassword"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTokens"];
+                };
+            };
+        };
+    };
     read: {
         parameters: {
             query?: never;
@@ -2849,6 +3013,74 @@ export interface operations {
             };
         };
     };
+    sendPasswordCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSent"];
+                };
+            };
+        };
+    };
+    verifyPasswordCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordCode"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVerified"];
+                };
+            };
+        };
+    };
+    sendFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendFeedback"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     list_1: {
         parameters: {
             query?: {
@@ -2862,6 +3094,8 @@ export interface operations {
                 minMinutes?: number;
                 /** @description 외출 시간(분). 이만큼까지. 30이면 30분 59초도 들어간다 */
                 maxMinutes?: number;
+                /** @description 정렬. 불안지수로 세우면 점수가 없는 기록은 맨 뒤에 온다 */
+                sort?: "LATEST" | "OLDEST" | "ANXIETY_HIGH" | "ANXIETY_LOW";
                 page?: number;
                 size?: number;
             };
@@ -4477,6 +4711,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseInvitePreview"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInviteCheck"];
                 };
             };
         };

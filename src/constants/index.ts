@@ -24,8 +24,11 @@ export const ROUTES = {
   share: '/share/:token',
   family: '/family',
   invite: '/invite/:token', // 서버 HouseholdController가 만드는 주소와 같게 둔다
-  notifications: '/notifications',
+  notifications: '/notifications', // 화면은 없고 홈에서 알림 창을 연다. 서버의 푸시가 이 주소를 쓴다
   progress: '/progress',
   sessions: '/sessions',
   session: '/sessions/:sessionId',
 } as const
+
+/** 푸시의 /notifications 주소로 들어오면 이 값을 들고 홈으로 가서 알림 창을 연다. */
+export const OPEN_NOTIFICATIONS = { notifications: true }

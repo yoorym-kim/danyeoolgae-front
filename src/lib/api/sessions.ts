@@ -14,14 +14,17 @@ export interface SessionFilter {
   /** 외출 시간(분). 두 값 모두 들어간다 */
   minMinutes?: number
   maxMinutes?: number
+  sort?: SessionSort
 }
-export const listSessions = (page: number, { petId, from, to, minMinutes, maxMinutes }: SessionFilter = {}) => {
+export type SessionSort = 'LATEST' | 'OLDEST' | 'ANXIETY_HIGH' | 'ANXIETY_LOW'
+export const listSessions = (page: number, { petId, from, to, minMinutes, maxMinutes, sort }: SessionFilter = {}) => {
   const query = new URLSearchParams({ page: String(page), size: '20' })
   if (petId !== undefined) query.set('petId', String(petId))
   if (from) query.set('from', from)
   if (to) query.set('to', to)
   if (minMinutes !== undefined) query.set('minMinutes', String(minMinutes))
   if (maxMinutes !== undefined) query.set('maxMinutes', String(maxMinutes))
+  if (sort) query.set('sort', sort)
   return api<SessionPage>(`/sessions?${query}`)
 }
 export const changeStart = (id: number, startedAt: string) =>

@@ -25,6 +25,9 @@ const ICONS = {
   close: 'M6 6l12 12M18 6L6 18',
   left: 'M15 6l-6 6 6 6',
   right: 'M9 6l6 6-6 6',
+  down: 'M6 9l6 6 6-6',
+  calendar: 'M5 6h14v14H5zM5 10.5h14M9 3.5v4M15 3.5v4',
+  sort: 'M8 5v14m0 0l-3.5-3.5M8 19l3.5-3.5M16 19V5m0 0l-3.5 3.5M16 5l3.5 3.5',
 } as const
 
 export type IconName = keyof typeof ICONS

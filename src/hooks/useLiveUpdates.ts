@@ -50,7 +50,7 @@ export function useLiveUpdates() {
           () => {
             delay = 500
             useLiveStore.setState({ connected: true })
-            // 끊긴 동안 놓친 변경을 채운다. 가족에서 빠지면 서버가 연결을 끊으므로 다시 연결했을 때는 모두 새로 받는다.
+            // 끊긴 동안 놓친 변경을 채운다. 우리집에서 빠지면 서버가 연결을 끊으므로 다시 연결했을 때는 모두 새로 받는다.
             if (again) void qc.invalidateQueries()
             else refresh(['session'], ['sessions'], ['notifications'])
             again = true
