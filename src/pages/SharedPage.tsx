@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import Logo from '../components/common/Logo'
 import PetTag from '../components/pets/PetTag'
 import TrendCharts from '../components/report/TrendCharts'
+import SharedOuting from '../components/share/SharedOuting'
 import { useSharedView } from '../hooks/useShare'
 import { ApiError } from '../lib/api/client'
 import { fill } from '../utils/progress'
@@ -16,11 +17,12 @@ function Shared({ token }: { token: string }) {
   if (!data) return <Loading />
   return (
     <>
+      <h1 className="title">{data.outing ? '외출 리포트' : '기간 리포트'}</h1>
       <p className="flex flex-wrap items-center gap-2 text-muted">
         <PetTag pet={data.pet} large />
-        {data.period.from} ~ {data.period.to}
+        {data.outing ? data.period.from : `${data.period.from} ~ ${data.period.to}`}
       </p>
-      <TrendCharts rows={fill(weekKeys(data.period.from, data.period.to), data.trend)} period="그 주의 월요일" />
+      {data.outing ? <SharedOuting outing={data.outing} /> : <TrendCharts rows={fill(weekKeys(data.period.from, data.period.to), data.trend)} period="그 주의 월요일" />}
       <p role="note" className="px-1 text-xs text-muted">{data.disclaimer}</p>
     </>
   )
@@ -35,7 +37,6 @@ export default function SharedPage() {
       <meta name="referrer" content="no-referrer" />
       <meta name="robots" content="noindex" />
       <p><Logo /></p>
-      <h1 className="title">공유 리포트</h1>
       <Shared key={token} token={token} />
     </main>
   )

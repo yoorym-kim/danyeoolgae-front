@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getEvidence, getReport, getSession, getSummary, listSessions, reanalyzeSession } from '../lib/api/sessions'
+import { changeStart, getEvidence, getReport, getSession, getSummary, listSessions, reanalyzeSession, type SessionFilter } from '../lib/api/sessions'
 import { useLiveStore } from '../stores/liveStore'
 import { inProgress } from '../utils/report'
 
@@ -39,12 +39,18 @@ export function useReanalyze(sessionId: number) {
   })
 }
 
+/** 외출 시작 시각을 고친다. 순서가 바뀌면 서버가 여러 기록의 점수를 다시 매기므로 받아 둔 값을 모두 다시 받는다. */
+export function useChangeStart(sessionId: number) {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: (startedAt: string) => changeStart(sessionId, startedAt), onSuccess: () => qc.invalidateQueries() })
+}
+
 /** 분석 중인 기록이 있으면 끝날 때까지 목록도 다시 받는다. */
-export function useSessions(page: number, petId?: number) {
+export function useSessions(page: number, filter: SessionFilter = {}) {
   const live = useLiveStore((s) => s.connected)
   return useQuery({
-    queryKey: ['sessions', page, petId],
-    queryFn: () => listSessions(page, petId),
+    queryKey: ['sessions', page, filter],
+    queryFn: () => listSessions(page, filter),
     placeholderData: keepPreviousData,
     refetchInterval: (query) => (query.state.data?.items.some((s) => inProgress(s.status)) ? (live ? LIVE_POLL_MS : LIST_POLL_MS) : false),
   })

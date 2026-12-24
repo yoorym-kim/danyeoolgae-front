@@ -48,6 +48,8 @@ export function shareErrorText(code: string) {
       return '보낸 분이 폐기한 링크예요.'
     case 'LINK_NOT_FOUND':
       return '찾을 수 없는 링크예요. 주소가 모두 복사됐는지 확인해 주세요.'
+    case 'REPORT_NOT_READY':
+      return '리포트를 다시 만들고 있어요. 잠시 후 다시 열어 주세요.'
     default:
       return '리포트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.'
   }

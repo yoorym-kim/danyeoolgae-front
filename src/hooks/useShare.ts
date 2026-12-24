@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as share from '../lib/api/share'
-import type { CreateLinkRequest, CreateReportRequest } from '../types/share'
+import type { CreateReportRequest, LinkTarget } from '../types/share'
 
 export const usePeriodReports = (petId: number, page: number, size: number) =>
   useQuery({
@@ -20,24 +20,30 @@ export function useCreatePeriodReport(petId: number) {
   })
 }
 
-export const useLinks = (reportId: number) =>
-  useQuery({ queryKey: ['links', reportId], queryFn: () => share.listLinks(reportId) })
+export const useLinks = (target: LinkTarget) =>
+  useQuery({
+    queryKey: ['links', target],
+    queryFn: () => ('reportId' in target ? share.listLinks(target.reportId) : share.listSessionLinks(target.sessionId, target.petId)),
+  })
 
-export function useCreateLink(reportId: number) {
+export function useCreateLink(target: LinkTarget) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (r: CreateLinkRequest) => share.createLink(reportId, r),
+    mutationFn: (expiresInDays: number) =>
+      'reportId' in target
+        ? share.createLink(target.reportId, { expiresInDays, scope: 'SUMMARY' })
+        : share.createSessionLink(target.sessionId, { petId: target.petId, expiresInDays }),
     // 발급한 주소는 화면을 벗어나면 메모리에도 남기지 않는다.
     gcTime: 0,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['links', reportId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['links', target] }),
   })
 }
 
-export function useRevokeLink(reportId: number) {
+export function useRevokeLink(target: LinkTarget) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: share.revokeLink,
-    onSettled: () => qc.invalidateQueries({ queryKey: ['links', reportId] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['links', target] }),
   })
 }
 

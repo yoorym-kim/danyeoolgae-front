@@ -7,13 +7,15 @@ import PetChips from '../components/pets/PetChips'
 import PetTag from '../components/pets/PetTag'
 import Reanalyze from '../components/report/Reanalyze'
 import ReportView from '../components/report/ReportView'
+import StartTime from '../components/report/StartTime'
 import TrackAssign from '../components/report/TrackAssign'
+import ShareReport from '../components/share/ShareReport'
 import { ROUTES } from '../constants'
 import { useAllPets } from '../hooks/usePets'
 import { useReport, useSessionStatus, useSummary } from '../hooks/useSession'
 import { ApiError } from '../lib/api/client'
 import { petIntro, petOf } from '../utils/pet'
-import { dateTime, inProgress, STATUS_LABEL, WAITING_NOTE } from '../utils/report'
+import { inProgress, STATUS_LABEL, WAITING_NOTE } from '../utils/report'
 import { reportPet } from '../utils/tracks'
 import Icon from '../components/common/Icon'
 import Loading from '../components/common/Loading'
@@ -33,7 +35,7 @@ function Session({ sessionId }: { sessionId: number }) {
   const summary = useSummary(sessionId, load, multi ? petId : undefined)
   const sessionPets = (pets.data ?? []).filter((p) => petIds.includes(p.petId))
 
-  const startedAt = session.data && <p className="text-sm text-muted">외출 시작 {dateTime(session.data.startedAt)}</p>
+  const startedAt = session.data && <StartTime sessionId={sessionId} startedAt={session.data.startedAt} />
   const pet = petOf(sessionPets, petId)
   const unassigned = report.error instanceof ApiError && report.error.code === 'PETS_NOT_ASSIGNED'
 
@@ -58,7 +60,8 @@ function Session({ sessionId }: { sessionId: number }) {
     return (
       <>
         {pet && (
-          <section aria-label="리포트의 주인공" className="flex items-center gap-4">
+          <section aria-label="리포트의 주인공" className="relative flex items-center gap-4">
+            {report.data && <div className="absolute -top-16 right-0"><ShareReport sessionId={sessionId} petId={pet.petId} petName={pet.name} day={session.data.startedAt.slice(0, 10)} /></div>}
             <PetAvatar pet={pet} className="size-20 rounded-3xl" />
             <div className="min-w-0">
               <h2 className="text-xl font-bold break-all">{pet.name}</h2>
@@ -70,7 +73,10 @@ function Session({ sessionId }: { sessionId: number }) {
         {multi && (
           <div className="flex flex-wrap items-center justify-between gap-4">
             <PetChips legend="아이 선택" pets={sessionPets} value={petId} onChange={(id) => setParams({ petId: String(id) }, { replace: true })} />
-            <button type="button" onClick={() => setReassigning(true)} className="btn-small">다시 지정</button>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+              <span className="text-muted print:hidden">이 아이가 아닌가요?</span>
+              <button type="button" onClick={() => setReassigning(true)} className="btn-small">영상에 나온 아이 다시 지정하기</button>
+            </div>
           </div>
         )}
         {multi && !found ? (
