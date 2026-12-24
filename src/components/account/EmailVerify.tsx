@@ -6,20 +6,22 @@ import Icon from '../common/Icon'
 import TextField from '../common/TextField'
 
 interface Props {
+  /** 무엇을 하려고 인증하는지. 비밀번호를 바꿀 때는 로그인한 사람의 이메일로 보낸다 */
+  purpose?: 'signup' | 'password'
   email: string
   /** 이메일 형식이 맞는지 */
   emailValid: boolean
-  /** 가입하기를 눌렀는데 아직 인증하지 않았는지 */
+  /** 마지막 단추를 눌렀는데 아직 인증하지 않았는지 */
   missing: boolean
   verified: boolean
-  /** 인증을 마치면 가입할 때 함께 보낼 코드를 넘긴다 */
+  /** 인증을 마치면 마지막에 함께 보낼 코드를 넘긴다 */
   onVerified: (code: string) => void
 }
 
 /** 인증코드를 메일로 받아 확인한다. 이메일을 고치면 부모가 key를 바꿔 처음부터 다시 한다. */
-export default function EmailVerify({ email, emailValid, missing, verified, onVerified }: Props) {
-  const send = useSendEmailCode()
-  const verify = useVerifyEmailCode()
+export default function EmailVerify({ purpose = 'signup', email, emailValid, missing, verified, onVerified }: Props) {
+  const send = useSendEmailCode(purpose)
+  const verify = useVerifyEmailCode(purpose)
   const [code, setCode] = useState('')
   const [until, setUntil] = useState<{ code: number; resend: number }>()
   const now = useNow(!!until && !verified)
