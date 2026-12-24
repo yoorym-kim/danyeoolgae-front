@@ -41,7 +41,7 @@ function PeriodReport({ reportId }: { reportId: number }) {
         </ClipGrid>
       )}
       <p role="note" className="text-xs text-muted">{data.disclaimer}</p>
-      {owner && <ShareLinks target={{ reportId }} clips={data.clips} hint="링크를 가진 사람은 로그인 없이 아이 이름과 이 기간의 추이 요약을 볼 수 있어요. 대표 장면 사진은 고르지 않으면 보이지 않아요." message={`${petOf(pets.data, data.petId)?.name ?? '우리 아이'}의 ${data.fromDate} ~ ${data.toDate} 리포트예요.`} />}
+      {owner && <ShareLinks target={{ reportId }} clips={data.clips} hint="링크를 가진 사람은 로그인 없이 아이 이름과 이 기간의 추이 요약을 볼 수 있어요. 대표 장면 사진은 고르지 않으면 보이지 않아요." message={`${petOf(pets.data, data.petId)?.name ?? '반려동물'}의 ${data.fromDate} ~ ${data.toDate} 리포트예요.`} />}
     </>
   )
 }
