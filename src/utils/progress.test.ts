@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buckets, fill, niceMinutes, shortDate, smoothPath, splitRuns } from './progress'
+import { buckets, evenMax, fill, niceMinutes, shortDate, smoothPath, splitRuns } from './progress'
 
 const point = { sessions: 1, avgAnxietyOnsetSec: null, avgAnxietyIndex: 30, stableRatio: 1 }
 
@@ -41,5 +41,11 @@ describe('R006 추세 선', () => {
   })
   it('두 점 사이의 조절점 높이가 두 점과 같아 값이 넘치지 않는다', () => {
     expect(smoothPath([{ x: 0, y: 10 }, { x: 20, y: 50 }])).toBe('M0 10C10 10 10 50 20 50')
+  })
+})
+
+describe('N006 영상을 다시 본 횟수', () => {
+  it('N006 세로축 끝은 반으로 나눠도 정수인 짝수다', () => {
+    expect([0, 1, 2, 3, 7].map(evenMax)).toEqual([2, 2, 2, 4, 8])
   })
 })
