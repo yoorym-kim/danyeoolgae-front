@@ -5,6 +5,8 @@ import ChartCard, { ValuePill, type ChartPoint } from './ChartCard'
 const COLORS = {
   anxiety: 'text-line-anxiety',
   onset: 'text-line-onset',
+  /** 홈의 메모지 */
+  note: 'text-note-line',
 }
 
 interface Props {
@@ -28,7 +30,7 @@ export default function LineChart({ title, hint, color, points, ticks, format }:
   const runs = splitRuns(at)
 
   return (
-    <ChartCard title={title} hint={hint} ticks={ticks} format={format} points={points} shown={shown} onShow={setActive}>
+    <ChartCard title={title} hint={hint} ticks={ticks} format={format} points={points} shown={shown} onShow={setActive} note={color === 'note'}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={`absolute inset-0 size-full overflow-visible fill-none stroke-current ${COLORS[color]}`} strokeLinecap="round">
         <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="currentColor" stopOpacity="0.32" />

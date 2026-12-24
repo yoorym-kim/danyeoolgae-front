@@ -1,5 +1,7 @@
 import type { PetProfile } from '../../types/pet'
-import PetAvatar from './PetAvatar'
+import Icon from '../common/Icon'
+import PetPick from './PetPick'
+import PetTag from './PetTag'
 
 interface Props {
   pets: PetProfile[]
@@ -11,23 +13,23 @@ interface Props {
   all?: boolean
 }
 
-/** 아이를 얼굴과 이름으로 고르는 단추 */
+/** 아이 하나를 둥근 얼굴로 고른다. */
 export default function PetChips({ pets, value, onChange, legend, all = false }: Props) {
   return (
-    <fieldset className="flex flex-wrap gap-4">
+    <fieldset className="flex flex-wrap gap-x-3 gap-y-4">
       <legend className="sr-only">{legend}</legend>
       {all && (
-        <label className="chip">
-          <input type="radio" name="pet" className="sr-only" checked={value === undefined} onChange={() => onChange(undefined)} />
-          모두
-        </label>
+        <PetPick type="radio" checked={value === undefined} onChange={() => onChange(undefined)}>
+          <span className="flex w-18 flex-col items-center gap-1 text-sm leading-tight font-bold">
+            <span className="story-ring"><span className="flex size-15 items-center justify-center rounded-full bg-lilac"><Icon name="pet" className="size-7" /></span></span>
+            <span className="story-name">모두</span>
+          </span>
+        </PetPick>
       )}
       {pets.map((p) => (
-        <label key={p.petId} className="chip chip-pet">
-          <input type="radio" name="pet" className="sr-only" checked={value === p.petId} onChange={() => onChange(p.petId)} />
-          <PetAvatar pet={p} />
-          {p.name}
-        </label>
+        <PetPick key={p.petId} type="radio" checked={value === p.petId} onChange={() => onChange(p.petId)}>
+          <PetTag pet={p} large />
+        </PetPick>
       ))}
     </fieldset>
   )

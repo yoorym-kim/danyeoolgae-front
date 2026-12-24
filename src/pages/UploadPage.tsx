@@ -8,6 +8,7 @@ import SceneSelect from '../components/common/SceneSelect'
 import Character from '../components/common/Character'
 import UploadZones from '../components/zones/UploadZones'
 import TextField from '../components/common/TextField'
+import PetPick from '../components/pets/PetPick'
 import PetTag from '../components/pets/PetTag'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
@@ -116,18 +117,13 @@ function UploadForm() {
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-ink">영상에 나오는 아이</legend>
-        {pets.data.map((p) => (
-          <label key={p.petId} className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              checked={selectedPets.includes(p.petId!)}
-              onChange={(e) =>
-                setPetIds(e.target.checked ? [...selectedPets, p.petId!] : selectedPets.filter((id) => id !== p.petId))
-              }
-            />
-            <PetTag pet={p} large />
-          </label>
-        ))}
+        <div className="flex flex-wrap gap-x-3 gap-y-4">
+          {pets.data.map((p) => (
+            <PetPick key={p.petId} type="checkbox" checked={selectedPets.includes(p.petId)} onChange={(on) => setPetIds(on ? [...selectedPets, p.petId] : selectedPets.filter((id) => id !== p.petId))}>
+              <PetTag pet={p} large />
+            </PetPick>
+          ))}
+        </div>
       </fieldset>
 
       <SceneSelect label="촬영한 장면" scenes={scenes.data ?? []} value={selectedScene} onChange={(id) => { setSceneId(id); if (selectedScene !== undefined) resetZones() }} />

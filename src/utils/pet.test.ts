@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { birthInput, breedLook, familyGreeting, insightRows, isWeightInput, petErrors, petIntro, petName, petRows, petValues, toCreate, toPetForm, trimWeight } from './pet'
+import { birthInput, breedLook, familyGreeting, insightRows, isWeightInput, petErrors, petIntro, petLook, petName, petRows, petValues, toCreate, toPetForm, trimWeight } from './pet'
 
 const pets = [{ petId: 1, name: '보리' }]
 
@@ -76,6 +76,8 @@ describe('P001 C001 프로필 카드와 품종 얼굴', () => {
     expect(petIntro({ birthDate: '2026-03-01' }, '2026-12-22')).toBe('1살 미만')
   })
   it('견종 이름에 들어 있는 말로 얼굴을 고르고, 모르면 기본 얼굴을 쓴다', () => {
+    expect(petLook({ species: 'CAT', breed: '푸들' })).toBe('cat')
+    expect(petLook({ species: 'DOG', breed: '비글' })).toBe('beagle')
     expect(breedLook('토이 푸들')).toBe('poodle')
     expect(breedLook('시바견')).toBe('shiba')
     expect(breedLook('비글')).toBe('beagle')

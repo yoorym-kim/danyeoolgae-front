@@ -22,7 +22,7 @@ export default function Steps({ steps, storageKey }: { steps: string[]; storageK
     }
   }
   return (
-    <ul className="divide-y divide-dashed divide-[#d9c98f]">
+    <ul className="divide-y divide-note-line/60 border-b border-note-line/60">
       {steps.map((step) => (
         <li key={step}>
           <label className="flex min-h-12 cursor-pointer items-center gap-3 py-2.5">

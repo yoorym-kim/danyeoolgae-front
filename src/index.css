@@ -34,6 +34,10 @@
   --color-anxious: #ffd9d2;
   --color-anxious-ink: #9c2a18;
 
+  /* 메모지. 흰색에 가까운 레몬빛 종이에 하늘색 줄 */
+  --color-note: #fffdee;
+  --color-note-line: #3b97d3;
+
   /* 그래프. 행동과 지표마다 하나씩 정해 두고 바꿔 쓰지 않는다. */
   --color-act-rest: #86c796;
   --color-act-move: #efc75e;
@@ -210,9 +214,24 @@
   .chip {
     @apply inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white/62 px-5 text-sm font-semibold text-muted shadow-soft transition-colors hover:bg-white has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink;
   }
-  /* 얼굴이 함께 들어가는 선택 이름표 */
-  .chip-pet {
-    @apply gap-2 pr-4.5 pl-1.5 text-base;
+  /* 둥근 얼굴 아래에 이름을 적는 이름표. 고르는 자리에서는 고른 아이의 테두리에 색이 든다. */
+  .story-ring {
+    @apply rounded-full bg-line p-0.5;
+  }
+  .story-ring > * {
+    @apply border-2 border-white;
+  }
+  .story-name {
+    @apply max-w-full truncate;
+  }
+  .story-pick {
+    @apply relative cursor-pointer rounded-2xl text-muted has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink;
+  }
+  .story-pick:not(:has(:checked)) .story-name {
+    @apply font-medium text-muted;
+  }
+  .story-pick:has(:checked) .story-ring {
+    background: linear-gradient(45deg, var(--color-act-move), var(--color-zone-2), var(--color-violet));
   }
   /* 손잡이가 둘인 조정바. 줄은 따로 그리고, 겹쳐 놓은 두 입력은 손잡이만 눌리게 한다. */
   .range-pair {
@@ -255,7 +274,10 @@
   }
   /* 이어 쓰는 메모지. 다음 외출에 챙길 일을 적는다. */
   .memo {
-    @apply rounded-md rounded-br-[2.5rem] bg-[#fff8dc] shadow-[0_8px_24px_rgb(120_90_170/0.16)];
+    @apply rounded-md rounded-br-[2.5rem] border-t-8 border-note-line/45 bg-note shadow-[0_8px_24px_rgb(120_90_170/0.16)];
+  }
+  .memo [type="checkbox"] {
+    @apply border-note-line checked:border-note-line checked:bg-note-line;
   }
   .bar {
     @apply block h-3 overflow-hidden rounded-full bg-violet/15;
