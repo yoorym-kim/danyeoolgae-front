@@ -1608,6 +1608,8 @@ export interface components {
             /** Format: int32 */
             expiresInDays: number;
             scope: string;
+            /** @description SUMMARY_WITH_CLIPS일 때 보여 줄 장면의 외출. 리포트의 clips에 있는 것만 */
+            clipSessionIds?: number[];
         };
         Subscribe: {
             endpoint: string;
@@ -1997,6 +1999,30 @@ export interface components {
              */
             visibleSec: number | null;
         };
+        /** @description 소유자가 고른 대표 장면. 고르지 않았으면 비어 있다 */
+        SharedClip: {
+            /**
+             * Format: date-time
+             * @description 외출을 시작한 시각. 한국 시각, 시간대 없음
+             */
+            startedAt: string;
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS";
+            /** Format: int32 */
+            anxietyIndex: number;
+            /**
+             * @description 이 장면을 고른 이유
+             * @enum {string}
+             */
+            reason: "ONSET" | "DOOR" | "PACING" | "ABNORMAL" | "CALM" | "REST" | "ACTIVE";
+            /** Format: int32 */
+            startSec: number;
+            /** Format: int32 */
+            endSec: number;
+            zone: string | null;
+            /** @description 사진 주소(10분 유효) */
+            imageUrl: string;
+        };
         /** @description 외출 하나를 공유한 링크일 때만. 이때 trend는 비어 있다 */
         SharedOuting: {
             /**
@@ -2030,7 +2056,8 @@ export interface components {
             pet: components["schemas"]["SharedPet"];
             period: components["schemas"]["Period"];
             trend: components["schemas"]["ProgressPoint"][];
-            clips: Record<string, never>[];
+            /** @description 소유자가 고른 대표 장면. 고르지 않았으면 비어 있다 */
+            clips: components["schemas"]["SharedClip"][];
             disclaimer: string;
             outing: components["schemas"]["SharedOuting"];
             /** @description 기간 리포트의 요약. 소유자가 만들지 않았으면 null */
@@ -2346,6 +2373,12 @@ export interface components {
             message?: string;
             data?: components["schemas"]["TrendReport"];
         };
+        /** @description 외출마다 하나씩 고른 대표 장면. 불안지수가 높은 외출부터 최대 6개를 날짜 순으로 준다 */
+        ReportClip: {
+            /** Format: int64 */
+            sessionId: number;
+            scene: components["schemas"]["SharedClip"];
+        };
         TrendReport: {
             /** Format: int64 */
             reportId: number;
@@ -2358,7 +2391,8 @@ export interface components {
             /** Format: int32 */
             sessionCount: number;
             trend: components["schemas"]["ProgressPoint"][];
-            clips: Record<string, never>[];
+            /** @description 외출마다 하나씩 고른 대표 장면. 불안지수가 높은 외출부터 최대 6개를 날짜 순으로 준다 */
+            clips: components["schemas"]["ReportClip"][];
             disclaimer: string;
             /** @description 전문가가 읽을 요약. 만들지 않았으면 null */
             summary: string | null;

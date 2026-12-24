@@ -39,9 +39,10 @@ export const useLinks = (target: LinkTarget) =>
 export function useCreateLink(target: LinkTarget) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (expiresInDays: number) =>
+    /** clipSessionIds는 사진을 함께 보여 줄 외출. 외출 하나의 리포트에는 사진을 넣지 않는다. */
+    mutationFn: ({ expiresInDays, clipSessionIds }: { expiresInDays: number; clipSessionIds: number[] }) =>
       'reportId' in target
-        ? share.createLink(target.reportId, { expiresInDays, scope: 'SUMMARY' })
+        ? share.createLink(target.reportId, clipSessionIds.length ? { expiresInDays, scope: 'SUMMARY_WITH_CLIPS', clipSessionIds } : { expiresInDays, scope: 'SUMMARY' })
         : share.createSessionLink(target.sessionId, { petId: target.petId, expiresInDays }),
     // 발급한 주소는 화면을 벗어나면 메모리에도 남기지 않는다.
     gcTime: 0,
