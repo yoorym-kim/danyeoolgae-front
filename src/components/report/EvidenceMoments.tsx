@@ -1,4 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
+import { recordView } from '../../lib/api/sessions'
 import { useEvidence } from '../../hooks/useSession'
 import type { EvidenceMoment } from '../../types/report'
 import { clock, REASON_LABEL } from '../../utils/report'
@@ -9,7 +11,7 @@ import Section from '../common/Section'
 
 const frame = 'aspect-video w-full bg-ink object-cover'
 
-function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string | null }) {
+function Moment({ moment, videoUrl, onPlay }: { moment: EvidenceMoment; videoUrl: string | null; onPlay: () => void }) {
   const { reasons, startSec, endSec, zone, snapshotUrl } = moment
   const [playing, setPlaying] = useState(false)
   const [brokenVideo, setBrokenVideo] = useState(false)
@@ -31,6 +33,7 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
           muted
           playsInline
           aria-label={`${title} ${range}`}
+          onPlaying={onPlay}
           onLoadedMetadata={(e) => { e.currentTarget.currentTime = startSec }}
           // 구간 끝에서 한 번 멈춘다. 이어서 보려면 다시 재생하면 된다.
           onTimeUpdate={(e) => {
@@ -78,6 +81,14 @@ function Moment({ moment, videoUrl }: { moment: EvidenceMoment; videoUrl: string
 /** 점수와 지표가 영상의 어느 구간에서 나왔는지 보여 준다. */
 export default function EvidenceMoments({ sessionId, petId }: { sessionId: number; petId?: number }) {
   const { data, error } = useEvidence(sessionId, true, petId)
+  const qc = useQueryClient()
+  const logged = useRef(false)
+  /** 열람 기록은 부가 정보라 실패해도 알리지 않는다. 이 화면을 여는 동안 한 번만 보낸다. */
+  const onPlay = () => {
+    if (logged.current) return
+    logged.current = true
+    recordView(sessionId).then(() => qc.invalidateQueries({ queryKey: ['views'] }), () => { logged.current = false })
+  }
   return (
     <Section title="이렇게 판단한 장면">
       {error ? (
@@ -94,7 +105,7 @@ export default function EvidenceMoments({ sessionId, petId }: { sessionId: numbe
               : `장면을 누르면 그 구간의 영상이 재생돼요. 영상은 ${shortDate(data.videoExpiresAt.slice(0, 10))}에 지워져요.`}
           </p>
           <ul className={`grid gap-6 sm:grid-cols-2 ${data.moments.length > 2 ? 'lg:grid-cols-3' : ''}`}>
-            {data.moments.map((m) => <Moment key={`${m.startSec}-${m.endSec}`} moment={m} videoUrl={data.videoUrl} />)}
+            {data.moments.map((m) => <Moment key={`${m.startSec}-${m.endSec}`} moment={m} videoUrl={data.videoUrl} onPlay={onPlay} />)}
           </ul>
         </>
       )}
