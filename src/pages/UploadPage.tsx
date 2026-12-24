@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { generatePath, Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { generatePath, Link, useSearchParams } from 'react-router-dom'
 import LiveMode from '../components/common/LiveMode'
 import FileField from '../components/common/FileField'
 import ProgressBar from '../components/common/ProgressBar'
@@ -13,6 +14,7 @@ import { usePets } from '../hooks/usePets'
 import { useScenes } from '../hooks/useScenes'
 import { useZones } from '../hooks/useZones'
 import { useSessionStatus } from '../hooks/useSession'
+import { putSceneImage } from '../lib/api/scenes'
 import { useUploadStore } from '../stores/uploadStore'
 import type { SessionStatus } from '../types/upload'
 import type { ZoneDraft } from '../types/zone'
@@ -20,7 +22,7 @@ import { fromKst, startedAtError, suggestStartedAt, toKst, toKstInput } from '..
 import { inProgress, WAITING_NOTE } from '../utils/report'
 import { videoError } from '../utils/upload'
 import { isSameFile, type UploadRecord } from '../utils/uploadRecord'
-import { captureFrame, readDuration } from '../utils/video'
+import { captureFrame, dataUrlToBlob, readDuration } from '../utils/video'
 import { toDraft, toInput, zoneNameError } from '../utils/zones'
 import Loading from '../components/common/Loading'
 
@@ -34,20 +36,25 @@ function UploadForm() {
   const pets = usePets()
   const scenes = useScenes()
   const [petIds, setPetIds] = useState<number[]>([])
-  const [sceneId, setSceneId] = useState<number>()
+  const qc = useQueryClient()
+  const [params] = useSearchParams()
+  const [sceneId, setSceneId] = useState<number | undefined>(() => Number(params.get('sceneId')) || undefined)
   const [file, setFile] = useState<File>()
   const [startedAt, setStartedAt] = useState('')
   const [frame, setFrame] = useState<string | null>()
   /** 이 화면에서 고친 구역. 고치지 않았으면 장면에 남아 있는 지난번 구역을 쓴다 */
   const [ownZones, setOwnZones] = useState<ZoneDraft[]>()
-  const [drawing, setDrawing] = useState(false)
+  /** 고친 구역을 장면에도 저장할지 */
+  const [saveZones, setSaveZones] = useState<boolean>()
+  const [editingZones, setEditingZones] = useState(false)
   const [estimated, setEstimated] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   // 길이를 읽는 동안 다른 파일을 고르거나 직접 입력하면 늦게 온 제안을 버린다.
   const suggestion = useRef(0)
   const picking = useRef(0)
 
-  const selectedScene = sceneId ?? scenes.data?.[0]?.sceneId
+  const scene = scenes.data?.find((s) => s.sceneId === sceneId) ?? scenes.data?.[0]
+  const selectedScene = scene?.sceneId
   const saved = useZones(selectedScene)
 
   if (pets.isLoading || scenes.isLoading) return <Loading className="mt-4" />
@@ -64,18 +71,23 @@ function UploadForm() {
   // 반려동물·장면이 하나뿐이면 미리 골라 둔다.
   const selectedPets = petIds.length ? petIds : pets.data.length === 1 ? [pets.data[0].petId!] : []
   const zones = ownZones ?? (selectedScene === undefined ? [] : saved.data?.map(toDraft))
-  const zonesReady = !!zones && !drawing && frame !== undefined && !zones.some((z) => zoneNameError(z.name))
+  const zonesReady = !!zones && !editingZones && frame !== undefined && !zones.some((z) => zoneNameError(z.name))
   const fileError = file ? videoError(file) : ''
-  const missing = !selectedPets.length ? '영상에 나오는 아이를 골라 주세요.' : !selectedScene ? '촬영한 장면을 골라 주세요.' : !file ? '' : drawing ? '그리던 구역을 추가하거나 취소해 주세요.' : ''
+  const missing = !selectedPets.length ? '영상에 나오는 아이를 골라 주세요.' : !selectedScene ? '촬영한 장면을 골라 주세요.' : !file ? '' : editingZones ? '구역 수정을 마쳐 주세요.' : ''
   const timeError = startedAt ? startedAtError(startedAt, now) : ''
+
+  const resetZones = () => {
+    setOwnZones(undefined)
+    setSaveZones(undefined)
+    setEditingZones(false)
+  }
 
   const pickFile = async (picked: File) => {
     const request = ++suggestion.current
     const pick = ++picking.current
     setFile(picked)
     setFrame(undefined)
-    setOwnZones(undefined)
-    setDrawing(false)
+    resetZones()
     setStartedAt('')
     setEstimated(false)
     if (videoError(picked)) return
@@ -91,7 +103,11 @@ function UploadForm() {
     e.preventDefault()
     if (!file || fileError || !selectedScene || !selectedPets.length || !zonesReady) return
     if (startedAtError(startedAt, Date.now())) return setNow(Date.now())
-    begin({ file, sceneId: selectedScene, petIds: selectedPets, startedAt: toKst(fromKst(startedAt)), zones: zones.map(toInput) })
+    begin({ file, sceneId: selectedScene, petIds: selectedPets, startedAt: toKst(fromKst(startedAt)), zones: zones.map(toInput), saveZones: saveZones ?? false })
+    // 구역을 그린 화면을 장면에 남겨 두면 구역 관리에서 겹쳐 볼 수 있다. 저장하지 못해도 업로드에는 영향이 없다.
+    if (frame && zones.length && (saveZones ?? !scene?.imageUrl)) {
+      putSceneImage(selectedScene, dataUrlToBlob(frame)).then(() => qc.invalidateQueries({ queryKey: ['scenes'] }), () => undefined)
+    }
   }
 
   return (
@@ -114,7 +130,7 @@ function UploadForm() {
         ))}
       </fieldset>
 
-      <SceneSelect label="촬영한 장면" scenes={scenes.data ?? []} value={selectedScene} onChange={(id) => { setSceneId(id); if (selectedScene !== undefined) setOwnZones(undefined) }} />
+      <SceneSelect label="촬영한 장면" scenes={scenes.data ?? []} value={selectedScene} onChange={(id) => { setSceneId(id); if (selectedScene !== undefined) resetZones() }} />
 
       <FileField label="영상 파일" accept={VIDEO_ACCEPT} fileName={file?.name} hint="mp4·mov, 최대 5GB" error={fileError} onPick={(f) => void pickFile(f)} />
 
@@ -122,7 +138,18 @@ function UploadForm() {
         saved.error ? (
           <p role="alert" className="text-sm text-danger">구역을 불러오지 못했어요. {saved.error.message}</p>
         ) : zones && (
-          <UploadZones key={`${file.name}-${file.lastModified}`} file={file} frame={frame} zones={zones} reused={!ownZones} onChange={setOwnZones} onDrawingChange={setDrawing} />
+          <UploadZones
+            key={`${file.name}-${file.lastModified}-${selectedScene}`}
+            file={file}
+            frame={frame}
+            onPick={setFrame}
+            zones={zones}
+            hasSaved={!!saved.data?.length}
+            save={ownZones && saveZones}
+            onChange={setOwnZones}
+            onSaveChange={setSaveZones}
+            onEditingChange={setEditingZones}
+          />
         )
       )}
 

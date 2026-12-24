@@ -14,7 +14,7 @@ interface Tab {
 /** 좁은 화면에서는 '더보기' 안에, 넓은 화면에서는 왼쪽 메뉴에 바로 보이는 화면 */
 export const MORE: Tab[] = [
   { to: ROUTES.pets, label: '반려동물 프로필', icon: 'pet', also: [] },
-  { to: ROUTES.zones, label: '구역 지정', icon: 'zone', also: [] },
+  { to: ROUTES.zones, label: '카메라/구역 관리', icon: 'zone', also: [] },
   { to: ROUTES.reports, label: '전문가 공유', icon: 'share', also: [] },
   { to: ROUTES.family, label: '가족', icon: 'family', also: [] },
   { to: ROUTES.account, label: '내 계정', icon: 'account', also: [] },

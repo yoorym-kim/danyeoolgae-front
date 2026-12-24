@@ -10,6 +10,8 @@ export type CreateSceneRequest = Schemas['CreateScene']
 export type SceneItem = Schemas['SceneItem']
 export type Scene = Schemas['SceneDto']
 export type CreatedSession = Schemas['SessionCreated']
+/** 시작 시각을 고친 결과 */
+export type ChangedStart = Schemas['Started']
 export type SessionDetail = Schemas['SessionDetail']
 export type SessionStatus = SessionDetail['status']
 export type StartedUpload = Schemas['UploadStarted']

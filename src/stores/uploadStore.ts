@@ -11,7 +11,7 @@ import { useAuthStore } from './authStore'
 /** waiting은 연결이 끊겨 멈춘 상태로, 연결되거나 화면으로 돌아오면 알아서 이어 올린다. failed는 사람이 다시 시도해야 한다. */
 export type UploadPhase = 'idle' | 'preparing' | 'uploading' | 'completing' | 'cancelling' | 'waiting' | 'failed' | 'done'
 
-type Target = Required<Pick<CreateSessionRequest, 'sceneId' | 'petIds' | 'startedAt'>> & Pick<CreateSessionRequest, 'zones'>
+type Target = Required<Pick<CreateSessionRequest, 'sceneId' | 'petIds' | 'startedAt'>> & Pick<CreateSessionRequest, 'zones' | 'saveZones'>
 
 interface Job {
   file: File
