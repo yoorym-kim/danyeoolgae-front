@@ -13,6 +13,7 @@ import ReportChat from './ReportChat'
 import Reanalyze from './Reanalyze'
 import ScoreGauge from './ScoreGauge'
 import Timeline from './Timeline'
+import UnseenPlaces from './UnseenPlaces'
 import ZoneMap from './ZoneMap'
 import ZoneStayDonut from './ZoneStayDonut'
 import Character from '../common/Character'
@@ -66,7 +67,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
       <ReportChat key={report.petId} sessionId={report.sessionId} petId={petId} />
 
       <Section title="시간 흐름" hint={duration(charts.durationSec)} className={unknown ? 'lg:col-span-2 print:col-span-2' : ''}>
-        {!!evidence?.timeline.length && <Timeline spans={evidence.timeline} durationSec={charts.durationSec} timings={summary?.metrics} />}
+        {!!evidence?.timeline.length && <Timeline spans={evidence.timeline} unseen={evidence.unseen} durationSec={charts.durationSec} timings={summary?.metrics} />}
         {timing ? (
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div className="inset p-4">
@@ -115,6 +116,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
             구역 기록이 없어요. <Link to={ROUTES.upload} className="link">영상을 올릴 때</Link> 구역을 그리면 어디에 머물렀는지 화면과 함께 보여 드려요.
           </p>
         )}
+        {!!evidence?.unseen.length && <UnseenPlaces spans={evidence.unseen} />}
       </Section>
 
       <Section title="이전 기록과 비교">
