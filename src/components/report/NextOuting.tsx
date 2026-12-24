@@ -2,7 +2,7 @@ import type { Recommendation } from '../../types/report'
 import Character from '../common/Character'
 
 /** 결과를 읽고 난 뒤 할 일. 결과 상자와 헷갈리지 않게 색을 다르게 한다. */
-export default function NextOuting({ items }: { items: Recommendation[] }) {
+export default function NextOuting({ items }: { items: Pick<Recommendation, 'type' | 'plannedMinutes' | 'text'>[] }) {
   return (
     <section className="card flex items-center justify-between gap-4 bg-calm/75 p-5.5 lg:px-10">
       <div className="min-w-0 space-y-2">

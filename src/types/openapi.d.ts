@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pets/{petId}/training-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["rule"];
+        put: operations["changeRule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{id}/photo": {
         parameters: {
             query?: never;
@@ -645,6 +661,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pets/{petId}/suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suggestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{petId}/progress": {
         parameters: {
             query?: never;
@@ -844,6 +876,34 @@ export interface components {
             data?: {
                 [key: string]: Record<string, never>;
             };
+        };
+        TrainingRuleRequest: {
+            /** Format: int32 */
+            consecutiveSuccess: number;
+            /** Format: int32 */
+            increaseMinutes: number;
+        };
+        ApiResponseTrainingRule: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["TrainingRule"];
+        };
+        TrainingRule: {
+            /**
+             * Format: int32
+             * @description 안정이 몇 번 이어지면 늘릴지
+             */
+            consecutiveSuccess: number;
+            /**
+             * Format: int32
+             * @description 한 번에 늘리는 시간(분)
+             */
+            increaseMinutes: number;
+            /**
+             * Format: date-time
+             * @description 바꾼 적이 없으면 null
+             */
+            updatedAt: string | null;
         };
         ApiResponsePetProfile: {
             code?: string;
@@ -1596,6 +1656,22 @@ export interface components {
             message?: string;
             data?: components["schemas"]["PetProfile"][];
         };
+        ApiResponseOutingSuggestion: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["OutingSuggestion"];
+        };
+        OutingSuggestion: {
+            /** @enum {string} */
+            type: "KEEP" | "EXTEND" | "STEP_BACK";
+            /**
+             * Format: int32
+             * @description 제안하는 외출 시간(분)
+             */
+            plannedMinutes: number;
+            reason: string;
+            disclaimer: string;
+        };
         ApiResponseReportList: {
             code?: string;
             message?: string;
@@ -1921,6 +1997,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                };
+            };
+        };
+    };
+    rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTrainingRule"];
+                };
+            };
+        };
+    };
+    changeRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTrainingRule"];
                 };
             };
         };
@@ -3062,6 +3186,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTrendReport"];
+                };
+            };
+        };
+    };
+    suggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                petId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOutingSuggestion"];
                 };
             };
         };
