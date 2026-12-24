@@ -1,4 +1,5 @@
 import DataPolicy from '../components/account/DataPolicy'
+import NotificationSettings from '../components/account/NotificationSettings'
 import Withdraw from '../components/account/Withdraw'
 import { useMe } from '../hooks/useMe'
 
@@ -13,6 +14,7 @@ export default function AccountPage() {
           <p className="font-semibold">{data.nickname}</p>
         </section>
       )}
+      <NotificationSettings />
       <section className="card space-y-3 p-5">
         <h2 className="heading">영상과 개인정보 보관</h2>
         <DataPolicy />
