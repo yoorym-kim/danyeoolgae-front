@@ -36,7 +36,7 @@ export default function Suggest() {
           <form onSubmit={submit} className="space-y-4">
             <label className="block text-sm font-medium">
               하고 싶은 말
-              <textarea rows={5} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder="예: 우리 아이는 소파 밑을 좋아하는데 구역 이름을 더 길게 쓰고 싶어요" className="field mt-2.5 py-3" />
+              <textarea rows={5} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder="예: 보리는 소파 밑을 좋아하는데 구역 이름을 더 길게 쓰고 싶어요" className="field mt-2.5 py-3" />
             </label>
             {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
             <div className="flex gap-4">

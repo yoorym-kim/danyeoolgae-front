@@ -21,7 +21,7 @@ export default function SceneRow({ image, title, range, onPlay, children }: Prop
         {shot ? (
           <img src={shot} alt={`${range} 화면`} loading="lazy" onError={() => setBroken(shot)} className="aspect-video w-full bg-ink object-cover" />
         ) : (
-          <p className="flex aspect-video items-center justify-center bg-violet/10 text-xs text-muted">사진 없음</p>
+          <p className="flex aspect-video items-center justify-center bg-violet/10 text-xs text-muted">{!onPlay && '사진 없음'}</p>
         )}
         {onPlay && (
           <button type="button" onClick={onPlay} className="absolute inset-0 flex items-center justify-center focus-visible:-outline-offset-4 focus-visible:outline-white">

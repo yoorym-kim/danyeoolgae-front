@@ -22,7 +22,7 @@ function Invite({ householdId }: { householdId: number }) {
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
       {data && (
         <>
-          <IssuedUrl key={data.inviteUrl} url={data.inviteUrl} label="초대 주소" message="다녀올개!에서 우리 아이를 함께 봐요." />
+          <IssuedUrl key={data.inviteUrl} url={data.inviteUrl} label="초대 주소" message="다녀올개!에서 우리집 반려동물을 함께 봐요." />
           <p className="text-sm text-muted">{utcDateTime(data.expiresAt)}까지 쓸 수 있어요.</p>
         </>
       )}
@@ -88,7 +88,7 @@ function Family({ data, myId }: { data: Household; myId: number }) {
         <Modal title={leaving ? '우리집에서 나갈까요?' : '이분을 내보낼까요?'} onClose={close}>
           {!leaving && <p className="font-semibold break-all">{memberName(removing)}</p>}
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>{leaving ? '더 이상 이 집의 아이와 기록을 볼 수 없어요.' : '더 이상 우리 아이와 기록을 볼 수 없어요.'}</li>
+            <li>{leaving ? '더 이상 이 집의 반려동물과 기록을 볼 수 없어요.' : '더 이상 우리집 반려동물과 기록을 볼 수 없어요.'}</li>
             <li>지금까지 올린 영상과 기록은 이 집에 남아요.</li>
             <li>다시 함께하려면 새로 초대해야 해요.</li>
           </ul>
