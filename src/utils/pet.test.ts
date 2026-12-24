@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { breedLook, familyGreeting, petErrors, petIntro, petName, petRows, petValues, toCreate, toPetForm, insightRows } from './pet'
+import { birthInput, breedLook, familyGreeting, insightRows, isWeightInput, petErrors, petIntro, petName, petRows, petValues, toCreate, toPetForm, trimWeight } from './pet'
 
 const pets = [{ petId: 1, name: '보리' }]
 
@@ -28,10 +28,13 @@ describe('P001 P003 등록과 수정이 함께 쓰는 입력', () => {
     })
   })
   it('이름은 1~20자, 몸무게는 0.1~100kg', () => {
-    expect(petErrors({ ...empty, name: '보리' })).toEqual({ name: '', sex: '성별을 골라 주세요', breed: '', weightKg: '' })
+    expect(petErrors({ ...empty, name: '보리' })).toEqual({ name: '', sex: '성별을 골라 주세요', breed: '', birthDate: '', weightKg: '' })
     expect(petErrors(empty).name).not.toBe('')
     expect(petErrors({ ...empty, name: '가'.repeat(21) }).name).not.toBe('')
     expect(petErrors({ ...empty, name: '보리', weightKg: '101' }).weightKg).not.toBe('')
+    const birth = (birthDate: string) => petErrors({ ...empty, birthDate }, '', '2026-12-24').birthDate
+    expect(['2021-03-05', '2024-02-29', '2026-12-24', ''].map(birth)).toEqual(['', '', '', ''])
+    for (const wrong of ['2021-03', '2023-02-29', '2021-13-01', '2026-12-25', '0021-03-05']) expect(birth(wrong)).not.toBe('')
   })
   it('이름은 한글, 영문, 숫자, 띄어쓰기만 받고, 이미 저장된 이름은 그대로 둘 수 있다', () => {
     for (const name of ['보리', 'Coco 2']) expect(petErrors({ ...empty, name }).name).toBe('')
@@ -57,7 +60,7 @@ describe('P001 P003 등록과 수정이 함께 쓰는 입력', () => {
   })
   it('상세에서 없는 값은 입력 안 함으로 보여 준다', () => {
     expect(petRows({ name: '보리' }).map((r) => r.value)).toEqual(['입력 안 함', '입력 안 함', '입력 안 함', '입력 안 함', '입력 안 함'])
-    expect(petRows({ breed: '말티즈', birthDate: '2024-03-01', weightKg: 3.5, neutered: false, sex: 'FEMALE' }).map((r) => r.value)).toEqual(['말티즈', '암컷', '2024-03-01', '3.5kg', '안 했어요'])
+    expect(petRows({ breed: '말티즈', birthDate: '2024-03-01', weightKg: 3.5, neutered: false, sex: 'FEMALE' }).map((r) => r.value)).toEqual(['말티즈', '여자아이', '2024-03-01', '3.5kg', '안 했어요'])
   })
 })
 
@@ -86,4 +89,15 @@ it('최근 외출 요약을 말로 옮기고 모르는 값은 뺀다', () => {
   expect(insightRows(base).map((r) => r.text)).toEqual(['대체로 편안하게 기다려요', '평균 18분 뒤 안정돼요', '가장 오래 머문 곳은 러그'])
   // 기록이 적으면 성향을 단정하지 않는다
   expect(insightRows({ ...base, sessions: 2, avgCalmAfterSec: null, favoriteZone: null }).map((r) => r.text)).toEqual(['아직 알아가는 중이에요'])
+})
+
+describe('입력하는 동안 다듬기', () => {
+  it('생일은 숫자만 쳐도 줄을 넣는다', () => {
+    expect(['2021', '20210', '202103051', '2021-', '2021.03.05'].map(birthInput)).toEqual(['2021', '2021-0', '2021-03-05', '2021', '2021-03-05'])
+  })
+  it('몸무게는 소수점 둘째 자리까지 받고 뒤의 0을 뺀다', () => {
+    expect(['3', '3.', '3.25', '.5', ''].every(isWeightInput)).toBe(true)
+    expect(['3.255', '3,2', '-1', '1e1'].some(isWeightInput)).toBe(false)
+    expect(['3.00', '3.50', '3.', '.5', '.', ''].map(trimWeight)).toEqual(['3', '3.5', '3', '0.5', '', ''])
+  })
 })
