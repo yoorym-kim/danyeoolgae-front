@@ -1939,8 +1939,11 @@ export interface components {
             data?: components["schemas"]["SharedView"];
         };
         MetricBar: {
-            /** @enum {string} */
-            name: "calmDelay" | "onsetEarliness" | "doorZoneRatio" | "pacingScore";
+            /**
+             * @description 강아지는 앞의 네 개, 고양이는 뒤의 네 개. 고양이가 화면에 절반도 보이지 않았으면 목록이 비어 있다
+             * @enum {string}
+             */
+            name: "calmDelay" | "onsetEarliness" | "doorZoneRatio" | "pacingScore" | "restRatio" | "hiddenRatio" | "activity" | "groomingRatio";
             /** Format: double */
             value: number;
             /** Format: double */

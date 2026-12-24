@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../constants'
 import type { Report, Summary } from '../../types/report'
-import { deltaText, duration, timingTexts, visibleText } from '../../utils/report'
+import { deltaText, duration, isHabit, timingTexts, visibleText } from '../../utils/report'
 import LearningNotice from './LearningNotice'
 import EvidenceMoments from './EvidenceMoments'
 import FixAnalysis from './FixAnalysis'
@@ -32,6 +32,7 @@ interface Props {
 export default function ReportView({ report, petId, summary, summaryError }: Props) {
   const { grade, anxietyIndex, learning, charts, recommendations, disclaimer, comparison } = report
   const unknown = grade === 'UNKNOWN' || anxietyIndex === null
+  const habit = isHabit(charts.metrics)
   const visible = visibleText(charts)
   const evidence = useEvidence(report.sessionId, true, petId).data
   const indexOf = (zone: string) => evidence?.zones.findIndex((z) => z.name === zone) ?? -1
@@ -39,7 +40,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
   return (
     <div className="flex flex-col gap-4 pb-16 print:pb-0 lg:grid lg:grid-cols-2 lg:gap-6 print:grid print:grid-cols-2 print:gap-3">
-      {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice /></div>}
+      {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice habit={habit} /></div>}
       <section className="card flex flex-col items-center gap-4 px-4 pt-4 pb-6 text-center lg:col-span-2 print:col-span-2 lg:flex-row lg:gap-10 lg:px-10 lg:py-6 lg:text-left print:flex-row print:gap-8 print:text-left">
         <div className="flex items-end justify-center">
           {unknown ? <Character name="wait" className="w-24" /> : (
@@ -50,10 +51,10 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
           )}
         </div>
         <div className="space-y-3">
-          {unknown && <p className="font-display text-3xl">판단 불가</p>}
+          {unknown && <p className="font-display text-3xl">{learning && habit ? '점수 준비 중' : '판단 불가'}</p>}
           <p className="flex flex-wrap justify-center gap-2 lg:justify-start print:justify-start">
             <span className="tag bg-lilac">{duration(charts.durationSec)} 외출</span>
-            {learning && <span className="tag bg-mild text-mild-ink">학습 중 · 잠정</span>}
+            {learning && <span className="tag bg-mild text-mild-ink">학습 중{!habit && ' · 잠정'}</span>}
             {!unknown && comparison.anxietyIndexDelta !== null && <span className="tag bg-lilac">{deltaText(comparison.anxietyIndexDelta)}</span>}
           </p>
           {!unknown && (
@@ -66,18 +67,20 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
       <ReportChat key={report.petId} sessionId={report.sessionId} petId={petId} />
 
-      <Section title="시간 흐름" hint={duration(charts.durationSec)} className={unknown ? 'lg:col-span-2 print:col-span-2' : ''}>
-        {!!evidence?.timeline.length && <Timeline spans={evidence.timeline} unseen={evidence.unseen} durationSec={charts.durationSec} timings={summary?.metrics} />}
+      <Section title="시간 흐름" hint={duration(charts.durationSec)} className={unknown && !habit ? 'lg:col-span-2 print:col-span-2' : ''}>
+        {!!evidence?.timeline.length && <Timeline spans={evidence.timeline} unseen={evidence.unseen} durationSec={charts.durationSec} timings={summary?.metrics} habit={habit} />}
         {timing ? (
-          <dl className="grid grid-cols-2 gap-3 text-sm">
+          <dl className={`grid gap-3 text-sm ${habit ? '' : 'grid-cols-2'}`}>
             <div className="inset p-4">
               <dt className="text-muted">안정까지 걸린 시간</dt>
               <dd className="mt-1 text-base font-bold">{timing.calm}</dd>
             </div>
-            <div className="inset p-4">
-              <dt className="text-muted">불안 신호가 시작된 시점</dt>
-              <dd className="mt-1 text-base font-bold">{timing.onset}</dd>
-            </div>
+            {!habit && (
+              <div className="inset p-4">
+                <dt className="text-muted">불안 신호가 시작된 시점</dt>
+                <dd className="mt-1 text-base font-bold">{timing.onset}</dd>
+              </div>
+            )}
           </dl>
         ) : summaryError ? (
           <p role="alert" className="text-sm text-danger">{summaryError}</p>
@@ -94,8 +97,8 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
         {evidence && <FixAnalysis key={report.petId} sessionId={report.sessionId} petId={petId} spans={evidence.timeline} />}
       </Section>
 
-      {!unknown && (
-        <Section title="행동 지표" hint="0~100, 클수록 불안">
+      {(!unknown || habit) && (
+        <Section title="행동 지표" hint={habit ? '0~100' : '0~100, 클수록 불안'}>
           <p className="text-xs text-muted">
             {charts.metrics.some((m) => m.baseline !== null) ? '아래 목록의 점수는 이번 외출의 값이고, 평소는 이 아이의 지난 기록 평균이에요.' : '아래 목록의 점수는 이번 외출의 값이에요. 기록이 3회 쌓이면 다음 외출부터 평소 값과의 차이도 보여 드려요.'}
           </p>

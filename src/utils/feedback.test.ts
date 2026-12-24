@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import { centerSquare } from './photo'
-import { clock, inProgress, metricChange, REASON_LABEL, timingTexts } from './report'
+import { clock, inProgress, isHabit, metricChange, REASON_LABEL, timingTexts } from './report'
 import { nicknameError } from './validation'
 
 describe('R009 행동 지표의 평소 대비 변화', () => {
   it('5%p까지는 비슷하다고 하고, 넘으면 방향과 크기를 적는다', () => {
-    expect(metricChange({ value: 0.8, baseline: 0.5 })).toMatchObject({ tone: 'up', text: '평소보다 30%p 높아요' })
-    expect(metricChange({ value: 0.2, baseline: 0.5 })).toMatchObject({ tone: 'down', text: '평소보다 30%p 낮아요' })
-    expect(metricChange({ value: 0.55, baseline: 0.5 })).toMatchObject({ tone: 'same' })
+    expect(metricChange({ name: 'pacingScore', value: 0.8, baseline: 0.5 })).toMatchObject({ worse: true, text: '평소보다 30%p 높아요' })
+    expect(metricChange({ name: 'pacingScore', value: 0.2, baseline: 0.5 })).toMatchObject({ worse: false, text: '평소보다 30%p 낮아요' })
+    expect(metricChange({ name: 'pacingScore', value: 0.55, baseline: 0.5 })).toMatchObject({ worse: null })
   })
   it('평소 값이 없으면 비교하지 않는다', () => {
-    expect(metricChange({ value: 0.8, baseline: null })).toBeNull()
+    expect(metricChange({ name: 'pacingScore', value: 0.8, baseline: null })).toBeNull()
+  })
+  it('R008 고양이는 덜 쉬거나, 더 숨거나, 움직임과 그루밍이 평소와 다르면 불안 쪽이다', () => {
+    const worse = (name: Parameters<typeof metricChange>[0]['name'], value: number) => metricChange({ name, value, baseline: 0.5 })?.worse
+    expect([worse('restRatio', 0.2), worse('restRatio', 0.8)]).toEqual([true, false])
+    expect([worse('hiddenRatio', 0.2), worse('hiddenRatio', 0.8)]).toEqual([false, true])
+    expect([worse('activity', 0.2), worse('activity', 0.8), worse('groomingRatio', 0.2), worse('groomingRatio', 0.8)]).toEqual([true, true, true, true])
+    expect([isHabit([{ name: 'restRatio' }]), isHabit([{ name: 'calmDelay' }]), isHabit([])]).toEqual([true, false, false])
   })
 })
 

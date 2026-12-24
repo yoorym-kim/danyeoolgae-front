@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { Report, Summary } from '../../types/report'
-import { dateTime, deltaText, duration, timingTexts } from '../../utils/report'
+import { dateTime, deltaText, duration, isHabit, timingTexts } from '../../utils/report'
 import { sessionPath } from '../../utils/tracks'
 import GradeBadge from './GradeBadge'
 
@@ -51,7 +51,7 @@ export default function PreviousComparison({ report, summary }: { report: Report
     },
     { label: '외출 시간', hint: '', max: longest, before: { value: previous.durationSec, text: duration(previous.durationSec) }, now: { value: report.charts.durationSec, text: duration(report.charts.durationSec) } },
     time('안정까지', '짧을수록 편안해요', 'calm', 'calmAfterSec'),
-    time('불안 신호 시작', '늦을수록 편안해요', 'onset', 'anxietyOnsetSec'),
+    ...(isHabit(report.charts.metrics) ? [] : [time('불안 신호 시작', '늦을수록 편안해요', 'onset', 'anxietyOnsetSec')]),
   ]
   const tone = !anxietyIndexDelta ? 'bg-lilac' : anxietyIndexDelta < 0 ? 'bg-calm text-calm-ink' : 'bg-anxious text-anxious-ink'
 
