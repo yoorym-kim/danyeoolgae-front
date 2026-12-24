@@ -4,6 +4,7 @@ import GuestRoute from './components/common/GuestRoute'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import OnboardingGate from './components/onboarding/OnboardingGate'
 import { ROUTES } from './constants'
+import FamilyPage from './pages/FamilyPage'
 import HomePage from './pages/HomePage'
 import AccountPage from './pages/AccountPage'
 import MorePage from './pages/MorePage'
@@ -11,6 +12,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import NotificationsPage from './pages/NotificationsPage'
 import PetPage from './pages/PetPage'
 import PetsPage from './pages/PetsPage'
+import InvitePage from './pages/InvitePage'
 import KakaoLoginPage from './pages/KakaoLoginPage'
 import LoginPage from './pages/LoginPage'
 import ProgressPage from './pages/ProgressPage'
@@ -33,6 +35,7 @@ export default function App() {
       </Route>
       <Route path={ROUTES.kakaoLogin} element={<KakaoLoginPage />} />
       <Route path={ROUTES.share} element={<SharedPage />} />
+      <Route path={ROUTES.invite} element={<InvitePage />} />
       <Route element={<ProtectedRoute />}>
         <Route path={ROUTES.welcome} element={<WelcomePage />} />
         <Route element={<OnboardingGate />}>
@@ -48,6 +51,7 @@ export default function App() {
             <Route path={ROUTES.report} element={<PeriodReportPage />} />
             <Route path={ROUTES.notifications} element={<NotificationsPage />} />
             <Route path={ROUTES.progress} element={<ProgressPage />} />
+            <Route path={ROUTES.family} element={<FamilyPage />} />
             <Route path={ROUTES.account} element={<AccountPage />} />
             <Route path={ROUTES.more} element={<MorePage />} />
           </Route>

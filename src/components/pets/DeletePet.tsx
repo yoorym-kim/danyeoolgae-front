@@ -1,14 +1,17 @@
 import { useState } from 'react'
+import { useIsOwner } from '../../hooks/useHousehold'
 import { useDeletePet } from '../../hooks/usePets'
 import type { PetProfile } from '../../types/pet'
 import Icon from '../common/Icon'
 import Modal from '../common/Modal'
 import PetTag from './PetTag'
 
-/** 삭제 단추와, 무엇이 남고 무엇이 안 되는지 알리는 확인 창 */
+/** 삭제 단추와, 무엇이 남고 무엇이 안 되는지 알리는 확인 창. 소유자에게만 보인다. */
 export default function DeletePet({ pet, className, onDeleted }: { pet: PetProfile; className: string; onDeleted?: () => void }) {
   const [open, setOpen] = useState(false)
   const { mutate, isPending, error, reset } = useDeletePet()
+  const owner = useIsOwner()
+  if (!owner) return null
   const close = () => {
     if (isPending) return
     reset()

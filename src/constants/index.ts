@@ -19,6 +19,8 @@ export const ROUTES = {
   reports: '/reports',
   report: '/reports/:reportId',
   share: '/share/:token',
+  family: '/family',
+  invite: '/invite/:token', // 서버 HouseholdController가 만드는 주소와 같게 둔다
   notifications: '/notifications',
   progress: '/progress',
   sessions: '/sessions',
