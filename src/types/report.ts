@@ -22,6 +22,9 @@ export type SummaryTimings = Pick<Schemas['SummaryMetrics'], 'calmAfterSec' | 'a
 
 export type Progress = Schemas['Progress']
 export type ProgressPoint = Schemas['ProgressPoint']
+export type Places = Schemas['Places']
+/** 한 구역에 머문 시간과 기간별 비율 */
+export type Place = Schemas['Place']
 /** 추세 조회의 unit 쿼리 값 */
 export type ProgressUnit = 'WEEK' | 'DAY'
 

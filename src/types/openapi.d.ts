@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/notification-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notificationSettings"];
+        put: operations["updateNotificationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{id}/tracks/pets": {
         parameters: {
             query?: never;
@@ -580,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pets/{petId}/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["places"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{petId}/alerts": {
         parameters: {
             query?: never;
@@ -693,6 +725,17 @@ export interface components {
         ReadAll: {
             /** Format: int32 */
             updated: number;
+        };
+        NotificationSettings: {
+            /** @description 분석 완료·실패 */
+            analysis: boolean;
+            /** @description 평소와 다른 기록 */
+            deviation: boolean;
+        };
+        ApiResponseNotificationSettings: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["NotificationSettings"];
         };
         AssignTracks: {
             assignments: components["schemas"]["TrackPet"][];
@@ -1439,6 +1482,40 @@ export interface components {
         Progress: {
             points: components["schemas"]["ProgressPoint"][];
         };
+        ApiResponsePlaces: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Places"];
+        };
+        /** @description 오래 머문 순서 */
+        Place: {
+            zone: string;
+            /** Format: int32 */
+            seconds: number;
+            /**
+             * Format: double
+             * @description 기간 전체의 영상 길이 합에서 차지한 비율 0~1
+             */
+            ratio: number;
+            /** @description 기록이 있는 구간만. 머물지 않은 구간은 0초 */
+            points: components["schemas"]["PlacePoint"][];
+        };
+        /** @description 기록이 있는 구간만. 머물지 않은 구간은 0초 */
+        PlacePoint: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            seconds: number;
+            /**
+             * Format: double
+             * @description 그 구간의 영상 길이 합에서 차지한 비율 0~1
+             */
+            ratio: number;
+        };
+        Places: {
+            /** @description 오래 머문 순서 */
+            places: components["schemas"]["Place"][];
+        };
         Alert: {
             /** Format: int64 */
             alertId: number;
@@ -1582,6 +1659,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseReadAll"];
+                };
+            };
+        };
+    };
+    notificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseNotificationSettings"];
+                };
+            };
+        };
+    };
+    updateNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseNotificationSettings"];
                 };
             };
         };
@@ -2711,6 +2832,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseProgress"];
+                };
+            };
+        };
+    };
+    places: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                unit?: string;
+            };
+            header?: never;
+            path: {
+                petId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlaces"];
                 };
             };
         };

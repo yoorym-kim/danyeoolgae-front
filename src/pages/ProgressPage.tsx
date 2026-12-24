@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PetChips from '../components/pets/PetChips'
 import PetTag from '../components/pets/PetTag'
+import PlaceStats from '../components/report/PlaceStats'
 import TrendCharts from '../components/report/TrendCharts'
 import { ROUTES } from '../constants'
-import { usePets, useProgress } from '../hooks/usePets'
+import { usePets, usePlaces, useProgress } from '../hooks/usePets'
 import type { ProgressUnit } from '../types/report'
 import { toKst } from '../utils/kst'
 import { buckets, fill, WINDOW } from '../utils/progress'
@@ -18,7 +19,10 @@ const units: { value: ProgressUnit; label: string }[] = [
 function Charts({ petId, unit }: { petId: number; unit: ProgressUnit }) {
   const [now] = useState(() => Date.now())
   const keys = buckets(unit, now)
-  const { data, error } = useProgress(petId, keys[0], toKst(now).slice(0, 10), unit)
+  const today = toKst(now).slice(0, 10)
+  const { data, error } = useProgress(petId, keys[0], today, unit)
+  const places = usePlaces(petId, keys[0], today, unit)
+  const period = unit === 'WEEK' ? '그 주의 월요일' : '날짜'
 
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
   if (!data) return <Loading />
@@ -26,7 +30,13 @@ function Charts({ petId, unit }: { petId: number; unit: ProgressUnit }) {
     return <p className="text-muted">이 기간에는 점수가 있는 기록이 없어요.</p>
   }
 
-  return <TrendCharts rows={fill(keys, data.points)} period={unit === 'WEEK' ? '그 주의 월요일' : '날짜'} />
+  return (
+    <div className="space-y-4 lg:space-y-6">
+      <TrendCharts rows={fill(keys, data.points)} period={period} />
+      {places.data && <PlaceStats places={places.data.places} period={period} />}
+      {places.error && <p role="alert" className="text-sm text-danger">{places.error.message}</p>}
+    </div>
+  )
 }
 
 export default function ProgressPage() {

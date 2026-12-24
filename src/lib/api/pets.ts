@@ -1,5 +1,5 @@
 import type { CreatePetRequest, PetInsight, PetProfile, UpdatePetRequest } from '../../types/pet'
-import type { Progress, ProgressUnit } from '../../types/report'
+import type { Places, Progress, ProgressUnit } from '../../types/report'
 import { api } from './client'
 
 export const listPets = (includeDeleted = false) => api<PetProfile[]>(`/pets${includeDeleted ? '?includeDeleted=true' : ''}`)
@@ -15,3 +15,5 @@ export const putPetPhoto = (petId: number, photo: Blob) =>
 export const deletePetPhoto = (petId: number) => api<unknown>(`/pets/${petId}/photo`, { method: 'DELETE' })
 export const getProgress = (petId: number, from: string, to: string, unit: ProgressUnit) =>
   api<Progress>(`/pets/${petId}/progress?${new URLSearchParams({ from, to, unit })}`)
+export const getPlaces = (petId: number, from: string, to: string, unit: ProgressUnit) =>
+  api<Places>(`/pets/${petId}/places?${new URLSearchParams({ from, to, unit })}`)
