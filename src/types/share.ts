@@ -4,6 +4,10 @@ type Schemas = components['schemas']
 
 export type CreateReportRequest = Schemas['CreateReport']
 export type CreateLinkRequest = Schemas['CreateLink']
+export type CreateSessionLinkRequest = Schemas['CreateSessionLink']
+export type SharedOuting = Schemas['SharedOuting']
+/** 링크로 여는 것. 기간 리포트이거나 외출 하나의 리포트다. */
+export type LinkTarget = { reportId: number } | { sessionId: number; petId: number }
 export type TrendPoint = Schemas['ProgressPoint']
 export type CreatedReport = Schemas['ReportCreated']
 export type ReportList = Schemas['ReportList']

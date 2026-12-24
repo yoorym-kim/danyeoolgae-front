@@ -33,6 +33,9 @@ describe('R009 세션 리포트 표시', () => {
     expect(duration(45)).toBe('45초')
     expect(duration(120)).toBe('2분')
     expect(duration(125)).toBe('2분 5초')
+    expect(duration(119.6)).toBe('2분')
+    expect(duration(3600)).toBe('1시간')
+    expect(duration(4999)).toBe('1시간 23분')
   })
 
   it('R009 이전 기록과의 차이를 방향과 함께 말한다', () => {

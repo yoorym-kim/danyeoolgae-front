@@ -5,6 +5,12 @@ const KINDS = [
   { key: 'deviation', label: '평소와 다른 기록', hint: '평소 기록과 차이가 컸을 때' },
 ] as const
 
+/** 카메라를 켜 두고 바로 지켜보는 기능이 생기면 고를 수 있다. */
+const LATER = [
+  { label: '실시간 불안 신호', hint: '외출하는 동안 불안 신호가 이어질 때 바로' },
+  { label: '카메라 연결 끊김', hint: '지켜보던 카메라가 꺼지거나 끊겼을 때' },
+]
+
 /** 받을 알림 종류. 바꾸면 바로 저장한다. */
 export default function NotificationSettings() {
   const { data, error } = useNotificationSettings()
@@ -23,6 +29,18 @@ export default function NotificationSettings() {
                   <span className="block text-sm text-muted">{hint}</span>
                 </span>
                 <input type="checkbox" checked={data[key]} disabled={update.isPending} onChange={(e) => update.mutate({ ...data, [key]: e.target.checked })} />
+              </label>
+            </li>
+          ))}
+          {LATER.map(({ label, hint }) => (
+            <li key={label}>
+              <label className="flex cursor-not-allowed items-center gap-3 py-3">
+                <span className="min-w-0 flex-1 opacity-55">
+                  <span className="block font-semibold">{label}</span>
+                  <span className="block text-sm">{hint}</span>
+                </span>
+                <span className="tag bg-lilac text-muted">확장 예정</span>
+                <input type="checkbox" disabled className="opacity-35" />
               </label>
             </li>
           ))}

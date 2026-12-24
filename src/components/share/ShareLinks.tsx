@@ -1,15 +1,25 @@
 import { useState, type FormEvent } from 'react'
 import { useCreateLink, useLinks, useRevokeLink } from '../../hooks/useShare'
+import type { LinkTarget } from '../../types/share'
 import { LINK_STATUS, linkStatus, MAX_EXPIRE_DAYS, utcDateTime } from '../../utils/share'
 import TextField from '../common/TextField'
 import IssuedUrl from './IssuedUrl'
 
 const button = 'btn-small'
 
-export default function ShareLinks({ reportId }: { reportId: number }) {
-  const links = useLinks(reportId)
-  const create = useCreateLink(reportId)
-  const revoke = useRevokeLink(reportId)
+interface Props {
+  target: LinkTarget
+  /** 링크로 볼 수 있는 것 */
+  hint: string
+  /** 메신저로 보낼 때 붙는 말 */
+  message: string
+  className?: string
+}
+
+export default function ShareLinks({ target, hint, message, className = 'card p-5 lg:max-w-lg' }: Props) {
+  const links = useLinks(target)
+  const create = useCreateLink(target)
+  const revoke = useRevokeLink(target)
   const [days, setDays] = useState('7')
   const [now] = useState(() => Date.now())
   const value = Number(days)
@@ -17,13 +27,13 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!invalid) create.mutate({ expiresInDays: value, scope: 'SUMMARY' })
+    if (!invalid) create.mutate(value)
   }
 
   return (
-    <section className="card space-y-4 p-5 lg:max-w-lg">
+    <section className={`space-y-4 ${className}`}>
       <h2 className="heading">공유 링크</h2>
-      <p className="text-sm text-muted">링크를 가진 사람은 로그인 없이 아이 이름과 이 기간의 추이 요약을 볼 수 있어요.</p>
+      <p className="text-sm text-muted">{hint}</p>
       <form onSubmit={submit} noValidate className="space-y-2">
         <TextField label="유효 기간(일)" name="expiresInDays" type="number" min={1} max={MAX_EXPIRE_DAYS} value={days} onChange={(e) => setDays(e.target.value)} error={invalid} />
         <button type="submit" disabled={!!invalid || create.isPending} className="btn w-full">
@@ -31,7 +41,7 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
         </button>
       </form>
       {create.error && <p role="alert" className="text-sm text-danger">{create.error.message}</p>}
-      {create.data && <IssuedUrl key={create.data.linkId} url={create.data.url} label="공유 주소" />}
+      {create.data && <IssuedUrl key={create.data.linkId} url={create.data.url} label="공유 주소" message={message} />}
 
       {links.error && <p role="alert" className="text-sm text-danger">{links.error.message}</p>}
       {revoke.error && <p role="alert" className="text-sm text-danger">{revoke.error.message}</p>}

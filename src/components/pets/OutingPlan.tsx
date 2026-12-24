@@ -47,7 +47,7 @@ export default function OutingPlan({ petId }: { petId: number }) {
 
   return (
     <div className="space-y-3">
-      {data && <NextOuting items={[{ type: data.type, plannedMinutes: data.plannedMinutes, text: data.reason }]} />}
+      {data && <NextOuting items={[{ type: data.type, plannedMinutes: data.plannedMinutes, text: data.reason, steps: data.steps }]} storageKey={`pet-${petId}`} />}
       {error && (
         <section className="card space-y-2 p-5">
           <h2 className="heading">다음 외출 제안</h2>

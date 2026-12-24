@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ROUTES } from '../../constants'
 import type { Report, Summary } from '../../types/report'
 import { deltaText, duration, timingTexts, visibleText } from '../../utils/report'
+import LearningNotice from './LearningNotice'
 import EvidenceMoments from './EvidenceMoments'
 import GradeBadge from './GradeBadge'
 import MetricRadar from './MetricRadar'
@@ -36,6 +37,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-6">
+      {learning && <div className="lg:col-span-2"><LearningNotice /></div>}
       <section className="card flex flex-col items-center gap-4 px-4 pt-4 pb-6 text-center lg:col-span-2 lg:flex-row lg:gap-10 lg:px-10 lg:py-6 lg:text-left">
         <div className="flex items-end justify-center">
           {unknown ? <Character name="wait" className="w-24" /> : (
@@ -49,12 +51,12 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
           {unknown && <p className="font-display text-3xl">판단 불가</p>}
           <p className="flex flex-wrap justify-center gap-2 lg:justify-start">
             <span className="tag bg-lilac">{duration(charts.durationSec)} 외출</span>
-            {learning && <span className="tag bg-white inset-ring-1 inset-ring-edge/50">학습 중 · 잠정</span>}
+            {learning && <span className="tag bg-mild text-mild-ink">학습 중 · 잠정</span>}
             {!unknown && comparison.anxietyIndexDelta !== null && <span className="tag bg-lilac">{deltaText(comparison.anxietyIndexDelta)}</span>}
           </p>
           {!unknown && (
             <p className="text-sm text-muted">
-              {learning ? '기록이 쌓이기 전에는 일반 기준값과 비교한 잠정 값이에요.' : '이 아이의 평소와 비교한 상대 지표예요.'}
+              {learning ? '일반 기준값과 비교한 잠정 값이에요.' : '이 아이의 평소와 비교한 상대 지표예요.'}
             </p>
           )}
         </div>
@@ -90,7 +92,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
       {!unknown && (
         <Section title="행동 지표" hint="0~100, 클수록 불안">
           <p className="text-xs text-muted">
-            {charts.metrics.some((m) => m.baseline !== null) ? '평소는 이 아이의 지난 기록 평균이에요.' : '기록이 쌓이면 평소 값과 나란히 보여 드려요.'}
+            {charts.metrics.some((m) => m.baseline !== null) ? '아래 목록의 점수는 이번 외출의 값이고, 평소는 이 아이의 지난 기록 평균이에요.' : '아래 목록의 점수는 이번 외출의 값이에요. 기록이 3회 쌓이면 다음 외출부터 평소 값과의 차이도 보여 드려요.'}
           </p>
           <MetricRadar metrics={charts.metrics} />
         </Section>
@@ -98,7 +100,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
       <Narrative key={report.petId} sessionId={report.sessionId} petId={petId} />
 
-      <div className="lg:col-span-2"><EvidenceMoments sessionId={report.sessionId} petId={petId} /></div>
+      <div className="lg:col-span-2 print:hidden"><EvidenceMoments sessionId={report.sessionId} petId={petId} /></div>
 
       <Section title="머문 곳">
         {evidence && <ZoneMap evidence={evidence} stay={charts.zoneStay} />}
@@ -117,10 +119,10 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
         <PreviousComparison report={report} summary={summary} />
       </Section>
 
-      <div className="lg:col-span-2"><NextOuting items={recommendations} /></div>
+      <div className="lg:col-span-2"><NextOuting items={recommendations} storageKey={`session-${report.sessionId}-${report.petId}`} /></div>
 
       {evidence && !evidence.videoDeleted && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1 lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1 lg:col-span-2 print:hidden">
           <p className="text-sm text-muted">분석이 새로워졌다면 같은 영상으로 결과를 다시 받을 수 있어요.</p>
           <Reanalyze
             sessionId={report.sessionId}

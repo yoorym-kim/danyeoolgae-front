@@ -54,7 +54,8 @@ export default function MetricRadar({ metrics }: { metrics: Metric[] }) {
           const change = metricChange(m)
           return (
             <li key={m.name} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 last:pb-0">
-              <span className="font-medium">{METRIC_LABEL[m.name] ?? m.name}<span className="sr-only"> {score(m.value)}점{m.baseline !== null && `, 평소 ${score(m.baseline)}점`}</span></span>
+              <span className="font-medium">{METRIC_LABEL[m.name] ?? m.name}</span>
+              <span className="ml-auto text-muted"><b className="text-base text-ink">{score(m.value)}</b>점{m.baseline !== null && ` · 평소 ${score(m.baseline)}점`}</span>
               {change && <span className={`tag ${TONE[change.tone]}`}><span aria-hidden="true">{change.symbol}</span>{change.text}</span>}
             </li>
           )

@@ -1,12 +1,25 @@
 import type { Narrative, Report, SessionEvidence, SessionPage, Summary } from '../../types/report'
-import type { CreatedSession, CreateSessionRequest, SessionDetail } from '../../types/upload'
+import type { ChangedStart, CreatedSession, CreateSessionRequest, SessionDetail } from '../../types/upload'
 import { api } from './client'
 
 export const createSession = (r: CreateSessionRequest) =>
   api<CreatedSession>('/sessions', { method: 'POST', body: JSON.stringify(r) })
 export const getSession = (id: number) => api<SessionDetail>(`/sessions/${id}`)
-export const listSessions = (page: number, petId?: number) =>
-  api<SessionPage>(`/sessions?page=${page}&size=20${petId === undefined ? '' : `&petId=${petId}`}`)
+export interface SessionFilter {
+  petId?: number
+  /** 외출 시작일(한국 날짜). 두 날 모두 들어간다 */
+  from?: string
+  to?: string
+}
+export const listSessions = (page: number, { petId, from, to }: SessionFilter = {}) => {
+  const query = new URLSearchParams({ page: String(page), size: '20' })
+  if (petId !== undefined) query.set('petId', String(petId))
+  if (from) query.set('from', from)
+  if (to) query.set('to', to)
+  return api<SessionPage>(`/sessions?${query}`)
+}
+export const changeStart = (id: number, startedAt: string) =>
+  api<ChangedStart>(`/sessions/${id}`, { method: 'PATCH', body: JSON.stringify({ startedAt }) })
 export const reanalyzeSession = (id: number) => api<CreatedSession>(`/sessions/${id}/reanalyze`, { method: 'POST' })
 const forPet = (petId?: number) => (petId === undefined ? '' : `?petId=${petId}`)
 export const getReport = (id: number, petId?: number) => api<Report>(`/sessions/${id}/report${forPet(petId)}`)

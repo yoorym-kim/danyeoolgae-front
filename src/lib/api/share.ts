@@ -2,6 +2,7 @@ import type {
   CreatedReport,
   CreateLinkRequest,
   CreateReportRequest,
+  CreateSessionLinkRequest,
   IssuedLink,
   PeriodReport,
   ReportList,
@@ -22,5 +23,10 @@ export const createLink = (reportId: number, r: CreateLinkRequest) =>
   post<IssuedLink>(`/reports/${reportId}/share-links`, r)
 export const listLinks = (reportId: number) => api<ShareLink[]>(`/reports/${reportId}/share-links`)
 export const revokeLink = (linkId: number) => api<null>(`/share-links/${linkId}`, { method: 'DELETE' })
+
+export const createSessionLink = (sessionId: number, r: CreateSessionLinkRequest) =>
+  post<IssuedLink>(`/sessions/${sessionId}/share-links`, r)
+export const listSessionLinks = (sessionId: number, petId: number) =>
+  api<ShareLink[]>(`/sessions/${sessionId}/share-links?petId=${petId}`)
 
 export const viewShared = (token: string) => publicApi<SharedView>(`/share/${encodeURIComponent(token)}`)

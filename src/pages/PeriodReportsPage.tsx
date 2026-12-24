@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { generatePath, Link, useNavigate } from 'react-router-dom'
 import TextField from '../components/common/TextField'
 import PetChips from '../components/pets/PetChips'
+import RangeCalendar from '../components/share/RangeCalendar'
 import { ROUTES } from '../constants'
 import { usePets } from '../hooks/usePets'
 import { useCreatePeriodReport, usePeriodReports } from '../hooks/useShare'
@@ -39,6 +40,7 @@ function Reports({ petId }: { petId: number }) {
           <TextField label="시작일" name="fromDate" type="date" value={from} onChange={(e) => { setFrom(e.target.value); create.reset() }} />
           <TextField label="끝일" name="toDate" type="date" value={to} onChange={(e) => { setTo(e.target.value); create.reset() }} />
         </div>
+        <RangeCalendar petId={petId} from={from} to={to} today={today()} onChange={(a, b) => { setFrom(a); setTo(b); create.reset() }} />
         {invalid ? <p role="alert" className="text-sm text-danger">{invalid}</p> : <p className="text-xs text-muted">최대 12주까지 고를 수 있어요.</p>}
         {create.error && <p role="alert" className="text-sm text-danger">{create.error.message}</p>}
         <button type="submit" disabled={!!invalid || create.isPending} className="btn w-full">

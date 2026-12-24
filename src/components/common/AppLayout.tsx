@@ -41,9 +41,9 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="pb-32 lg:pb-0 lg:pl-60">
+    <div className="pb-32 lg:pb-0 lg:pl-60 print:p-0!">
       <div className="relative mx-auto max-w-md lg:max-w-[1100px]">
-        <header className="flex items-center justify-between gap-2 px-5 pt-5 lg:absolute lg:top-6 lg:right-6 lg:z-1 lg:p-0">
+        <header className="print:hidden! flex items-center justify-between gap-2 px-5 pt-5 lg:absolute lg:top-6 lg:right-6 lg:z-1 lg:p-0">
           <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
             <Logo />
           </Link>
@@ -52,7 +52,7 @@ export default function AppLayout() {
         <Outlet />
       </div>
 
-      <nav aria-label="주 메뉴" className="glass fixed inset-x-3.5 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-md rounded-[2rem] px-2 py-1.5 lg:hidden">
+      <nav aria-label="주 메뉴" className="glass print:hidden! fixed inset-x-3.5 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-md rounded-[2rem] px-2 py-1.5 lg:hidden">
         <ul className="flex items-center">
           {NAV.map((item) => {
             const current = navCurrent(item, pathname)
@@ -75,7 +75,7 @@ export default function AppLayout() {
         </ul>
       </nav>
 
-      <nav aria-label="주 메뉴" className="glass fixed inset-y-0 left-0 z-10 hidden w-56 overflow-y-auto rounded-r-[2.25rem] px-4 py-8 lg:block">
+      <nav aria-label="주 메뉴" className="glass print:hidden! fixed inset-y-0 left-0 z-10 hidden w-56 overflow-y-auto rounded-r-[2.25rem] px-4 py-8 lg:block">
         <Link to={ROUTES.home} onClick={guard} className="mb-6 block px-3.5"><Logo className="text-[1.7rem]" /></Link>
         <ul className="space-y-1.5">
           {[...NAV.filter((item) => item.to !== ROUTES.more), ...MORE].map((item) => (

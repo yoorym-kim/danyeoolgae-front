@@ -4,6 +4,9 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
 export const VIDEO_DAYS = 30
 export const ACCOUNT_DAYS = 30
 
+/** 건의를 받는 주소 */
+export const CONTACT_EMAIL = 'danyeoolgae@gmail.com'
+
 export const ROUTES = {
   home: '/',
   more: '/more',

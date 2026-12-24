@@ -20,6 +20,25 @@ export function readDuration(file: Blob): Promise<number | null> {
   })
 }
 
+/** 캡처한 화면의 긴 변(px). 서버에 저장할 수 있는 크기로 줄인다 */
+const MAX_SIDE = 1280
+
+/** 영상이나 사진을 배경으로 쓸 그림(data URL)으로 옮긴다. */
+export function toFrame(source: CanvasImageSource, width: number, height: number) {
+  const scale = Math.min(1, MAX_SIDE / Math.max(width, height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(width * scale)
+  canvas.height = Math.round(height * scale)
+  canvas.getContext('2d')!.drawImage(source, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.85)
+}
+
+/** 보안 설정이 data 주소로 보내는 요청을 막으므로 직접 바꾼다. */
+export function dataUrlToBlob(dataUrl: string) {
+  const [head, body] = dataUrl.split(',')
+  return new Blob([Uint8Array.from(atob(body), (c) => c.charCodeAt(0))], { type: head.slice(5).split(';')[0] })
+}
+
 /** 영상에서 배경으로 쓸 한 장면을 뽑는다. 기기 안에서만 처리하고, 열 수 없는 형식이면 null. */
 export function captureFrame(file: Blob, atSec = 1): Promise<string | null> {
   return new Promise((resolve) => {
@@ -36,12 +55,7 @@ export function captureFrame(file: Blob, atSec = 1): Promise<string | null> {
     const draw = () => {
       // 소리만 있거나 그림을 풀 수 없는 영상은 크기가 0이다.
       if (!video.videoWidth) return done(null)
-      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight))
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.round(video.videoWidth * scale)
-      canvas.height = Math.round(video.videoHeight * scale)
-      canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height)
-      done(canvas.toDataURL('image/jpeg', 0.85))
+      done(toFrame(video, video.videoWidth, video.videoHeight))
     }
     timer = window.setTimeout(() => done(null), 15_000)
     video.muted = true

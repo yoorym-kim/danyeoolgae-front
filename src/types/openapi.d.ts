@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scenes/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["putImage"];
+        post?: never;
+        delete: operations["deleteImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pets/{petId}/training-rule": {
         parameters: {
             query?: never;
@@ -190,6 +206,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{id}/share-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSessionLinks"];
+        put?: never;
+        post: operations["createSessionLink"];
         delete?: never;
         options?: never;
         head?: never;
@@ -516,6 +548,22 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/api/v1/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["changeStart"];
+        trace?: never;
+    };
     "/api/v1/pets/{id}": {
         parameters: {
             query?: never;
@@ -589,22 +637,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["view"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sessions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["detail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -941,6 +973,20 @@ export interface components {
                 [key: string]: Record<string, never>;
             };
         };
+        ApiResponseSceneItem: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SceneItem"];
+        };
+        SceneItem: {
+            /** Format: int64 */
+            sceneId?: number;
+            name?: string;
+            /** Format: int64 */
+            zoneCount?: number;
+            /** @description 구역을 그릴 때 쓴 화면(1시간 유효). 없으면 null */
+            imageUrl: string | null;
+        };
         TrainingRuleRequest: {
             /** Format: int32 */
             consecutiveSuccess: number;
@@ -1011,6 +1057,8 @@ export interface components {
             startedAt?: string;
             /** @description 이 영상 화면에 맞춰 정한 구역. 분석에 이 값을 쓰고, 다음에 다시 쓰도록 장면에도 저장한다. 빈 목록이면 구역 없이 분석하고 장면은 그대로 둔다. 생략하면 장면의 구역을 쓴다 */
             zones?: components["schemas"]["ZoneIn"][];
+            /** @description false면 zones를 이 외출에만 쓰고 장면의 구역은 바꾸지 않는다. 생략하면 true */
+            saveZones?: boolean;
         };
         ApiResponseSessionCreated: {
             code?: string;
@@ -1078,6 +1126,27 @@ export interface components {
             status: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
             duplicate: boolean;
         };
+        CreateSessionLink: {
+            /** Format: int64 */
+            petId: number;
+            /** Format: int32 */
+            expiresInDays: number;
+        };
+        ApiResponseShareLinkCreated: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ShareLinkCreated"];
+        };
+        ShareLinkCreated: {
+            /** Format: int64 */
+            linkId: number;
+            url: string;
+            /**
+             * Format: date-time
+             * @description 만료 시각. UTC 기준, 시간대 없음
+             */
+            expiresAt: string;
+        };
         ApiResponseSessionNarrative: {
             code?: string;
             message?: string;
@@ -1104,21 +1173,6 @@ export interface components {
             /** Format: int32 */
             expiresInDays: number;
             scope: string;
-        };
-        ApiResponseShareLinkCreated: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["ShareLinkCreated"];
-        };
-        ShareLinkCreated: {
-            /** Format: int64 */
-            linkId: number;
-            url: string;
-            /**
-             * Format: date-time
-             * @description 만료 시각. UTC 기준, 시간대 없음
-             */
-            expiresAt: string;
         };
         CreatePetRequest: {
             name: string;
@@ -1332,6 +1386,29 @@ export interface components {
             /** @description 카카오로 가입했으면 false */
             hasPassword: boolean;
         };
+        ChangeStart: {
+            /**
+             * Format: date-time
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
+             */
+            startedAt: string;
+        };
+        ApiResponseStarted: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Started"];
+        };
+        Started: {
+            /** Format: int64 */
+            sessionId: number;
+            /**
+             * Format: date-time
+             * @description 세션 시작 시각. 한국 시각 기준, 시간대 없음(yyyy-MM-ddTHH:mm:ss, 소수 초가 붙을 수 있음)
+             */
+            startedAt: string;
+            /** @description 외출의 순서가 바뀌어 점수를 다시 계산했다 */
+            rescored: boolean;
+        };
         UpdatePetRequest: {
             name?: string;
             breed?: string;
@@ -1402,6 +1479,14 @@ export interface components {
             message?: string;
             data?: components["schemas"]["SharedView"];
         };
+        MetricBar: {
+            /** @enum {string} */
+            name: "calmDelay" | "onsetEarliness" | "doorZoneRatio" | "pacingScore";
+            /** Format: double */
+            value: number;
+            /** Format: double */
+            baseline: number | null;
+        };
         Period: {
             /** Format: date */
             from: string;
@@ -1422,6 +1507,58 @@ export interface components {
             /** Format: double */
             stableRatio: number;
         };
+        Recommendation: {
+            /** @enum {string} */
+            type: "KEEP" | "EXTEND" | "STEP_BACK" | "NONE";
+            /** Format: int32 */
+            plannedMinutes?: number;
+            text: string;
+            /** @description 다음 외출에서 해 볼 일. 차례대로 */
+            steps: string[];
+        };
+        ReportCharts: {
+            metrics: components["schemas"]["MetricBar"][];
+            zoneStay: components["schemas"]["ZoneStay"][];
+            /**
+             * Format: int32
+             * @description 지정한 구역 밖에 있었거나 화면에 안 보인 시간(초). 판단 불가면 null
+             */
+            otherSec: number | null;
+            /**
+             * Format: int32
+             * @description 영상 길이(초)
+             */
+            durationSec: number;
+            /**
+             * Format: int32
+             * @description 아이가 화면에 보인 시간(초). 예전 기록은 null
+             */
+            visibleSec: number | null;
+        };
+        /** @description 외출 하나를 공유한 링크일 때만. 이때 trend는 비어 있다 */
+        SharedOuting: {
+            /**
+             * Format: date-time
+             * @description 한국 시각, 시간대 없음
+             */
+            startedAt: string;
+            /** @enum {string} */
+            grade: "STABLE" | "MILD" | "ANXIOUS" | "UNKNOWN";
+            /** Format: int32 */
+            anxietyIndex: number | null;
+            learning: boolean;
+            /** Format: int32 */
+            calmAfterSec: number | null;
+            /** Format: int32 */
+            anxietyOnsetSec: number | null;
+            charts: components["schemas"]["ReportCharts"];
+            /**
+             * Format: int32
+             * @description 바로 앞 외출과의 불안지수 차이
+             */
+            anxietyIndexDelta: number | null;
+            recommendations: components["schemas"]["Recommendation"][];
+        } | null;
         SharedPet: {
             name: string;
             /** @enum {string} */
@@ -1433,6 +1570,12 @@ export interface components {
             trend: components["schemas"]["ProgressPoint"][];
             clips: Record<string, never>[];
             disclaimer: string;
+            outing: components["schemas"]["SharedOuting"];
+        };
+        ZoneStay: {
+            zone: string;
+            /** Format: int32 */
+            seconds: number;
         };
         ApiResponsePageDto: {
             code?: string;
@@ -1454,6 +1597,11 @@ export interface components {
             startedAt: string;
             needsAssignment: boolean;
             petGrades: components["schemas"]["PetGrade"][];
+            /**
+             * Format: int32
+             * @description 영상 길이(초). 분석이 끝나야 안다
+             */
+            durationSec: number | null;
         };
         PageDto: {
             items: components["schemas"]["Item"][];
@@ -1546,6 +1694,34 @@ export interface components {
             /** Format: double */
             pacingScore: number;
         };
+        ApiResponseListShareLinkItem: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ShareLinkItem"][];
+        };
+        ShareLinkItem: {
+            /** Format: int64 */
+            linkId: number;
+            /** @enum {string} */
+            scope: "SUMMARY" | "SUMMARY_WITH_CLIPS";
+            /**
+             * Format: date-time
+             * @description 만료 시각. UTC 기준, 시간대 없음
+             */
+            expiresAt: string;
+            /**
+             * Format: date-time
+             * @description 폐기 시각. UTC 기준, 시간대 없음
+             */
+            revokedAt: string | null;
+            /** Format: int32 */
+            accessCount: number;
+            /**
+             * Format: date-time
+             * @description 마지막 열람 시각. UTC 기준, 시간대 없음
+             */
+            lastAccessedAt: string | null;
+        };
         ApiResponseSessionReport: {
             code?: string;
             message?: string;
@@ -1558,14 +1734,6 @@ export interface components {
             anxietyIndexDelta: number | null;
             changes: components["schemas"]["ZoneChange"][];
             previous: components["schemas"]["PreviousSession"];
-        };
-        MetricBar: {
-            /** @enum {string} */
-            name: "calmDelay" | "onsetEarliness" | "doorZoneRatio" | "pacingScore";
-            /** Format: double */
-            value: number;
-            /** Format: double */
-            baseline: number | null;
         };
         PreviousSession: {
             /** Format: int64 */
@@ -1583,32 +1751,6 @@ export interface components {
             /** Format: int32 */
             anxietyOnsetSec: number | null;
         } | null;
-        Recommendation: {
-            /** @enum {string} */
-            type: "KEEP" | "EXTEND" | "STEP_BACK" | "NONE";
-            /** Format: int32 */
-            plannedMinutes?: number;
-            text: string;
-        };
-        ReportCharts: {
-            metrics: components["schemas"]["MetricBar"][];
-            zoneStay: components["schemas"]["ZoneStay"][];
-            /**
-             * Format: int32
-             * @description 지정한 구역 밖에 있었거나 화면에 안 보인 시간(초). 판단 불가면 null
-             */
-            otherSec: number | null;
-            /**
-             * Format: int32
-             * @description 영상 길이(초)
-             */
-            durationSec: number;
-            /**
-             * Format: int32
-             * @description 아이가 화면에 보인 시간(초). 예전 기록은 null
-             */
-            visibleSec: number | null;
-        };
         SessionReport: {
             /** Format: int64 */
             sessionId: number;
@@ -1628,11 +1770,6 @@ export interface components {
             zone: string;
             /** @enum {string} */
             note: "체류 시간 증가" | "체류 시간 감소";
-        };
-        ZoneStay: {
-            zone: string;
-            /** Format: int32 */
-            seconds: number;
         };
         ApiResponseSessionEvidence: {
             code?: string;
@@ -1702,13 +1839,6 @@ export interface components {
             message?: string;
             data?: components["schemas"]["SceneItem"][];
         };
-        SceneItem: {
-            /** Format: int64 */
-            sceneId?: number;
-            name?: string;
-            /** Format: int64 */
-            zoneCount?: number;
-        };
         ApiResponseListZoneOut: {
             code?: string;
             message?: string;
@@ -1741,34 +1871,6 @@ export interface components {
             clips: Record<string, never>[];
             disclaimer: string;
         };
-        ApiResponseListShareLinkItem: {
-            code?: string;
-            message?: string;
-            data?: components["schemas"]["ShareLinkItem"][];
-        };
-        ShareLinkItem: {
-            /** Format: int64 */
-            linkId: number;
-            /** @enum {string} */
-            scope: "SUMMARY" | "SUMMARY_WITH_CLIPS";
-            /**
-             * Format: date-time
-             * @description 만료 시각. UTC 기준, 시간대 없음
-             */
-            expiresAt: string;
-            /**
-             * Format: date-time
-             * @description 폐기 시각. UTC 기준, 시간대 없음
-             */
-            revokedAt: string | null;
-            /** Format: int32 */
-            accessCount: number;
-            /**
-             * Format: date-time
-             * @description 마지막 열람 시각. UTC 기준, 시간대 없음
-             */
-            lastAccessedAt: string | null;
-        };
         ApiResponseListPetProfile: {
             code?: string;
             message?: string;
@@ -1788,6 +1890,8 @@ export interface components {
              */
             plannedMinutes: number;
             reason: string;
+            /** @description 다음 외출에서 해 볼 일. 차례대로 */
+            steps: string[];
             disclaimer: string;
         };
         ApiResponseReportList: {
@@ -2116,6 +2220,50 @@ export interface operations {
             };
         };
     };
+    putImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSceneItem"];
+                };
+            };
+        };
+    };
+    deleteImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSceneItem"];
+                };
+            };
+        };
+    };
     rule: {
         parameters: {
             query?: never;
@@ -2241,6 +2389,10 @@ export interface operations {
             query?: {
                 petId?: number;
                 status?: "PLANNED" | "ACTIVE" | "ENDED" | "ANALYZING" | "ANALYZED" | "FAILED";
+                /** @description 외출 시작일. 이날부터 */
+                from?: string;
+                /** @description 외출 시작일. 이날까지 */
+                to?: string;
                 page?: number;
                 size?: number;
             };
@@ -2403,6 +2555,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUploadCompleted"];
+                };
+            };
+        };
+    };
+    listSessionLinks: {
+        parameters: {
+            query: {
+                petId: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListShareLinkItem"];
+                };
+            };
+        };
+    };
+    createSessionLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionLink"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseShareLinkCreated"];
                 };
             };
         };
@@ -3054,6 +3256,54 @@ export interface operations {
             };
         };
     };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSessionDetail"];
+                };
+            };
+        };
+    };
+    changeStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeStart"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStarted"];
+                };
+            };
+        };
+    };
     detail_1: {
         parameters: {
             query?: never;
@@ -3237,28 +3487,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseSharedView"];
-                };
-            };
-        };
-    };
-    detail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSessionDetail"];
                 };
             };
         };

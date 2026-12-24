@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { PetProfile } from '../../types/pet'
 import type { SessionItem } from '../../types/report'
 import { petOf } from '../../utils/pet'
-import { dateTime } from '../../utils/report'
+import { dateTime, duration } from '../../utils/report'
 import { sessionPath } from '../../utils/tracks'
 import PetTag from '../pets/PetTag'
 import SessionGrades from './SessionGrades'
@@ -27,7 +27,10 @@ export default function SessionCard({ session, pets, petId }: Props) {
           </span>
         )}
         <span className="block font-medium">{dateTime(session.startedAt)}</span>
-        <span className="block"><StatusText status={session.status} /></span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {!!session.durationSec && <span className="text-sm font-semibold">{duration(session.durationSec)} 외출</span>}
+          <StatusText status={session.status} />
+        </span>
       </span>
       <SessionGrades session={session} pets={pets} />
     </Link>

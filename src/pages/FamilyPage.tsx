@@ -21,7 +21,7 @@ function Invite({ householdId }: { householdId: number }) {
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
       {data && (
         <>
-          <IssuedUrl key={data.inviteUrl} url={data.inviteUrl} label="초대 주소" />
+          <IssuedUrl key={data.inviteUrl} url={data.inviteUrl} label="초대 주소" message="다녀올개!에서 우리 아이를 함께 봐요." />
           <p className="text-sm text-muted">{utcDateTime(data.expiresAt)}까지 쓸 수 있어요.</p>
         </>
       )}

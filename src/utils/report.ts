@@ -76,9 +76,15 @@ export function clock(seconds: number) {
   return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`
 }
 
+/** 한 시간이 넘으면 초는 적지 않는다. */
 export function duration(seconds: number) {
-  const m = Math.floor(seconds / 60)
-  const s = Math.round(seconds % 60)
+  const total = Math.round(seconds)
+  if (total >= 3600) {
+    const minutes = Math.floor((total % 3600) / 60)
+    return `${Math.floor(total / 3600)}시간${minutes ? ` ${minutes}분` : ''}`
+  }
+  const m = Math.floor(total / 60)
+  const s = total % 60
   return m ? `${m}분${s ? ` ${s}초` : ''}` : `${s}초`
 }
 

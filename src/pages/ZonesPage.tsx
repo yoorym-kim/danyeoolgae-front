@@ -7,9 +7,9 @@ import { setLeaveGuard } from '../utils/layout'
 import { toDraft } from '../utils/zones'
 import Loading from '../components/common/Loading'
 
-function SceneZones({ sceneId, onDirtyChange }: { sceneId: number; onDirtyChange: (dirty: boolean) => void }) {
+function SceneZones({ sceneId, image, onDirtyChange }: { sceneId: number; image?: string | null; onDirtyChange: (dirty: boolean) => void }) {
   const { data, error } = useZones(sceneId)
-  if (data) return <ZoneEditor sceneId={sceneId} initialZones={data.map(toDraft)} onDirtyChange={onDirtyChange} />
+  if (data) return <ZoneEditor sceneId={sceneId} image={image} initialZones={data.map(toDraft)} onDirtyChange={onDirtyChange} />
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
   return <Loading />
 }
@@ -31,18 +31,18 @@ export default function ZonesPage() {
 
   return (
     <main className="mx-auto max-w-md space-y-5 p-5 lg:max-w-[1100px] lg:p-6">
-      <h1 className="title">구역 지정</h1>
-      <p className="text-muted">여기에 저장한 구역은 다음 영상을 올릴 때 먼저 겹쳐 보여 드려요. 지난 외출 기록은 바뀌지 않아요.</p>
+      <h1 className="title">카메라/구역 관리</h1>
+      <p className="text-muted">카메라를 둔 자리마다 화면과 구역을 저장해 두면 다음 영상을 올릴 때 겹쳐 보여 드려요. 지난 외출 기록은 바뀌지 않아요.</p>
 
       {scenes.isLoading && <Loading />}
       {scenes.error && <p role="alert" className="text-sm text-danger">{scenes.error.message}</p>}
       {scenes.data && (
         <div className="lg:max-w-md">
-          <SceneSelect label="장면" scenes={scenes.data} value={sceneId} onChange={select} />
+          <SceneSelect label="카메라 장면" scenes={scenes.data} value={sceneId} onChange={select} />
         </div>
       )}
 
-      {sceneId !== undefined && <SceneZones key={sceneId} sceneId={sceneId} onDirtyChange={onDirtyChange} />}
+      {sceneId !== undefined && <SceneZones key={sceneId} sceneId={sceneId} image={scenes.data?.find((s) => s.sceneId === sceneId)?.imageUrl} onDirtyChange={onDirtyChange} />}
     </main>
   )
 }
