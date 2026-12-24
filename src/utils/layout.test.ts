@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { canLeave, latestGrade, latestSession, MENU_GROUPS, MORE_GROUPS, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
+import { byNewest, canLeave, latestGrade, latestSession, MENU_GROUPS, MORE_GROUPS, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
 
 const tab = (label: string) => NAV.find((t) => t.label === label)!
 
@@ -82,4 +82,10 @@ describe('C001 홈 프로필 카드의 최근 등급', () => {
     expect(latestGrade(items, 3)).toBeUndefined()
     expect(latestGrade(undefined, 1)).toBeUndefined()
   })
+})
+
+it('외출 시작 시각이 늦은 순서로 늘어놓고 원래 목록은 그대로 둔다', () => {
+  const items = [{ startedAt: '2026-12-01' }, { startedAt: '2026-12-03' }, {}]
+  expect(byNewest(items).map((s) => s.startedAt)).toEqual(['2026-12-03', '2026-12-01', undefined])
+  expect(items[0].startedAt).toBe('2026-12-01')
 })

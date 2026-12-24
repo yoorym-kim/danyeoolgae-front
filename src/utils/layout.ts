@@ -53,6 +53,9 @@ export function setLeaveGuard(guard: () => boolean) {
 
 export const canLeave = () => leaveGuard?.() ?? true
 
+/** 외출 시작 시각이 늦은 순서 */
+export const byNewest = <T extends { startedAt?: string }>(items: T[]) => [...items].sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''))
+
 /** 목록은 등록 순서라서 외출 시작 시각으로 다시 고른다. */
 export const latestSession = <T extends { startedAt?: string }>(items: T[] | undefined) =>
   items?.reduce<T | undefined>((best, s) => (!best || (s.startedAt ?? '') > (best.startedAt ?? '') ? s : best), undefined)

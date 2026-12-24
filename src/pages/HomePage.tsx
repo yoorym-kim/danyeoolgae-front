@@ -1,19 +1,17 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Greeting from '../components/common/Greeting'
 import Icon from '../components/common/Icon'
 import Character from '../components/common/Character'
 import PetCard from '../components/pets/PetCard'
+import PetMiniCard from '../components/pets/PetMiniCard'
 import GradeBadge from '../components/report/GradeBadge'
-import HomePlan from '../components/report/HomePlan'
-import LineChart from '../components/report/LineChart'
+import HomeNote from '../components/report/HomeNote'
 import SessionCard from '../components/report/SessionCard'
+import SessionFacts from '../components/report/SessionFacts'
 import { ROUTES } from '../constants'
-import { useAllPets, usePets, useProgress } from '../hooks/usePets'
+import { useAllPets, usePets } from '../hooks/usePets'
 import { useSessions } from '../hooks/useSession'
-import { toKst } from '../utils/kst'
-import { latestGrade, latestSession } from '../utils/layout'
-import { buckets, fill, shortDate } from '../utils/progress'
+import { byNewest, latestGrade, latestSession } from '../utils/layout'
 import Loading from '../components/common/Loading'
 
 /** 기록이 없을 때 처음 할 일 */
@@ -51,70 +49,50 @@ function LatestSession() {
   if (!data) return <Loading />
   const latest = latestSession(data.items)
   if (!latest) return <FirstSteps />
+  // 최근 것이 아직 분석 전이면 보여 줄 숫자가 없으므로, 넓은 화면에서는 분석을 마친 기록을 하나 더 둔다.
+  const waiting = !latest.petGrades.length
+  const before = waiting ? byNewest(data.items).find((s) => s.petGrades.length) : undefined
+  const shown = before ? [latest, before] : [latest]
   return (
-    <section className="space-y-3">
-      <h2 className="heading">최근 외출 기록</h2>
-      <SessionCard session={latest} pets={pets.data} />
-      <Link to={ROUTES.sessions} className="link inline-block text-sm">외출 기록 모두 보기</Link>
+    <section className="flex h-full flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="heading">최근 외출 기록</h2>
+        <Link to={ROUTES.sessions} className="link text-sm">모두 보기</Link>
+      </div>
+      {shown.map((s) => (
+        <div key={s.sessionId} className={`${s === latest ? 'flex' : 'hidden lg:flex'} flex-col ${s.petGrades.length ? 'flex-1' : ''}`}>
+          <SessionCard session={s} pets={pets.data} detail={(id) => <SessionFacts sessionId={s.sessionId} petId={id} several={s.petIds.length > 1} limit={waiting || s.petIds.length > 1 ? 3 : 6} />} />
+        </div>
+      ))}
     </section>
   )
 }
 
-/** 아이마다 프로필과 최근 외출에서 본 모습을 카드로 보여 준다. */
+/** 홈에 보여 주는 가장 많은 마릿수. 더 있으면 프로필 화면으로 잇는다. */
+const MAX_PETS = 6
+
+/** 한 마리면 큰 카드, 여러 마리면 낮은 카드로 보여 준다. */
 function PetProfiles() {
   const pets = usePets()
   const { data } = useSessions(0)
   if (pets.error) return <p role="alert" className="text-sm text-danger">{pets.error.message}</p>
   if (!pets.data) return <Loading />
+  const several = pets.data.length > 1
   return (
-    <section className="space-y-3">
+    <section className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="heading">함께 사는 친구들</h2>
         <Link to={ROUTES.pets} className="link text-sm">프로필 관리</Link>
       </div>
       {!pets.data.length && <p className="text-sm text-muted">등록된 아이가 없어요. 프로필 관리에서 등록해 주세요.</p>}
-      <ul className={`grid gap-3 lg:gap-4 ${pets.data.length > 1 ? 'grid-cols-2' : ''}`}>
-        {pets.data.map((p) => {
+      <ul className={`grid flex-1 auto-rows-fr gap-3 ${several ? `grid-cols-2 ${pets.data.length > 3 ? '' : 'lg:grid-cols-1'}` : ''}`}>
+        {pets.data.slice(0, MAX_PETS).map((p) => {
           const last = latestGrade(data?.items, p.petId)
-          return (
-            <li key={p.petId}>
-              <PetCard
-                pet={p}
-                badge={last && <GradeBadge grade={last.grade} />}
-                brief
-              />
-            </li>
-          )
+          const badge = last && <GradeBadge grade={last.grade} />
+          return <li key={p.petId} className="min-w-0">{several ? <PetMiniCard pet={p} badge={badge} /> : <PetCard pet={p} badge={badge} brief />}</li>
         })}
       </ul>
-    </section>
-  )
-}
-
-/** 주 단위 평균 불안지수. 여러 마리면 첫 아이를 보여 준다. */
-function RecentTrend() {
-  const [now] = useState(() => Date.now())
-  const keys = buckets('WEEK', now)
-  const pets = usePets()
-  const pet = pets.data?.[0]
-  const { data, error } = useProgress(pet?.petId, keys[0], toKst(now).slice(0, 10), 'WEEK')
-  if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
-  if (!pet || !data?.points.length) return null
-
-  return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="heading">{pet.name}의 추세</h2>
-        <Link to={ROUTES.progress} className="link text-sm">자세히 보기</Link>
-      </div>
-      <LineChart
-        color="anxiety"
-        title="평균 불안지수"
-        hint="최근 8주. 평소와 비교한 상대 지표예요."
-        ticks={[100, 50, 0]}
-        format={String}
-        points={fill(keys, data.points).map((r) => ({ label: shortDate(r.key), value: r.point?.avgAnxietyIndex ?? null }))}
-      />
+      {pets.data.length > MAX_PETS && <Link to={ROUTES.pets} className="link self-end text-sm">{pets.data.length - MAX_PETS}마리 더 보기</Link>}
     </section>
   )
 }
@@ -136,16 +114,11 @@ export default function HomePage() {
           <Character name="cat" className="hidden w-26 lg:block" />
         </div>
       </section>
-      <div className="flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
-        <div className="space-y-7">
-          <PetProfiles />
-          <HomePlan />
-        </div>
-        <div className="space-y-7">
-          <LatestSession />
-          <RecentTrend />
-        </div>
+      <div className="grid gap-7 lg:grid-cols-2 lg:gap-6">
+        <PetProfiles />
+        <LatestSession />
       </div>
+      <HomeNote />
     </main>
   )
 }
