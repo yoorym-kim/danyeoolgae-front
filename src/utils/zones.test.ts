@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDoorZone, toDraft, toInput, toNormalized, zoneNameError } from './zones'
+import { addFound, isDoorZone, toDraft, toInput, toNormalized, zoneNameError } from './zones'
 
 describe('Z002 구역 직접 지정', () => {
   it('Z002 화면 크기가 달라도 같은 위치는 같은 좌표가 된다', () => {
@@ -30,5 +30,27 @@ describe('Z002 구역 직접 지정', () => {
       origin: 'AUTO',
       polygon,
     })
+  })
+})
+
+describe('Z001 구역 자동 제안', () => {
+  const box = (l: number, t: number, r: number, b: number) => [[l, t], [r, t], [r, b], [l, b]]
+  const sofa = { name: '소파', polygon: box(0, 0, 0.4, 0.4) }
+
+  it('Z001 찾은 구역을 자동으로 찾은 것으로 표시해 뒤에 붙인다', () => {
+    const drawn = toDraft({ zoneId: 1, name: '현관', polygon: box(0.8, 0.8, 1, 1) })
+    const next = addFound([drawn], [sofa])
+    expect(next[0]).toBe(drawn)
+    expect(next[1]).toMatchObject({ name: '소파', origin: 'AUTO' })
+  })
+
+  it('Z001 다시 찾아도 이미 있는 자리는 넣지 않는다', () => {
+    const once = addFound([], [sofa])
+    expect(addFound(once, [{ name: '소파', polygon: box(0.02, 0, 0.42, 0.4) }])).toHaveLength(1)
+  })
+
+  it('Z001 이름이 겹치면 번호를 붙인다', () => {
+    const next = addFound(addFound([], [sofa]), [{ name: '소파', polygon: box(0.5, 0.5, 0.9, 0.9) }, { name: '소파 2', polygon: box(0, 0.6, 0.3, 0.9) }])
+    expect(next.map((z) => z.name)).toEqual(['소파', '소파 2', '소파 3'])
   })
 })

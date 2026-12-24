@@ -141,6 +141,7 @@ function UploadForm() {
           <UploadZones
             key={`${file.name}-${file.lastModified}-${selectedScene}`}
             file={file}
+            sceneId={selectedScene}
             frame={frame}
             onPick={setFrame}
             zones={zones}

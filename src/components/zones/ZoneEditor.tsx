@@ -45,6 +45,7 @@ export default function ZoneEditor({ sceneId, image, initialZones, onDirtyChange
     <>
       <ZoneFields
         wide
+        sceneId={sceneId}
         background={picked ?? stored}
         onBroken={() => setStored(undefined)}
         zones={zones}

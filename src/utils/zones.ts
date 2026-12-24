@@ -44,6 +44,33 @@ export const toInput = ({ name, polygon, origin }: ZoneDraft): ZoneInput => ({
   origin,
 })
 
+const bounds = (points: Point[]) => {
+  const xs = points.map((p) => p[0])
+  const ys = points.map((p) => p[1])
+  return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
+}
+
+/** 두 구역을 감싼 네모가 절반 넘게 겹치는지 */
+function sameSpot(a: Point[], b: Point[]) {
+  const [p, q] = [bounds(a), bounds(b)]
+  const area = (r: ReturnType<typeof bounds>) => (r.right - r.left) * (r.bottom - r.top)
+  const both = Math.max(0, Math.min(p.right, q.right) - Math.max(p.left, q.left)) * Math.max(0, Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top))
+  return both > (area(p) + area(q) - both) / 2
+}
+
+/** 찾은 구역을 뒤에 붙인다. 이미 그린 자리는 빼고, 이름이 겹치면 번호를 붙인다. */
+export function addFound(zones: ZoneDraft[], found: ZoneInput[]): ZoneDraft[] {
+  const next = [...zones]
+  for (const z of found) {
+    const polygon = z.polygon as Point[]
+    if (zones.some((old) => sameSpot(old.polygon, polygon))) continue
+    let name = z.name
+    for (let n = 2; next.some((o) => o.name === name); n++) name = `${z.name.replace(/ \d+$/, '')} ${n}`
+    next.push({ key: crypto.randomUUID(), name, polygon, origin: 'AUTO' })
+  }
+  return next
+}
+
 /** 구역 그림과 원 그래프가 함께 쓰는 색. 색은 index.css에서 정하고, 여섯을 넘으면 처음부터 다시 쓴다(번호와 이름도 함께 적는다). */
 export const zoneColor = (index: number) => `var(--color-zone-${(index % 6) + 1})`
 export const OTHER_COLOR = 'var(--color-zone-other)'
