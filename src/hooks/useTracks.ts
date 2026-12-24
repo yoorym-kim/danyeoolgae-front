@@ -7,7 +7,7 @@ export const useTracks = (sessionId: number) =>
   useQuery({ queryKey: ['tracks', sessionId], queryFn: () => getTracks(sessionId), gcTime: 0 })
 
 // 지정하면 아이별 점수가 새로 계산되므로 점수를 담은 조회를 모두 다시 받는다.
-const AFFECTED = ['session', 'sessions', 'report', 'summary', 'evidence', 'progress', 'notifications', 'periodReport', 'periodReports', 'suggestion']
+const AFFECTED = ['session', 'sessions', 'report', 'summary', 'evidence', 'sessionScenes', 'progress', 'notifications', 'periodReport', 'periodClips', 'periodReports', 'suggestion']
 
 export function useAssignTracks(sessionId: number) {
   const qc = useQueryClient()

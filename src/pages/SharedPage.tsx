@@ -2,6 +2,8 @@ import { useParams } from 'react-router-dom'
 import Logo from '../components/common/Logo'
 import PetTag from '../components/pets/PetTag'
 import TrendCharts from '../components/report/TrendCharts'
+import ClipCard from '../components/share/ClipCard'
+import ClipGrid from '../components/share/ClipGrid'
 import SharedOuting from '../components/share/SharedOuting'
 import SummaryText from '../components/share/SummaryText'
 import Section from '../components/common/Section'
@@ -26,6 +28,11 @@ function Shared({ token }: { token: string }) {
       </p>
       {data.summary && <Section title="요약"><SummaryText text={data.summary} /></Section>}
       {data.outing ? <SharedOuting outing={data.outing} /> : <TrendCharts rows={fill(weekKeys(data.period.from, data.period.to), data.trend)} period="그 주의 월요일" />}
+      {!!data.clips.length && (
+        <ClipGrid hint="보호자가 고른 외출의 한 장면이에요. 시각은 그 외출 영상의 구간이에요.">
+          {data.clips.map((c) => <ClipCard key={c.startedAt} clip={c} />)}
+        </ClipGrid>
+      )}
       <p role="note" className="px-1 text-xs text-muted">{data.disclaimer}</p>
     </>
   )

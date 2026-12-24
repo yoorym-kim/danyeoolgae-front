@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { changeStart, getEvidence, getReport, getSession, getSummary, listSessions, reanalyzeSession, type SessionFilter } from '../lib/api/sessions'
+import { useRef } from 'react'
+import { changeStart, getEvidence, getReport, getScenes, getSession, getSummary, listSessions, recordView, reanalyzeSession, type SessionFilter } from '../lib/api/sessions'
 import { useLiveStore } from '../stores/liveStore'
 import { inProgress } from '../utils/report'
 
@@ -33,7 +34,7 @@ export function useReanalyze(sessionId: number) {
     mutationFn: () => reanalyzeSession(sessionId),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['session', sessionId] })
-      ;['report', 'summary', 'evidence', 'narrative', 'tracks'].forEach((name) => qc.removeQueries({ queryKey: [name, sessionId] }))
+      ;['report', 'summary', 'evidence', 'sessionScenes', 'narrative', 'tracks'].forEach((name) => qc.removeQueries({ queryKey: [name, sessionId] }))
       void qc.invalidateQueries({ queryKey: ['sessions'] })
     },
   })
@@ -71,3 +72,22 @@ export const useEvidence = (sessionId: number, enabled: boolean, petId?: number)
     staleTime: 50 * 60 * 1000,
     refetchInterval: 50 * 60 * 1000,
   })
+
+export const useSessionScenes = (sessionId: number, petId?: number) =>
+  useQuery({
+    queryKey: ['sessionScenes', sessionId, petId],
+    queryFn: () => getScenes(sessionId, petId),
+    staleTime: 50 * 60 * 1000,
+    refetchInterval: 50 * 60 * 1000,
+  })
+
+/** 영상을 재생하면 열람 기록을 남긴다. 부가 정보라 실패해도 알리지 않고, 화면을 여는 동안 한 번만 보낸다. */
+export function useRecordView(sessionId: number) {
+  const qc = useQueryClient()
+  const logged = useRef(false)
+  return () => {
+    if (logged.current) return
+    logged.current = true
+    recordView(sessionId).then(() => qc.invalidateQueries({ queryKey: ['views'] }), () => { logged.current = false })
+  }
+}

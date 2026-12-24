@@ -31,6 +31,8 @@ export type Views = Schemas['Views']
 export type ProgressUnit = 'WEEK' | 'DAY'
 
 export type SessionEvidence = Schemas['SessionEvidence']
+export type SessionScenes = Schemas['SessionScenes']
+export type SessionScene = Schemas['SessionScene']
 export type EvidenceMoment = Schemas['EvidenceMoment']
 export type EvidenceReason = EvidenceMoment['reasons'][number]
 export type TimelineSpan = Schemas['TimelineSpan']

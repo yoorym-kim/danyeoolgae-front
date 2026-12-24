@@ -18,6 +18,8 @@ import LoginPage from './pages/LoginPage'
 import ProgressPage from './pages/ProgressPage'
 import PeriodReportPage from './pages/PeriodReportPage'
 import PeriodReportsPage from './pages/PeriodReportsPage'
+import PeriodScenesPage from './pages/PeriodScenesPage'
+import ScenesPage from './pages/ScenesPage'
 import SharedPage from './pages/SharedPage'
 import SessionPage from './pages/SessionPage'
 import SessionsPage from './pages/SessionsPage'
@@ -48,8 +50,10 @@ export default function App() {
             <Route path={ROUTES.zones} element={<ZonesPage />} />
             <Route path={ROUTES.sessions} element={<SessionsPage />} />
             <Route path={ROUTES.session} element={<SessionPage />} />
+            <Route path={ROUTES.sessionScenes} element={<ScenesPage />} />
             <Route path={ROUTES.reports} element={<PeriodReportsPage />} />
             <Route path={ROUTES.report} element={<PeriodReportPage />} />
+            <Route path={ROUTES.reportScenes} element={<PeriodScenesPage />} />
             <Route path={ROUTES.notifications} element={<Navigate to={ROUTES.home} state={OPEN_NOTIFICATIONS} replace />} />
             <Route path={ROUTES.progress} element={<ProgressPage />} />
             <Route path={ROUTES.family} element={<FamilyPage />} />

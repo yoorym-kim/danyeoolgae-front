@@ -6,6 +6,7 @@ import type {
   IssuedLink,
   PeriodReport,
   PeriodSummary,
+  ReportClip,
   ReportList,
   SharedView,
   ShareLink,
@@ -20,6 +21,7 @@ export const createPeriodReport = (petId: number, r: CreateReportRequest) =>
 export const listPeriodReports = (petId: number, page: number, size: number) =>
   api<ReportList>(`/pets/${petId}/reports?page=${page}&size=${size}`)
 export const getPeriodReport = (id: number) => api<PeriodReport>(`/reports/${id}`)
+export const listPeriodClips = (id: number) => api<ReportClip[]>(`/reports/${id}/clips`)
 export const createSummary = (reportId: number) => api<PeriodSummary>(`/reports/${reportId}/summary`, { method: 'POST' })
 export const deleteSummary = (reportId: number) => api<null>(`/reports/${reportId}/summary`, { method: 'DELETE' })
 export const createLink = (reportId: number, r: CreateLinkRequest) =>

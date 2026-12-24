@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useCreateLink, useLinks, useRevokeLink } from '../../hooks/useShare'
-import type { LinkTarget } from '../../types/share'
+import type { LinkTarget, ReportClip } from '../../types/share'
 import { LINK_STATUS, linkStatus, MAX_EXPIRE_DAYS, utcDateTime } from '../../utils/share'
 import TextField from '../common/TextField'
+import ClipCard from './ClipCard'
 import IssuedUrl from './IssuedUrl'
 
 const button = 'btn-small'
@@ -14,20 +15,26 @@ interface Props {
   /** 메신저로 보낼 때 붙는 말 */
   message: string
   className?: string
+  /** 링크에 담을 수 있는 대표 장면 */
+  clips?: ReportClip[]
 }
 
-export default function ShareLinks({ target, hint, message, className = 'card p-5 lg:max-w-lg' }: Props) {
+export default function ShareLinks({ target, hint, message, className = 'card p-5 lg:max-w-lg', clips = [] }: Props) {
   const links = useLinks(target)
   const create = useCreateLink(target)
   const revoke = useRevokeLink(target)
   const [days, setDays] = useState('7')
+  const [withClips, setWithClips] = useState(false)
+  const [picked, setPicked] = useState<number[]>([])
+  const chosen = withClips ? clips.map((c) => c.sessionId).filter((id) => picked.includes(id)) : []
+  const noClip = withClips && !chosen.length
   const [now] = useState(() => Date.now())
   const value = Number(days)
   const invalid = Number.isInteger(value) && value >= 1 && value <= MAX_EXPIRE_DAYS ? '' : `1~${MAX_EXPIRE_DAYS}일로 입력해 주세요`
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!invalid) create.mutate(value)
+    if (!invalid && !noClip) create.mutate({ expiresInDays: value, clipSessionIds: chosen })
   }
 
   return (
@@ -36,7 +43,31 @@ export default function ShareLinks({ target, hint, message, className = 'card p-
       <p className="text-sm text-muted">{hint}</p>
       <form onSubmit={submit} noValidate className="space-y-2">
         <TextField label="유효 기간(일)" name="expiresInDays" type="number" min={1} max={MAX_EXPIRE_DAYS} value={days} onChange={(e) => setDays(e.target.value)} error={invalid} />
-        <button type="submit" disabled={!!invalid || create.isPending} className="btn w-full">
+        {!!clips.length && (
+          <div className="space-y-3 pt-1">
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" checked={withClips} onChange={(e) => setWithClips(e.target.checked)} />
+              대표 장면 사진도 보여 주기
+            </label>
+            {withClips && (
+              <>
+                <p className="text-xs text-muted">집 안 모습이 담긴 사진이에요. 보여 줘도 괜찮은 것만 골라 주세요. 영상은 보이지 않아요.</p>
+                <ul className="grid grid-cols-2 gap-3">
+                  {clips.map(({ sessionId, scene }) => (
+                    <ClipCard key={sessionId} clip={scene}>
+                      <label className="mt-auto flex min-h-11 items-center gap-3 font-semibold">
+                        <input type="checkbox" checked={picked.includes(sessionId)} onChange={(e) => setPicked(e.target.checked ? [...picked, sessionId] : picked.filter((id) => id !== sessionId))} />
+                        보여 주기
+                      </label>
+                    </ClipCard>
+                  ))}
+                </ul>
+                <p role="status" className="text-sm font-semibold">{noClip ? '보여 줄 사진을 하나 이상 골라 주세요' : `${chosen.length}장을 골랐어요`}</p>
+              </>
+            )}
+          </div>
+        )}
+        <button type="submit" disabled={!!invalid || noClip || create.isPending} className="btn w-full">
           링크 만들기
         </button>
       </form>
@@ -59,7 +90,7 @@ export default function ShareLinks({ target, hint, message, className = 'card p-
               <p>만료 {utcDateTime(l.expiresAt)}</p>
               {l.revokedAt && <p>폐기 {utcDateTime(l.revokedAt)}</p>}
               <p className="text-muted">
-                열람 {l.accessCount}회{l.lastAccessedAt && ` · 마지막 ${utcDateTime(l.lastAccessedAt)}`}
+                {l.scope === 'SUMMARY_WITH_CLIPS' && '사진 포함 · '}열람 {l.accessCount}회{l.lastAccessedAt && ` · 마지막 ${utcDateTime(l.lastAccessedAt)}`}
               </p>
               {status === 'ACTIVE' && (
                 <button
