@@ -4,11 +4,12 @@ import type { Report, Summary } from '../../types/report'
 import { deltaText, duration, timingTexts, visibleText } from '../../utils/report'
 import LearningNotice from './LearningNotice'
 import EvidenceMoments from './EvidenceMoments'
+import FixAnalysis from './FixAnalysis'
 import GradeBadge from './GradeBadge'
 import MetricRadar from './MetricRadar'
-import Narrative from './Narrative'
 import NextOuting from './NextOuting'
 import PreviousComparison from './PreviousComparison'
+import ReportChat from './ReportChat'
 import Reanalyze from './Reanalyze'
 import ScoreGauge from './ScoreGauge'
 import Timeline from './Timeline'
@@ -36,7 +37,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
   const timing = summary && timingTexts(summary.metrics, summary.grade)
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-6 print:grid print:grid-cols-2 print:gap-3">
+    <div className="flex flex-col gap-4 pb-16 print:pb-0 lg:grid lg:grid-cols-2 lg:gap-6 print:grid print:grid-cols-2 print:gap-3">
       {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice /></div>}
       <section className="card flex flex-col items-center gap-4 px-4 pt-4 pb-6 text-center lg:col-span-2 print:col-span-2 lg:flex-row lg:gap-10 lg:px-10 lg:py-6 lg:text-left print:flex-row print:gap-8 print:text-left">
         <div className="flex items-end justify-center">
@@ -61,6 +62,8 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
           )}
         </div>
       </section>
+
+      <ReportChat key={report.petId} sessionId={report.sessionId} petId={petId} />
 
       <Section title="시간 흐름" hint={duration(charts.durationSec)} className={unknown ? 'lg:col-span-2 print:col-span-2' : ''}>
         {!!evidence?.timeline.length && <Timeline spans={evidence.timeline} durationSec={charts.durationSec} timings={summary?.metrics} />}
@@ -87,6 +90,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
             {visible.low && <p className="text-danger">절반 넘게 화면에 보이지 않아 결과가 실제와 다를 수 있어요. 아이가 자주 머무는 곳이 가려지지 않게 카메라를 옮겨 보세요.</p>}
           </div>
         )}
+        {evidence && <FixAnalysis key={report.petId} sessionId={report.sessionId} petId={petId} spans={evidence.timeline} />}
       </Section>
 
       {!unknown && (
@@ -97,8 +101,6 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
           <MetricRadar metrics={charts.metrics} />
         </Section>
       )}
-
-      <Narrative key={report.petId} sessionId={report.sessionId} petId={petId} />
 
       <div className="lg:col-span-2 print:col-span-2 print:hidden"><EvidenceMoments sessionId={report.sessionId} petId={petId} /></div>
 

@@ -1,3 +1,4 @@
+import type { ChatReply, ChatTurn, Correction, CorrectionResult, Corrections } from '../../types/correction'
 import type { Narrative, Report, SessionEvidence, SessionPage, Summary } from '../../types/report'
 import type { ChangedStart, CreatedSession, CreateSessionRequest, SessionDetail } from '../../types/upload'
 import { api } from './client'
@@ -33,3 +34,9 @@ export const getEvidence = (id: number, petId?: number) => api<SessionEvidence>(
 export const getNarrative = (id: number, petId?: number) => api<Narrative>(`/sessions/${id}/narrative${forPet(petId)}`)
 export const createNarrative = (id: number, petId?: number) =>
   api<Narrative>(`/sessions/${id}/narrative${forPet(petId)}`, { method: 'POST' })
+export const getCorrections = (id: number, petId?: number) => api<Corrections>(`/sessions/${id}/corrections${forPet(petId)}`)
+/** 고친 구간 전체를 바꾼다. 비우면 원래 분석 결과로 돌아간다. */
+export const putCorrections = (id: number, items: Correction[], petId?: number) =>
+  api<CorrectionResult>(`/sessions/${id}/corrections${forPet(petId)}`, { method: 'PUT', body: JSON.stringify({ items }) })
+export const sendChat = (id: number, r: { message: string; history: ChatTurn[] }, petId?: number) =>
+  api<ChatReply>(`/sessions/${id}/chat${forPet(petId)}`, { method: 'POST', body: JSON.stringify(r) })
