@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scenes/{id}/zone-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["suggest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}/summary": {
         parameters: {
             query?: never;
@@ -420,6 +436,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/internal/zone-suggestions/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/internal/zone-suggestions/{id}/failure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["failure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/internal/sessions/{id}/analysis-start": {
         parameters: {
             query?: never;
@@ -445,7 +493,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["result"];
+        post: operations["result_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -461,7 +509,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["failure"];
+        post: operations["failure_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -805,6 +853,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scenes/{id}/zone-suggestions/{suggestionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suggestion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}": {
         parameters: {
             query?: never;
@@ -860,7 +924,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["suggestion"];
+        get: operations["suggestion_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -941,6 +1005,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/internal/zone-suggestions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["image"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1372,6 +1452,19 @@ export interface components {
             sceneId?: number;
             name?: string;
         };
+        ApiResponseSuggestedZones: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["SuggestedZones"];
+        };
+        SuggestedZones: {
+            /** Format: int64 */
+            suggestionId: number;
+            /** @enum {string} */
+            status: "PENDING" | "DONE" | "FAILED";
+            /** @description 찾은 구역. 겹치면 작은 것이 앞에 온다. 끝나기 전이거나 찾은 것이 없으면 비어 있다 */
+            zones: components["schemas"]["ZoneIn"][];
+        };
         ApiResponseReportSummary: {
             code?: string;
             message?: string;
@@ -1444,6 +1537,9 @@ export interface components {
             householdId: number;
             /** @enum {string} */
             role: "MEMBER";
+        };
+        FoundZones: {
+            zones: components["schemas"]["ZoneIn"][];
         };
         ApiResponseStartResponse: {
             code?: string;
@@ -2310,6 +2406,16 @@ export interface components {
              */
             expiresAt: string;
         };
+        ApiResponseZoneImage: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ZoneImage"];
+        };
+        ZoneImage: {
+            /** Format: int64 */
+            suggestionId?: number;
+            imageUrl?: string;
+        };
         ApiResponseMapStringString: {
             code?: string;
             message?: string;
@@ -3114,6 +3220,28 @@ export interface operations {
             };
         };
     };
+    suggest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSuggestedZones"];
+                };
+            };
+        };
+    };
     createSummary: {
         parameters: {
             query?: never;
@@ -3349,6 +3477,58 @@ export interface operations {
             };
         };
     };
+    result: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Worker-Token"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoundZones"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    failure: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Worker-Token"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     start_1: {
         parameters: {
             query?: never;
@@ -3373,7 +3553,7 @@ export interface operations {
             };
         };
     };
-    result: {
+    result_1: {
         parameters: {
             query?: never;
             header?: {
@@ -3401,7 +3581,7 @@ export interface operations {
             };
         };
     };
-    failure: {
+    failure_1: {
         parameters: {
             query?: never;
             header?: {
@@ -4068,6 +4248,29 @@ export interface operations {
             };
         };
     };
+    suggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                suggestionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSuggestedZones"];
+                };
+            };
+        };
+    };
     report_1: {
         parameters: {
             query?: never;
@@ -4136,7 +4339,7 @@ export interface operations {
             };
         };
     };
-    suggestion: {
+    suggestion_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4274,6 +4477,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseInvitePreview"];
+                };
+            };
+        };
+    };
+    image: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Worker-Token"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseZoneImage"];
                 };
             };
         };

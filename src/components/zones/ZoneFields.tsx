@@ -1,11 +1,14 @@
 import { useRef, useState, type ReactNode } from 'react'
 import type { Point, ZoneDraft } from '../../types/zone'
-import { isDoorZone, MAX_NAME, MAX_POINTS, MIN_POINTS, zoneNameError } from '../../utils/zones'
+import { addFound, isDoorZone, MAX_NAME, MAX_POINTS, MIN_POINTS, zoneNameError } from '../../utils/zones'
 import Icon from '../common/Icon'
 import TextField from '../common/TextField'
+import FindZones from './FindZones'
 import ZoneCanvas from './ZoneCanvas'
 
 interface Props {
+  /** 구역을 자동으로 찾을 장면. 없으면 단추를 보이지 않는다 */
+  sceneId?: number
   background?: string
   onBroken?: () => void
   zones: ZoneDraft[]
@@ -23,7 +26,7 @@ interface Props {
 const doorHint = '문 구역으로 계산돼요'
 
 /** 배경 위에 구역을 그리고 이름을 붙인다. 점을 다 찍어 닫은 다음 이름을 정한다. 다른 폼 안에서도 쓰도록 form을 쓰지 않는다. */
-export default function ZoneFields({ background, onBroken, zones, onChange, onDrawingChange, wide = false, top, children }: Props) {
+export default function ZoneFields({ sceneId, background, onBroken, zones, onChange, onDrawingChange, wide = false, top, children }: Props) {
   const [points, setPoints] = useState<Point[]>([])
   const [closed, setClosed] = useState(false)
   const [name, setName] = useState('')
@@ -119,6 +122,18 @@ export default function ZoneFields({ background, onBroken, zones, onChange, onDr
           </p>
         ) : (
           <p className="text-sm text-muted">새 구역을 그리려면 배경을 먼저 골라 주세요.</p>
+        )}
+        {sceneId !== undefined && background && (
+          <FindZones
+            key={background}
+            sceneId={sceneId}
+            background={background}
+            onFound={(found) => {
+              const next = addFound(zones, found)
+              if (next.length > zones.length) onChange(next)
+              return next.length - zones.length
+            }}
+          />
         )}
       </div>
       <div className="space-y-4">

@@ -7,6 +7,7 @@ import ZoneFields from './ZoneFields'
 
 interface Props {
   file: File
+  sceneId?: number
   /** 고른 영상의 한 장면. 읽는 중이면 undefined, 알아서 뽑지 못했으면 null */
   frame: string | null | undefined
   /** 알아서 뽑지 못해 직접 고른 화면 */
@@ -23,7 +24,7 @@ interface Props {
 }
 
 /** 올릴 영상의 화면에서 구역을 확인하고 고친다. 지난 기록의 구역은 바뀌지 않는다. */
-export default function UploadZones({ file, frame, onPick, zones, hasSaved, save, onChange, onSaveChange, onEditingChange }: Props) {
+export default function UploadZones({ file, sceneId, frame, onPick, zones, hasSaved, save, onChange, onSaveChange, onEditingChange }: Props) {
   const [editing, setEditing] = useState(false)
   const [drawing, setDrawing] = useState(false)
   const [before, setBefore] = useState(zones)
@@ -58,7 +59,7 @@ export default function UploadZones({ file, frame, onPick, zones, hasSaved, save
       <section aria-label="구역 수정" className="-mx-2 space-y-5 rounded-[1.75rem] bg-lilac/80 p-4 inset-ring-2 inset-ring-violet/40">
         <h2 className="heading">구역 수정</h2>
         {!background && <FramePicker playing={file} onPick={onPick} />}
-        <ZoneFields background={background} zones={zones} onChange={onChange} onDrawingChange={setDrawing} />
+        <ZoneFields sceneId={sceneId} background={background} zones={zones} onChange={onChange} onDrawingChange={setDrawing} />
         <button type="button" onClick={finish} disabled={drawing} className="btn w-full">구역 수정 완료</button>
         {asking && (
           <Modal title="고친 구역을 어떻게 쓸까요?" onClose={() => setAsking(false)}>
