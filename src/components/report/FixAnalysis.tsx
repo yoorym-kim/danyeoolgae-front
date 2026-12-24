@@ -113,10 +113,10 @@ export default function FixAnalysis({ sessionId, petId, spans }: Props) {
   if (!data) return null
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <button type="button" onClick={() => setOpen(true)} className="btn-small gap-1.5 print:hidden"><Icon name="edit" className="size-4.5" />잘못 분석한 부분 고치기</button>
+      <button type="button" onClick={() => setOpen(true)} className="btn-small gap-1.5 print:hidden"><Icon name="edit" className="size-4.5" />실제와 다른 분석이 있나요?</button>
       {!!data.items.length && <span className="text-sm text-muted">직접 고친 구간 {data.items.length}개를 반영했어요</span>}
       {open && (
-        <Modal title="잘못 분석한 부분 고치기" onClose={() => setOpen(false)}>
+        <Modal title="실제와 다른 분석이 있나요?" onClose={() => setOpen(false)}>
           <FixForm sessionId={sessionId} petId={petId} spans={spans} data={data} onClose={() => setOpen(false)} />
         </Modal>
       )}
