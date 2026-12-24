@@ -36,4 +36,7 @@ export function useRemoveMember(householdId: number) {
 export const useInvite = (token: string) =>
   useQuery({ queryKey: ['invite', token], queryFn: () => household.viewInvite(token), retry: false, gcTime: 0 })
 
+export const useInviteCheck = (token: string, enabled: boolean) =>
+  useQuery({ queryKey: ['invite', token, 'check'], queryFn: () => household.checkInvite(token), enabled, retry: false, gcTime: 0 })
+
 export const useAcceptInvite = () => useMutation({ mutationFn: household.acceptInvite })

@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import TextField from '../components/common/TextField'
 import Icon from '../components/common/Icon'
+import PickSelect from '../components/common/PickSelect'
 import PetChips from '../components/pets/PetChips'
 import LengthFilter from '../components/report/LengthFilter'
 import SessionCard from '../components/report/SessionCard'
 import { ROUTES } from '../constants'
 import { useAllPets } from '../hooks/usePets'
 import { useSessions } from '../hooks/useSession'
+import type { SessionSort } from '../lib/api/sessions'
 import { toKst } from '../utils/kst'
 import { ANY_LENGTH, rangeText, toMinutes } from '../utils/outingLength'
 import Loading from '../components/common/Loading'
@@ -19,7 +21,13 @@ const PERIODS = [
   { key: 'all', label: '전체' },
   { key: '7', label: '최근 7일' },
   { key: '30', label: '최근 30일' },
-  { key: 'pick', label: '날짜 고르기' },
+  { key: 'pick', label: '직접 고르기' },
+] as const
+const SORTS = [
+  { key: 'LATEST', label: '최신순' },
+  { key: 'OLDEST', label: '오래된순' },
+  { key: 'ANXIETY_HIGH', label: '불안지수 높은순' },
+  { key: 'ANXIETY_LOW', label: '불안지수 낮은순' },
 ] as const
 const day = (ago = 0) => toKst(Date.now() - ago * DAY).slice(0, 10)
 
@@ -29,15 +37,16 @@ export default function SessionsPage() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]['key']>('all')
   const [range, setRange] = useState({ from: '', to: '' })
   const [length, setLength] = useState(ANY_LENGTH)
+  const [sort, setSort] = useState<SessionSort>('LATEST')
   const [picking, setPicking] = useState(false)
   const backwards = !!range.from && !!range.to && range.from > range.to
-  const { data, error, isPlaceholderData } = useSessions(page, { petId, ...(backwards ? {} : range), ...toMinutes(length) })
+  const { data, error, isPlaceholderData } = useSessions(page, { petId, ...(backwards ? {} : range), ...toMinutes(length), sort })
   const byLength = length !== ANY_LENGTH
   const filtered = !!(range.from || range.to) || byLength
   const choose = (key: typeof period) => {
     setPeriod(key)
     setPage(0)
-    // 날짜 고르기로 바꾸면 보던 기간에서 이어서 고친다.
+    // 직접 고르기로 바꾸면 보던 기간에서 이어서 고친다.
     if (key === 'all') setRange({ from: '', to: '' })
     else if (key !== 'pick') setRange({ from: day(Number(key) - 1), to: day() })
   }
@@ -52,15 +61,14 @@ export default function SessionsPage() {
         <PetChips legend="볼 아이" all pets={active} value={petId} onChange={(id) => { setPetId(id); setPage(0) }} />
       )}
 
-      <fieldset className="space-y-4">
-        <legend className="sr-only">볼 기간</legend>
-        <div className="flex flex-wrap gap-2.5">
-          {PERIODS.map((p) => (
-            <label key={p.key} className="chip">
-              <input type="radio" name="period" checked={period === p.key} onChange={() => choose(p.key)} className="sr-only" />
-              {p.label}
-            </label>
-          ))}
+      <section aria-label="정렬과 조건" className="space-y-3 rounded-3xl bg-white/35 p-2 inset-ring-1 inset-ring-white/80">
+        <div className="flex gap-1.5 overflow-x-auto p-1 [scrollbar-width:none]">
+          <PickSelect label="정렬" icon="sort" value={sort} options={SORTS} onChange={(key) => { setSort(key); setPage(0) }} />
+          <PickSelect label="날짜" icon="calendar" value={period} options={PERIODS} onChange={choose} />
+          <button type="button" onClick={() => setPicking(!picking)} aria-expanded={picking} className={`btn-small shrink-0 px-3 whitespace-nowrap ${byLength ? 'bg-lilac' : ''}`}>
+            외출 시간{byLength && ` · ${rangeText(length)}`}
+            <Icon name={picking ? 'close' : 'plus'} className="ml-1 size-4" />
+          </button>
         </div>
         {period === 'pick' && (
           <div className="card grid grid-cols-2 gap-4 p-5 lg:max-w-lg">
@@ -68,15 +76,8 @@ export default function SessionsPage() {
             <TextField label="이날까지" name="to" type="date" max={day()} value={range.to} onChange={(e) => { setRange({ ...range, to: e.target.value }); setPage(0) }} error={backwards ? '시작일보다 빨라요' : ''} />
           </div>
         )}
-      </fieldset>
-
-      <div className="space-y-4">
-        <button type="button" onClick={() => setPicking(!picking)} aria-expanded={picking} className={`btn-small ${byLength ? 'bg-lilac' : ''}`}>
-          외출 시간{byLength && ` · ${rangeText(length)}`}
-          <Icon name={picking ? 'close' : 'plus'} className="ml-1.5 size-4" />
-        </button>
         {picking && <LengthFilter value={length} onApply={(next) => { setLength(next); setPage(0); setPicking(false) }} />}
-      </div>
+      </section>
 
       {data && !backwards && filtered && !!data.items.length && <p role="status" className="text-sm text-muted">찾은 외출 {data.totalElements}회</p>}
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}

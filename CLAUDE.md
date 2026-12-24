@@ -18,7 +18,7 @@
 
 ## 디자인
 - 연한 라일락 배경 위에 반투명한 흰 상자를 얹고 3D 캐릭터를 둔다. 정한 이유와 비교한 안은 이슈 34. 배경에 무늬(점, 궤도, 비눗방울)를 넣지 않는다.
-- 색과 공통 모양(`btn`, `btn-soft`, `btn-line`, `btn-small`, `btn-tool`, `card`, `card-link`, `inset`, `tag`, `field`, `chip`, `segment`, `title`, `heading`, `bar`, `modal`, `glass`)은 `src/index.css`에서만 정한다. 화면에서 Tailwind 기본 색(`gray-500` 등)을 쓰지 않는다.
+- 색과 공통 모양(`btn`, `btn-soft`, `btn-line`, `btn-small`, `btn-tool`, `card`, `card-link`, `inset`, `tag`, `field`, `chip`, `segment`, `title`, `heading`, `bar`, `modal`, `popover`, `pick`, `glass`)은 `src/index.css`에서만 정한다. 화면에서 Tailwind 기본 색(`gray-500` 등)을 쓰지 않는다.
 - 색 역할: ink 글자와 주요 버튼, muted 보조 글자, violet 막대·선택(글자에는 violet-deep), lilac 옅은 바탕, sky 캐릭터 뒤 바탕. calm·mild·anxious는 `안정`·`경미`·`불안` 등급에만 쓰고 글자는 짝이 되는 `-ink`를 쓴다. 행동은 `act-*`, 추세 선은 `line-*`, 구역은 `zone-*`(`utils/zones.ts`의 `zoneColor`)를 쓴다.
 - 뒤를 흐리는 효과(`glass`)는 메뉴에만 쓴다. 상자에 쓰면 휴대폰에서 스크롤이 느려져 투명도만 준다.
 - 로그인 전 화면은 `AuthLayout`, 처음 입력 화면은 `WelcomeLayout`을 쓴다. 처음 입력 화면의 상자는 내용만큼 늘어나고 스크롤은 화면이 맡는다(상자 안에서 스크롤하지 않는다). 입력이 적은 화면은 상자 없이 그린다(`plain`). 필수 칸은 이름을 굵게 쓰고 `*`를 붙인다.
@@ -26,7 +26,7 @@
 - 캐릭터는 `Character`(움직이는 webp, 움직임 줄이기를 켜면 멈춘 그림), 사진이 없는 아이의 얼굴은 `PetAvatar`(견종별 그림은 `utils/pet.ts`의 `breedLook`)를 쓴다. 그림은 직접 만든 것이고 `src/assets/characters`에 둔다. 불러오는 동안에는 `Loading`, 글자 옆 작은 자리에는 `Spinner`를 쓴다.
 - 고양이는 장식 그림에만 나온다. 고양이를 분석한다는 문구는 쓰지 않는다(백엔드 이슈 26).
 - 그래프는 데이터에 맞춰 모양을 다르게 한다: 불안지수는 눈금(`ScoreGauge`), 시간 흐름은 행동마다 한 줄(`Timeline`), 행동 지표는 평소와 겹친 방사형(`MetricRadar`), 머문 곳은 구역 그림과 원 그래프(`ZoneStayDonut`), 추세는 눈금이 있는 선(`LineChart`), 비율의 추세는 기둥(`ColumnChart`). 그래프의 값은 글자나 표로도 읽을 수 있게 한다.
-- 메뉴와 화면에서 `우리 아이` 대신 `반려동물`, `프로필`이라고 쓴다. 홈의 카드 묶음 제목만 `함께 사는 친구들`이다. `진척` 대신 `추세`라고 쓴다.
+- 메뉴와 화면에서 `우리 아이` 대신 `반려동물`, `프로필`이라고 쓴다. 함께 쓰는 사람은 `가족` 대신 `우리집`, `함께하는 분`이라고 쓴다(가족이 아니어도 함께 키운다). 홈의 카드 묶음 제목만 `함께 사는 친구들`이다. `진척` 대신 `추세`라고 쓴다.
 - 상태는 색만으로 구분하지 않고 기호나 글자를 함께 쓴다. 아이콘은 `components/common/Icon`.
 
 ## 규칙

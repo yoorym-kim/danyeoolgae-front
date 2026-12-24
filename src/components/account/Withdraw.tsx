@@ -32,7 +32,7 @@ export default function Withdraw({ hasPassword }: { hasPassword: boolean }) {
         <Modal title="정말 탈퇴할까요?" onClose={close}>
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {family ? (
-              <li>아이의 기록과 영상은 함께하는 가족에게 남아요.</li>
+              <li>아이의 기록과 영상은 우리집에서 함께하는 분들에게 남아요.</li>
             ) : (
               <>
                 <li>올린 영상과 캡처, 아이 사진을 바로 지워요.</li>

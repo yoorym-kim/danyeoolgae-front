@@ -43,7 +43,7 @@ export default function ShareReport({ sessionId, petId, petName, day }: Props) {
               className="border-t border-line pt-5"
             />
           ) : (
-            <p className="text-sm text-muted">링크 공유는 가족의 소유자만 할 수 있어요.</p>
+            <p className="text-sm text-muted">링크 공유는 우리집 소유자만 할 수 있어요.</p>
           )}
           <button type="button" onClick={() => setOpen(false)} className="btn-line w-full">닫기</button>
         </Modal>

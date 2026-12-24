@@ -1,4 +1,5 @@
 import cat from '../../assets/characters/cat.webp'
+import letter from '../../assets/characters/letter.webp'
 import nap from '../../assets/characters/nap.webp'
 import napStill from '../../assets/characters/nap-still.webp'
 import pace from '../../assets/characters/pace.webp'
@@ -17,6 +18,8 @@ const CHARACTERS = {
   nap: { src: nap, still: napStill, width: 366, height: 251 },
   /** 앉아서 기다리는 강아지 */
   wait: { src: wait, still: wait, width: 328, height: 604 },
+  /** 편지를 든 초코색 아기 푸들 */
+  letter: { src: letter, still: letter, width: 270, height: 480 },
   /** 앉아 있는 고양이. 장식으로만 쓴다 */
   cat: { src: cat, still: cat, width: 309, height: 593 },
 }

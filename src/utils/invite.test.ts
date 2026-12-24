@@ -18,7 +18,7 @@ describe('초대', () => {
     expect(hasOtherOwner([me, { userId: 2, nickname: '서연', role: 'OWNER' }], 1)).toBe(true)
   })
 
-  it('닉네임이 없는 가족도 이름 자리를 채운다', () => {
-    expect(memberName({ nickname: null })).toBe('이름을 정하지 않은 가족')
+  it('닉네임이 없는 사람도 이름 자리를 채운다', () => {
+    expect(memberName({ nickname: null })).toBe('이름을 정하지 않은 분')
   })
 })

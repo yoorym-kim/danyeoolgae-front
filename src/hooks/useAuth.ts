@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { withdraw } from '../lib/api/users'
+import { changePassword, withdraw } from '../lib/api/users'
 import { login, logout, signup } from '../lib/api/auth'
 import { turnOffPush } from '../utils/push'
 import { savedRefreshToken, useAuthStore } from '../stores/authStore'
@@ -20,6 +20,11 @@ export function useSignup() {
     },
     onSuccess: setTokens,
   })
+}
+
+export function useChangePassword() {
+  const setTokens = useAuthStore((s) => s.setTokens)
+  return useMutation({ mutationFn: changePassword, onSuccess: setTokens })
 }
 
 export function useLogout() {

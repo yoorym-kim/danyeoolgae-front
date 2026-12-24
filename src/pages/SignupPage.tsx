@@ -9,7 +9,7 @@ import { ROUTES } from '../constants'
 import { useSignup } from '../hooks/useAuth'
 import { useAuthOptions } from '../hooks/useAuthOptions'
 import { ApiError } from '../lib/api/client'
-import { emailError, PASSWORD_HINT, PASSWORD_PATTERN } from '../utils/validation'
+import { emailError, PASSWORD_HINT, passwordErrors } from '../utils/validation'
 
 export default function SignupPage() {
   const navigate = useNavigate()
@@ -29,8 +29,7 @@ export default function SignupPage() {
 
   const errors = {
     email: emailError(form.email),
-    password: PASSWORD_PATTERN.test(form.password) ? '' : PASSWORD_HINT,
-    confirm: form.confirm && form.confirm === form.password ? '' : form.confirm ? '비밀번호가 서로 달라요' : '비밀번호를 한 번 더 입력해 주세요',
+    ...passwordErrors(form),
   }
   const valid = !errors.email && !errors.password && !errors.confirm && (!needsCode || confirmed) && agreed
 

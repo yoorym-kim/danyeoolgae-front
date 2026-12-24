@@ -5,11 +5,11 @@ import { useLiveUpdates } from '../../hooks/useLiveUpdates'
 import { useUnreadCount } from '../../hooks/useNotifications'
 import { useRenewPush } from '../../hooks/usePush'
 import { useUploadStore } from '../../stores/uploadStore'
-import { canLeave, MORE, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
+import { canLeave, MENU_GROUPS, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
 import LogoutButton from '../account/LogoutButton'
-import BellLink from './BellLink'
 import Icon from './Icon'
 import Logo from './Logo'
+import NotificationBell from './NotificationBell'
 
 // 현재 위치는 색만이 아니라 굵은 글자와 밑줄(넓은 화면은 채운 배경)로도 표시한다.
 const tab = 'group flex min-h-14 flex-col items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold text-muted aria-[current]:font-bold aria-[current]:text-ink'
@@ -20,7 +20,7 @@ export default function AppLayout() {
   const { pathname } = useLocation()
   useLiveUpdates()
   useRenewPush()
-  const { data: unread, refetch } = useUnreadCount()
+  const { refetch } = useUnreadCount()
   // 헤더는 화면을 옮겨도 남아 있으므로 옮길 때마다 읽지 않은 수를 다시 받는다.
   useEffect(() => {
     void refetch()
@@ -49,7 +49,7 @@ export default function AppLayout() {
           <Link to={ROUTES.home} onClick={guard} className="py-1 lg:hidden">
             <Logo />
           </Link>
-          <BellLink unread={unread} current={pathname === ROUTES.notifications} onClick={guard} />
+          <NotificationBell />
         </header>
         <Outlet />
       </div>
@@ -79,20 +79,22 @@ export default function AppLayout() {
 
       <nav aria-label="주 메뉴" className="glass print:hidden! fixed inset-y-0 left-0 z-10 hidden w-56 overflow-y-auto rounded-r-[2.25rem] px-4 py-8 lg:block">
         <Link to={ROUTES.home} onClick={guard} className="mb-6 block px-3.5"><Logo className="text-[1.7rem]" /></Link>
-        <ul className="space-y-1.5">
-          {[...NAV.filter((item) => item.to !== ROUTES.more), ...MORE].map((item) => (
-            <li key={item.to}>
-              <Link to={item.to} onClick={guard} aria-current={navCurrent(item, pathname)} className={side}>
-                <Icon name={item.icon} />
-                {item.label}
-                {item.to === ROUTES.upload && status && <span className="text-[11px] leading-tight">{status}</span>}
-              </Link>
-            </li>
+        <div className="divide-y divide-edge/40">
+          {MENU_GROUPS.map((group, i) => (
+            <ul key={group[0].to} className="space-y-1.5 py-4 first:pt-0">
+              {group.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} onClick={guard} aria-current={navCurrent(item, pathname)} className={side}>
+                    <Icon name={item.icon} />
+                    {item.label}
+                    {item.to === ROUTES.upload && status && <span className="text-[11px] leading-tight">{status}</span>}
+                  </Link>
+                </li>
+              ))}
+              {i === MENU_GROUPS.length - 1 && <li><LogoutButton className={side} /></li>}
+            </ul>
           ))}
-          <li>
-            <LogoutButton className={side} />
-          </li>
-        </ul>
+        </div>
       </nav>
     </div>
   )

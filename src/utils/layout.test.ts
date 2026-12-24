@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { canLeave, latestGrade, latestSession, MORE, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
+import { canLeave, latestGrade, latestSession, MENU_GROUPS, MORE_GROUPS, NAV, navCurrent, setLeaveGuard, uploadInProgress, uploadStatus } from './layout'
 
 const tab = (label: string) => NAV.find((t) => t.label === label)!
 
@@ -62,7 +62,10 @@ describe('S003 업로드 상태 표시', () => {
 
 describe('C001 넓은 화면의 왼쪽 메뉴', () => {
   it('더보기 안의 항목을 바로 보여 주고 그 화면에서 현재 위치를 표시한다', () => {
-    expect(MORE.map((m) => m.label)).toEqual(['반려동물 프로필', '카메라/구역 관리', '전문가 공유', '가족', '내 계정'])
+    const MORE = MORE_GROUPS.flat()
+    expect(MORE.map((m) => m.label)).toEqual(['반려동물 프로필', '카메라/구역 관리', '전문가 공유', '우리집 초대하기', '내 계정'])
+    expect(MENU_GROUPS.map((g) => g.length)).toEqual([4, 4, 1]) // 세 묶음 사이에 구분선을 둔다
+    expect(MENU_GROUPS.flat().map((m) => m.to)).not.toContain('/more')
     expect(MORE.map((m) => m.to)).toEqual(tab('더보기').also)
     const reports = MORE.find((m) => m.to === '/reports')!
     expect(navCurrent(reports, '/reports')).toBe('page')

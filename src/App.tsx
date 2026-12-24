@@ -1,16 +1,15 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/common/AppLayout'
 import GuestRoute from './components/common/GuestRoute'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import OnboardingGate from './components/onboarding/OnboardingGate'
-import { ROUTES } from './constants'
+import { OPEN_NOTIFICATIONS, ROUTES } from './constants'
 import { usePushNavigation } from './hooks/usePush'
 import FamilyPage from './pages/FamilyPage'
 import HomePage from './pages/HomePage'
 import AccountPage from './pages/AccountPage'
 import MorePage from './pages/MorePage'
 import NotFoundPage from './pages/NotFoundPage'
-import NotificationsPage from './pages/NotificationsPage'
 import PetPage from './pages/PetPage'
 import PetsPage from './pages/PetsPage'
 import InvitePage from './pages/InvitePage'
@@ -51,7 +50,7 @@ export default function App() {
             <Route path={ROUTES.session} element={<SessionPage />} />
             <Route path={ROUTES.reports} element={<PeriodReportsPage />} />
             <Route path={ROUTES.report} element={<PeriodReportPage />} />
-            <Route path={ROUTES.notifications} element={<NotificationsPage />} />
+            <Route path={ROUTES.notifications} element={<Navigate to={ROUTES.home} state={OPEN_NOTIFICATIONS} replace />} />
             <Route path={ROUTES.progress} element={<ProgressPage />} />
             <Route path={ROUTES.family} element={<FamilyPage />} />
             <Route path={ROUTES.account} element={<AccountPage />} />
