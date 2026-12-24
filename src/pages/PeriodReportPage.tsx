@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import PetTag from '../components/pets/PetTag'
 import TrendCharts from '../components/report/TrendCharts'
+import PeriodSummary from '../components/share/PeriodSummary'
 import ShareLinks from '../components/share/ShareLinks'
 import { ROUTES } from '../constants'
 import { useIsOwner } from '../hooks/useHousehold'
@@ -24,6 +25,7 @@ function PeriodReport({ reportId }: { reportId: number }) {
         <PetTag pet={petOf(pets.data, data.petId)} large />
         {data.fromDate} ~ {data.toDate} · 기록 {data.sessionCount}회
       </p>
+      <PeriodSummary report={data} owner={owner} />
       <TrendCharts rows={fill(weekKeys(data.fromDate, data.toDate), data.trend)} period="그 주의 월요일" />
       <p role="note" className="text-xs text-muted">{data.disclaimer}</p>
       {owner && <ShareLinks target={{ reportId }} hint="링크를 가진 사람은 로그인 없이 아이 이름과 이 기간의 추이 요약을 볼 수 있어요." message={`${petOf(pets.data, data.petId)?.name ?? '우리 아이'}의 ${data.fromDate} ~ ${data.toDate} 리포트예요.`} />}

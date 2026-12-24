@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createSummary"];
+        delete: operations["deleteSummary"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}/share-links": {
         parameters: {
             query?: never;
@@ -1356,6 +1372,14 @@ export interface components {
             sceneId?: number;
             name?: string;
         };
+        ApiResponseReportSummary: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["ReportSummary"];
+        };
+        ReportSummary: {
+            summary: string;
+        };
         CreateLink: {
             /** Format: int32 */
             expiresInDays: number;
@@ -1784,6 +1808,8 @@ export interface components {
             clips: Record<string, never>[];
             disclaimer: string;
             outing: components["schemas"]["SharedOuting"];
+            /** @description 기간 리포트의 요약. 소유자가 만들지 않았으면 null */
+            summary: string | null;
         };
         ZoneStay: {
             zone: string;
@@ -2098,6 +2124,10 @@ export interface components {
             trend: components["schemas"]["ProgressPoint"][];
             clips: Record<string, never>[];
             disclaimer: string;
+            /** @description 전문가가 읽을 요약. 만들지 않았으면 null */
+            summary: string | null;
+            /** @description 요약을 만들 수 있는 서버인지 */
+            summaryAvailable: boolean;
         };
         ApiResponsePushKey: {
             code?: string;
@@ -3080,6 +3110,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseSceneDto"];
+                };
+            };
+        };
+    };
+    createSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReportSummary"];
+                };
+            };
+        };
+    };
+    deleteSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
