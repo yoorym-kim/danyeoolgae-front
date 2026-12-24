@@ -2393,6 +2393,10 @@ export interface operations {
                 from?: string;
                 /** @description 외출 시작일. 이날까지 */
                 to?: string;
+                /** @description 외출 시간(분). 이만큼부터 */
+                minMinutes?: number;
+                /** @description 외출 시간(분). 이만큼까지. 30이면 30분 59초도 들어간다 */
+                maxMinutes?: number;
                 page?: number;
                 size?: number;
             };

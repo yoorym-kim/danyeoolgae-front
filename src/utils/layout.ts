@@ -52,9 +52,9 @@ export const latestSession = <T extends { startedAt?: string }>(items: T[] | und
   items?.reduce<T | undefined>((best, s) => (!best || (s.startedAt ?? '') > (best.startedAt ?? '') ? s : best), undefined)
 
 /** 그 아이의 등급이 나온 기록 가운데 가장 최근 것 */
-export function latestGrade(items: Pick<SessionItem, 'startedAt' | 'petGrades'>[] | undefined, petId: number) {
+export function latestGrade(items: Pick<SessionItem, 'sessionId' | 'startedAt' | 'petGrades' | 'petIds'>[] | undefined, petId: number) {
   const session = latestSession(items?.filter((s) => s.petGrades.some((g) => g.petId === petId)))
-  return session && { startedAt: session.startedAt, grade: session.petGrades.find((g) => g.petId === petId)!.grade }
+  return session && { sessionId: session.sessionId, several: session.petIds.length > 1, startedAt: session.startedAt, grade: session.petGrades.find((g) => g.petId === petId)!.grade }
 }
 
 /** 끝나지 않은 업로드가 있다. 실패한 것도 다시 시도할 수 있어 포함한다. */

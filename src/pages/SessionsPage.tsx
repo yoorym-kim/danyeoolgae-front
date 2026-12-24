@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import TextField from '../components/common/TextField'
+import Icon from '../components/common/Icon'
 import PetChips from '../components/pets/PetChips'
+import LengthFilter from '../components/report/LengthFilter'
 import SessionCard from '../components/report/SessionCard'
 import { ROUTES } from '../constants'
 import { useAllPets } from '../hooks/usePets'
 import { useSessions } from '../hooks/useSession'
 import { toKst } from '../utils/kst'
+import { ANY_LENGTH, rangeText, toMinutes } from '../utils/outingLength'
 import Loading from '../components/common/Loading'
 
 const PAGE_SIZE = 20
@@ -25,9 +28,12 @@ export default function SessionsPage() {
   const [petId, setPetId] = useState<number>()
   const [period, setPeriod] = useState<(typeof PERIODS)[number]['key']>('all')
   const [range, setRange] = useState({ from: '', to: '' })
+  const [length, setLength] = useState(ANY_LENGTH)
+  const [picking, setPicking] = useState(false)
   const backwards = !!range.from && !!range.to && range.from > range.to
-  const { data, error, isPlaceholderData } = useSessions(page, { petId, ...(backwards ? {} : range) })
-  const filtered = !!(range.from || range.to)
+  const { data, error, isPlaceholderData } = useSessions(page, { petId, ...(backwards ? {} : range), ...toMinutes(length) })
+  const byLength = length !== ANY_LENGTH
+  const filtered = !!(range.from || range.to) || byLength
   const choose = (key: typeof period) => {
     setPeriod(key)
     setPage(0)
@@ -64,12 +70,20 @@ export default function SessionsPage() {
         )}
       </fieldset>
 
-      {data && !backwards && filtered && !!data.items.length && <p role="status" className="text-sm text-muted">이 기간의 외출 {data.totalElements}회</p>}
+      <div className="space-y-4">
+        <button type="button" onClick={() => setPicking(!picking)} aria-expanded={picking} className={`btn-small ${byLength ? 'bg-lilac' : ''}`}>
+          외출 시간{byLength && ` · ${rangeText(length)}`}
+          <Icon name={picking ? 'close' : 'plus'} className="ml-1.5 size-4" />
+        </button>
+        {picking && <LengthFilter value={length} onApply={(next) => { setLength(next); setPage(0); setPicking(false) }} />}
+      </div>
+
+      {data && !backwards && filtered && !!data.items.length && <p role="status" className="text-sm text-muted">찾은 외출 {data.totalElements}회</p>}
       {error && <p role="alert" className="text-sm text-danger">{error.message}</p>}
       {!data && !error && <Loading />}
       {data && !data.items.length && (
         <p className="text-muted">
-          {filtered ? '이 기간에는 외출 기록이 없어요.' : <>아직 기록이 없어요. <Link to={ROUTES.upload} className="link">영상 올리기</Link></>}
+          {filtered ? '조건에 맞는 외출 기록이 없어요.' : <>아직 기록이 없어요. <Link to={ROUTES.upload} className="link">영상 올리기</Link></>}
         </p>
       )}
       <ul className={`space-y-3 ${isPlaceholderData ? 'opacity-60' : ''}`}>

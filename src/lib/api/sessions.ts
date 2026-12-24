@@ -11,12 +11,17 @@ export interface SessionFilter {
   /** 외출 시작일(한국 날짜). 두 날 모두 들어간다 */
   from?: string
   to?: string
+  /** 외출 시간(분). 두 값 모두 들어간다 */
+  minMinutes?: number
+  maxMinutes?: number
 }
-export const listSessions = (page: number, { petId, from, to }: SessionFilter = {}) => {
+export const listSessions = (page: number, { petId, from, to, minMinutes, maxMinutes }: SessionFilter = {}) => {
   const query = new URLSearchParams({ page: String(page), size: '20' })
   if (petId !== undefined) query.set('petId', String(petId))
   if (from) query.set('from', from)
   if (to) query.set('to', to)
+  if (minMinutes !== undefined) query.set('minMinutes', String(minMinutes))
+  if (maxMinutes !== undefined) query.set('maxMinutes', String(maxMinutes))
   return api<SessionPage>(`/sessions?${query}`)
 }
 export const changeStart = (id: number, startedAt: string) =>

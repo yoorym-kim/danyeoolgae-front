@@ -208,6 +208,19 @@
   .chip-pet {
     @apply gap-2 pr-4.5 pl-1.5 text-base;
   }
+  /* 손잡이가 둘인 조정바. 줄은 따로 그리고, 겹쳐 놓은 두 입력은 손잡이만 눌리게 한다. */
+  .range-pair {
+    @apply relative h-11;
+  }
+  .range-pair > input {
+    @apply pointer-events-none absolute inset-0 h-11 w-full appearance-none bg-transparent;
+  }
+  .range-pair > input::-webkit-slider-thumb {
+    @apply pointer-events-auto size-7 cursor-grab appearance-none rounded-full border-2 border-solid border-violet-deep bg-white shadow-soft;
+  }
+  .range-pair > input::-moz-range-thumb {
+    @apply pointer-events-auto box-border size-7 cursor-grab rounded-full border-2 border-solid border-violet-deep bg-white shadow-soft;
+  }
   /* 둘 중 하나를 고르는 긴 단추 */
   .segment {
     @apply flex rounded-full bg-white/60 p-1.5 shadow-soft;
