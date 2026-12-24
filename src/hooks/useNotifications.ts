@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { listNotifications, readAllNotifications, readNotification } from '../lib/api/notifications'
+import { getNotificationSettings, updateNotificationSettings } from '../lib/api/users'
 import type { NotificationFilter } from '../types/notification'
 
 const KEY = 'notifications'
@@ -29,4 +30,13 @@ export function useReadAllNotifications() {
     mutationFn: readAllNotifications,
     onSettled: () => qc.invalidateQueries({ queryKey: [KEY] }),
   })
+}
+
+const SETTINGS_KEY = ['notification-settings'] as const
+
+export const useNotificationSettings = () => useQuery({ queryKey: SETTINGS_KEY, queryFn: getNotificationSettings })
+
+export function useUpdateNotificationSettings() {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: updateNotificationSettings, onSuccess: (saved) => qc.setQueryData(SETTINGS_KEY, saved) })
 }
