@@ -1,8 +1,11 @@
+import DevicePush from './DevicePush'
+import QuietHours from './QuietHours'
 import { useNotificationSettings, useUpdateNotificationSettings } from '../../hooks/useNotifications'
 
 const KINDS = [
   { key: 'analysis', label: '분석 결과', hint: '영상 분석이 끝나거나 실패했을 때' },
   { key: 'deviation', label: '평소와 다른 기록', hint: '평소 기록과 차이가 컸을 때' },
+  { key: 'digest', label: '하루 요약', hint: '분석을 마친 외출이 있는 날 저녁 8시에 한 번' },
 ] as const
 
 /** 카메라를 켜 두고 바로 지켜보는 기능이 생기면 고를 수 있다. */
@@ -28,7 +31,7 @@ export default function NotificationSettings() {
                   <span className="block font-semibold">{label}</span>
                   <span className="block text-sm text-muted">{hint}</span>
                 </span>
-                <input type="checkbox" checked={data[key]} disabled={update.isPending} onChange={(e) => update.mutate({ ...data, [key]: e.target.checked })} />
+                <input type="checkbox" checked={data[key] ?? false} disabled={update.isPending} onChange={(e) => update.mutate({ ...data, [key]: e.target.checked })} />
               </label>
             </li>
           ))}
@@ -46,6 +49,10 @@ export default function NotificationSettings() {
           ))}
         </ul>
       )}
+      <div className="divide-y divide-line border-t border-line">
+        <DevicePush />
+        {data && <QuietHours quietStart={data.quietStart ?? null} quietEnd={data.quietEnd ?? null} disabled={update.isPending} onChange={(quiet) => update.mutate({ ...data, ...quiet })} />}
+      </div>
       {problem && <p role="alert" className="text-sm text-danger">{problem.message}</p>}
       <p className="text-xs text-muted">꺼도 이미 받은 알림은 남아 있고, 리포트는 외출 기록에서 볼 수 있어요.</p>
     </section>

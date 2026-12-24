@@ -5,7 +5,8 @@ import PetTag from '../components/pets/PetTag'
 import { useAllPets } from '../hooks/usePets'
 import { useNotifications, useReadAllNotifications, useReadNotification, useUnreadCount } from '../hooks/useNotifications'
 import type { Notification, NotificationFilter } from '../types/notification'
-import { DISCLAIMER, kindOf, KINDS } from '../utils/notification'
+import { DISCLAIMER, kindOf, KINDS, messageOf } from '../utils/notification'
+import { ROUTES } from '../constants'
 import { petOf } from '../utils/pet'
 import { sessionPath } from '../utils/tracks'
 import { dateTime } from '../utils/report'
@@ -31,6 +32,7 @@ export default function NotificationsPage() {
     // 읽음 처리에 실패해도 리포트는 볼 수 있어야 하므로 기다리지 않는다.
     if (!n.read) read.mutate(n.notificationId)
     if (n.sessionId != null) navigate(sessionPath(n.sessionId, n.petId))
+    else if (n.type === 'DAILY_DIGEST') navigate(ROUTES.sessions)
   }
 
   return (
@@ -84,7 +86,7 @@ export default function NotificationsPage() {
                     {n.read ? '읽음' : '읽지 않음'}
                   </span>
                 </span>
-                <span className="block text-sm"><PetTag pet={petOf(pets.data, n.petId)} /> {kind.message}</span>
+                <span className="block text-sm"><PetTag pet={petOf(pets.data, n.petId)} /> {messageOf(n)}</span>
                 <span className="block text-xs text-muted">{dateTime(n.createdAt)}</span>
                 {kind.disclaimer && <span className="block text-xs text-muted">{DISCLAIMER}</span>}
               </button>
