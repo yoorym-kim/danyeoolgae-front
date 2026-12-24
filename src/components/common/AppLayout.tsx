@@ -1,10 +1,10 @@
 import { useEffect, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../constants'
-import { useConfirmedLogout } from '../../hooks/useConfirmedLogout'
 import { useUnreadCount } from '../../hooks/useNotifications'
 import { useUploadStore } from '../../stores/uploadStore'
 import { canLeave, MORE, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
+import LogoutButton from '../account/LogoutButton'
 import BellLink from './BellLink'
 import Icon from './Icon'
 import Logo from './Logo'
@@ -31,8 +31,6 @@ export default function AppLayout() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [uploading])
-
-  const logout = useConfirmedLogout()
 
   const guard = (e: MouseEvent) => {
     // 새 탭으로 여는 클릭은 지금 화면을 벗어나지 않는다.
@@ -88,10 +86,7 @@ export default function AppLayout() {
             </li>
           ))}
           <li>
-            <button type="button" onClick={() => canLeave() && logout()} className={side}>
-              <Icon name="logout" />
-              로그아웃
-            </button>
+            <LogoutButton className={side} />
           </li>
         </ul>
       </nav>

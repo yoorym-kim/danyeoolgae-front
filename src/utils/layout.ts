@@ -70,6 +70,8 @@ export function uploadStatus(phase: UploadPhase, uploadedBytes: number, totalByt
       return '마무리 중'
     case 'cancelling':
       return '취소 중'
+    case 'waiting':
+      return '연결 대기 중'
     case 'failed':
       return '올리기 실패'
     default:

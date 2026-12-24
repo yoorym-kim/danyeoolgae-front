@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import Character from '../components/common/Character'
 import Icon from '../components/common/Icon'
 import Loading from '../components/common/Loading'
 import Modal from '../components/common/Modal'
@@ -67,13 +68,15 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
 
   if (now.step === 'done') {
     return (
-      <WelcomeLayout title="환영합니다!" titleRef={title}>
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto p-6 text-center">
-          <p className="text-lg"><strong>{nickname}</strong>님, 이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
+      <WelcomeLayout plain title="환영합니다!" titleRef={title}>
+        <div className="flex grow flex-col items-center justify-center gap-7 py-6 text-center">
+          <div aria-hidden="true" className="flex items-end justify-center gap-4 lg:hidden"><Character name="wave" className="w-36" /><Character name="cat" className="w-24" /></div>
+          <p className="font-display text-2xl leading-relaxed lg:text-3xl lg:leading-relaxed"><span className="text-violet-deep">{nickname}</span>님,<br />만나서 반가워요!</p>
+          <p className="text-lg">이제 외출 영상을 올리고 리포트를 받아 보세요.</p>
           <div className="flex flex-wrap justify-center gap-2">{drafts.map((d) => <PetTag key={d.key} pet={face(d)} large />)}</div>
           {!save.data?.photosSaved && <p role="status" className="text-sm text-muted">사진 일부는 올리지 못했어요. 반려동물 프로필에서 다시 넣어 주세요.</p>}
         </div>
-        <div className="border-t border-line p-5"><Link to={ROUTES.home} replace className="btn w-full">시작하기</Link></div>
+        <Link to={ROUTES.home} replace className="btn w-full">시작하기</Link>
       </WelcomeLayout>
     )
   }
@@ -89,7 +92,6 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
       >
         <PetForm
           key={edit ?? drafts.length}
-          fill
           initial={editing?.form ?? EMPTY_PET}
           photoUrl={editing?.photoUrl}
           submitLabel={editing ? '저장하기' : '다음'}
@@ -115,9 +117,9 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
 
   if (now.step === 'name') {
     return (
-      <WelcomeLayout step={2} title="어떻게 불러드릴까요?" titleRef={title} lead="홈 화면에서 이 이름으로 인사드릴게요.">
-        <div className="flex flex-1 flex-col justify-center overflow-y-auto p-5 lg:p-7">
+      <WelcomeLayout plain step={2} title="어떻게 불러드릴까요?" titleRef={title} lead="홈 화면에서 이 이름으로 인사드릴게요.">
           <NicknameForm
+            spread
             initial={nickname}
             submitLabel="완료"
             isPending={save.isPending}
@@ -134,18 +136,17 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
               )
             }
           />
-        </div>
-        <div className="px-5 pb-5"><button type="button" onClick={() => go({ step: 'list' }, true)} disabled={save.isPending} className="back"><Icon name="left" className="size-5" />반려동물 입력으로 돌아가기</button></div>
+        <div className="mt-3 text-center"><button type="button" onClick={() => go({ step: 'list' }, true)} disabled={save.isPending} className="back"><Icon name="left" className="size-5" />반려동물 입력으로 돌아가기</button></div>
       </WelcomeLayout>
     )
   }
 
   return (
     <WelcomeLayout step={1} title="함께 사는 아이들" titleRef={title} lead={familyGreeting(drafts.map((d) => d.form))}>
-      <ul className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-5 grid-cols-2 lg:p-7">
+      <ul className="grid grid-cols-2 gap-5">
         {drafts.map((d) => <li key={d.key}><DraftCard draft={d} onEdit={() => go({ step: 'pet', edit: d.key })} onRemove={() => setRemoving(d)} /></li>)}
       </ul>
-      <div className="flex flex-row-reverse gap-5 border-t border-line p-5">
+      <div className="mt-7 flex flex-row-reverse gap-5">
         <button type="button" onClick={() => go({ step: 'name' })} className="btn flex-1">다음</button>
         <button type="button" onClick={() => go({ step: 'pet' })} className="btn-line flex-1 px-3">아이 더 등록하기</button>
       </div>

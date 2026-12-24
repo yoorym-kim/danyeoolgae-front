@@ -1,12 +1,9 @@
-import { useState } from 'react'
 import { useAuthOptions } from '../../hooks/useAuthOptions'
 import { startKakaoLogin } from '../../utils/kakao'
-import TermsModal from './TermsModal'
 
 /** 카카오 디자인 가이드의 색, 말풍선, 문구를 따른다. 서버에서 꺼져 있으면 보이지 않는다. */
 export default function KakaoButton() {
   const kakao = useAuthOptions().data?.kakao
-  const [terms, setTerms] = useState(false)
   if (!kakao) return null
   return (
     <div className="space-y-6">
@@ -17,10 +14,6 @@ export default function KakaoButton() {
         </svg>
         카카오 로그인
       </button>
-      <p className="text-center text-xs text-muted">
-        처음 로그인하면 <button type="button" onClick={() => setTerms(true)} className="link">이용약관</button>에 동의하고 가입해요.
-      </p>
-      {terms && <TermsModal onClose={() => setTerms(false)} />}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { PhotoChange } from '../../hooks/usePets'
-import { BREEDS, petErrors, petValues, SEXES, type PetFormValues } from '../../utils/pet'
+import { birthInput, BREEDS, isWeightInput, petErrors, petValues, SEXES, trimWeight, type PetFormValues } from '../../utils/pet'
 import TextField from '../common/TextField'
 import PhotoField from './PhotoField'
 
@@ -11,8 +11,6 @@ interface Props {
   pendingLabel?: string
   isPending?: boolean
   error?: string
-  /** 크기가 정해진 상자 안에서 칸만 스크롤하고 단추는 아래에 붙인다 */
-  fill?: boolean
   onSubmit: (values: ReturnType<typeof petValues>, photo: PhotoChange) => void
   onCancel?: () => void
 }
@@ -33,7 +31,7 @@ function enterToNext(e: KeyboardEvent<HTMLFormElement>) {
 }
 
 /** 반려동물 등록과 수정이 함께 쓰는 입력 폼. */
-export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel = submitLabel, isPending = false, error, fill = false, onSubmit, onCancel }: Props) {
+export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel = submitLabel, isPending = false, error, onSubmit, onCancel }: Props) {
   const [form, setForm] = useState(initial)
   const [photo, setPhoto] = useState<PhotoChange>()
   const [touched, setTouched] = useState(false)
@@ -43,14 +41,14 @@ export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel =
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setTouched(true)
-    const wrong = (['name', 'sex', 'breed', 'weightKg'] as const).find((k) => errors[k])
+    const wrong = (['name', 'sex', 'breed', 'birthDate', 'weightKg'] as const).find((k) => errors[k])
     if (!wrong) return onSubmit(petValues(form), photo)
     e.currentTarget.querySelector<HTMLElement>(`[name="${wrong}"]`)?.focus()
   }
 
   return (
-    <form onSubmit={submit} onKeyDown={enterToNext} noValidate className={fill ? 'flex h-full flex-col' : 'space-y-6'}>
-      <div className={`space-y-5 ${fill ? 'min-h-0 flex-1 overflow-y-auto p-5 lg:p-7' : ''}`}>
+    <form onSubmit={submit} onKeyDown={enterToNext} noValidate className="space-y-6">
+      <div className="space-y-5">
         <PhotoField pet={{ name: form.name, breed: form.breed, photoUrl }} value={photo} onChange={setPhoto} />
         <p className="text-xs text-muted"><Required /> 표시는 꼭 입력해 주세요.</p>
         <fieldset className="space-y-3">
@@ -94,10 +92,10 @@ export default function PetForm({ initial, photoUrl, submitLabel, pendingLabel =
           </select>
         </label>
         {otherBreed && <TextField label="견종 직접 입력" name="breed" autoComplete="off" value={form.breed} onChange={(e) => setForm({ ...form, breed: e.target.value })} error={touched ? errors.breed : ''} />}
-        <TextField label="생일" name="birthDate" type="date" value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
-        <TextField label="몸무게 (kg)" name="weightKg" type="number" step="0.1" value={form.weightKg} onChange={(e) => setForm({ ...form, weightKg: e.target.value })} error={touched ? errors.weightKg : ''} />
+        <TextField label="생일" name="birthDate" inputMode="numeric" autoComplete="off" placeholder="예: 20210305" value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: birthInput(e.target.value) })} error={touched ? errors.birthDate : ''} hint="숫자만 이어서 입력해 주세요" />
+        <TextField label="몸무게 (kg)" name="weightKg" inputMode="decimal" autoComplete="off" placeholder="예: 3.25" value={form.weightKg} onChange={(e) => isWeightInput(e.target.value) && setForm({ ...form, weightKg: e.target.value })} onBlur={() => setForm({ ...form, weightKg: trimWeight(form.weightKg) })} error={touched ? errors.weightKg : ''} />
       </div>
-      <div className={`space-y-4 ${fill ? 'border-t border-line p-5' : ''}`}>
+      <div className="space-y-4">
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex gap-4">
           {onCancel && <button type="button" onClick={onCancel} disabled={isPending} className="btn-line flex-1">취소</button>}

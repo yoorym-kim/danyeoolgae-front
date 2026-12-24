@@ -388,6 +388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/kakao/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["kakaoSignup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/email-code": {
         parameters: {
             query?: never;
@@ -398,6 +414,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["emailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/email-code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyEmailCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1004,6 +1036,8 @@ export interface components {
             nickname?: string;
             /** @description options의 emailVerification이 true일 때 메일로 받은 코드 */
             emailCode?: string | null;
+            /** @description 이용약관에 동의했으면 true. 동의한 시각을 남긴다 */
+            termsAgreed?: boolean | null;
         };
         ApiResponseSigned: {
             code?: string;
@@ -1039,8 +1073,58 @@ export interface components {
         KakaoRequest: {
             code: string;
         };
+        ApiResponseKakaoTokens: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["KakaoTokens"];
+        };
+        KakaoTokens: {
+            accessToken: string | null;
+            refreshToken: string | null;
+            /** Format: int64 */
+            expiresIn: number;
+            /** @description 약관 동의와 함께 /auth/kakao/signup으로 보낸다. 30분 동안 쓸 수 있다 */
+            signupToken: string | null;
+        };
+        KakaoSignupRequest: {
+            signupToken: string;
+            termsAgreed: boolean;
+        };
         EmailCodeRequest: {
             email: string;
+        };
+        ApiResponseSent: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Sent"];
+        };
+        Sent: {
+            /**
+             * Format: int64
+             * @description 코드를 쓸 수 있는 시간(초)
+             */
+            expiresIn: number;
+            /**
+             * Format: int64
+             * @description 다시 받을 수 있을 때까지(초)
+             */
+            resendAfter: number;
+        };
+        VerifyEmailCodeRequest: {
+            email: string;
+            code: string;
+        };
+        ApiResponseVerified: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Verified"];
+        };
+        Verified: {
+            /**
+             * Format: int64
+             * @description 가입을 마쳐야 하는 시간(초)
+             */
+            expiresIn: number;
         };
         UpdateMe: {
             nickname: string;
@@ -1055,7 +1139,7 @@ export interface components {
             userId: number;
             /** @description 아직 정하지 않았으면 null */
             nickname: string | null;
-            /** @description 반려견을 한 번이라도 등록했고 닉네임도 정했다 */
+            /** @description 반려동물을 한 번이라도 등록했고 닉네임도 정했다 */
             onboarded: boolean;
             /** @description 카카오로 가입했으면 false */
             hasPassword: boolean;
@@ -2434,6 +2518,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "*/*": components["schemas"]["ApiResponseKakaoTokens"];
+                };
+            };
+        };
+    };
+    kakaoSignup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KakaoSignupRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "*/*": components["schemas"]["ApiResponseTokens"];
                 };
             };
@@ -2458,7 +2566,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
+                    "*/*": components["schemas"]["ApiResponseSent"];
+                };
+            };
+        };
+    };
+    verifyEmailCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVerified"];
                 };
             };
         };

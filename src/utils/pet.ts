@@ -22,7 +22,7 @@ export interface PetFormValues {
 
 export const EMPTY_PET: PetFormValues = { name: '', breed: '', birthDate: '', weightKg: '', neutered: false, sex: '' }
 
-export const SEXES = [{ value: 'MALE', label: '수컷' }, { value: 'FEMALE', label: '암컷' }] as const
+export const SEXES = [{ value: 'MALE', label: '남자아이' }, { value: 'FEMALE', label: '여자아이' }] as const
 
 export const toPetForm = ({ name, breed, birthDate, weightKg, neutered, sex }: Partial<PetProfile>): PetFormValues => ({
   name: name ?? '',
@@ -36,13 +36,32 @@ export const toPetForm = ({ name, breed, birthDate, weightKg, neutered, sex }: P
 /** 백엔드 규칙과 같다. 띄어쓰기는 받고 기호와 이모지는 받지 않는다. */
 const NAME_PATTERN = /^[가-힣a-zA-Z0-9 ]+$/
 
+/** 숫자만 쳐도 2021-03-05처럼 줄을 넣어 준다. */
+export function birthInput(value: string) {
+  const d = value.replace(/\D/g, '').slice(0, 8)
+  return [d.slice(0, 4), d.slice(4, 6), d.slice(6)].filter(Boolean).join('-')
+}
+
+/** 있는 날짜이고 오늘까지인지 */
+function validBirthDate(value: string, today: string) {
+  const at = Date.parse(`${value}T00:00:00Z`)
+  return /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(at) && new Date(at).toISOString().startsWith(value) && value >= '1980-01-01' && value <= today
+}
+
+/** 소수점 둘째 자리까지만 받는다. */
+export const isWeightInput = (value: string) => /^\d{0,3}(\.\d{0,2})?$/.test(value)
+
+/** 3.00은 3으로, 3.50은 3.5로 줄인다. */
+export const trimWeight = (value: string) => (/\d/.test(value) ? String(Number(value)) : '')
+
 /** savedName은 지금 저장된 이름. 글자 규칙이 생기기 전에 지었어도 그대로 두면 받는다. */
-export function petErrors({ name, breed, weightKg, sex }: PetFormValues, savedName = '') {
+export function petErrors({ name, breed, birthDate, weightKg, sex }: PetFormValues, savedName = '', today = toKst(Date.now()).slice(0, 10)) {
   const weight = weightKg ? Number(weightKg) : undefined
   return {
     name: !name.trim() || name.length > 20 ? '이름을 1~20자로 입력해 주세요' : name !== savedName && !NAME_PATTERN.test(name) ? '이름은 한글, 영문, 숫자로만 지어 주세요' : '',
     sex: sex ? '' : '성별을 골라 주세요',
     breed: breed.trim().length <= 50 ? '' : '견종은 50자까지 입력해 주세요',
+    birthDate: !birthDate || validBirthDate(birthDate, today) ? '' : '생일을 2021-03-05처럼 숫자 8자리로 입력해 주세요',
     weightKg: weight === undefined || (weight >= 0.1 && weight <= 100) ? '' : '몸무게는 0.1~100kg 사이로 입력해 주세요',
   }
 }
