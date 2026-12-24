@@ -292,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invites/{token}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/internal/sessions/{id}/analysis-start": {
         parameters: {
             query?: never;
@@ -334,6 +350,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["failure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/households/{id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["invite"];
         delete?: never;
         options?: never;
         head?: never;
@@ -498,6 +530,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v1/households/{id}/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch: operations["changeRole"];
         trace?: never;
     };
     "/api/v1/users/me/notifications": {
@@ -733,6 +781,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["list_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1089,6 +1153,17 @@ export interface components {
             /** Format: int32 */
             sessionCount: number;
         };
+        ApiResponseJoined: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["Joined"];
+        };
+        Joined: {
+            /** Format: int64 */
+            householdId: number;
+            /** @enum {string} */
+            role: "MEMBER";
+        };
         ApiResponseStartResponse: {
             code?: string;
             message?: string;
@@ -1122,6 +1197,26 @@ export interface components {
             reason: string;
             /** Format: int32 */
             attempt: number;
+        };
+        CreateInvite: {
+            /**
+             * Format: int32
+             * @description 비우면 72시간
+             */
+            expiresInHours?: number;
+        };
+        ApiResponseInviteCreated: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["InviteCreated"];
+        };
+        InviteCreated: {
+            inviteUrl: string;
+            /**
+             * Format: date-time
+             * @description 만료 시각. UTC 기준, 시간대 없음
+             */
+            expiresAt: string;
         };
         SignupRequest: {
             email: string;
@@ -1246,6 +1341,29 @@ export interface components {
             neutered?: boolean;
             /** @enum {string} */
             sex?: "MALE" | "FEMALE";
+        };
+        ChangeRole: {
+            /** @enum {string} */
+            role: "OWNER" | "MEMBER";
+        };
+        ApiResponseHouseholdDto: {
+            code?: string;
+            message?: string;
+            data?: components["schemas"]["HouseholdDto"];
+        };
+        HouseholdDto: {
+            /** Format: int64 */
+            householdId: number;
+            name: string;
+            members: components["schemas"]["MemberDto"][];
+        };
+        MemberDto: {
+            /** Format: int64 */
+            userId: number;
+            /** @description 아직 정하지 않았으면 null */
+            nickname: string | null;
+            /** @enum {string} */
+            role: "OWNER" | "MEMBER";
         };
         ApiResponseNotificationPage: {
             code?: string;
@@ -1791,22 +1909,19 @@ export interface components {
             /** @description 가장 오래 머문 구역 */
             favoriteZone: string | null;
         };
-        ApiResponseHouseholdDto: {
+        ApiResponseInvitePreview: {
             code?: string;
             message?: string;
-            data?: components["schemas"]["HouseholdDto"];
+            data?: components["schemas"]["InvitePreview"];
         };
-        HouseholdDto: {
-            /** Format: int64 */
-            householdId?: number;
-            name?: string;
-            members?: components["schemas"]["MemberDto"][];
-        };
-        MemberDto: {
-            /** Format: int64 */
-            userId?: number;
-            nickname?: string;
-            role?: string;
+        InvitePreview: {
+            /** @description 초대한 사람의 닉네임 */
+            inviter: string | null;
+            /**
+             * Format: date-time
+             * @description 만료 시각. UTC 기준, 시간대 없음
+             */
+            expiresAt: string;
         };
         ApiResponseMapStringString: {
             code?: string;
@@ -2551,6 +2666,28 @@ export interface operations {
             };
         };
     };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseJoined"];
+                };
+            };
+        };
+    };
     start_1: {
         parameters: {
             query?: never;
@@ -2627,6 +2764,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMapStringObject"];
+                };
+            };
+        };
+    };
+    invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInvite"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInviteCreated"];
                 };
             };
         };
@@ -2957,6 +3120,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePetProfile"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    changeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                memberId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeRole"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHouseholdDto"];
                 };
             };
         };
@@ -3306,6 +3519,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListPetInsight"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInvitePreview"];
                 };
             };
         };

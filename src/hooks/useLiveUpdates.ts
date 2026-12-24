@@ -42,6 +42,7 @@ export function useLiveUpdates() {
       if (status === 'ANALYZED') refresh(['pets', 'insights'], ['suggestion'])
     }
 
+    let again = false
     void (async () => {
       for (let delay = 1000; !signal.aborted; delay = Math.min(delay * 2, 60_000)) {
         await readStream(
@@ -49,8 +50,10 @@ export function useLiveUpdates() {
           () => {
             delay = 500
             useLiveStore.setState({ connected: true })
-            // 끊긴 동안 놓친 변경을 채운다.
-            refresh(['session'], ['sessions'], ['notifications'])
+            // 끊긴 동안 놓친 변경을 채운다. 가족에서 빠지면 서버가 연결을 끊으므로 다시 연결했을 때는 모두 새로 받는다.
+            if (again) void qc.invalidateQueries()
+            else refresh(['session'], ['sessions'], ['notifications'])
+            again = true
           },
           onEvent,
         ).catch(() => undefined)

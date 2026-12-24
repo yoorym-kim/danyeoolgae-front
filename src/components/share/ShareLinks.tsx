@@ -2,29 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { useCreateLink, useLinks, useRevokeLink } from '../../hooks/useShare'
 import { LINK_STATUS, linkStatus, MAX_EXPIRE_DAYS, utcDateTime } from '../../utils/share'
 import TextField from '../common/TextField'
+import IssuedUrl from './IssuedUrl'
 
 const button = 'btn-small'
-
-/** 발급 직후 한 번만 볼 수 있는 주소 */
-function IssuedUrl({ url }: { url: string }) {
-  const [copied, setCopied] = useState<boolean>()
-  const copy = () => {
-    // 권한이 없거나 http 환경이면 클립보드를 쓸 수 없다.
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(url))
-      .then(() => setCopied(true), () => setCopied(false))
-  }
-  return (
-    <div className="inset space-y-2 p-5">
-      <p className="text-sm font-semibold">이 주소는 지금만 볼 수 있어요. 화면을 벗어나기 전에 복사해 주세요.</p>
-      <input aria-label="공유 주소" readOnly value={url} onFocus={(e) => e.target.select()} className="w-full field text-sm" />
-      <button type="button" onClick={copy} className={button}>주소 복사</button>
-      {copied !== undefined && (
-        <p role="status" className="text-sm">{copied ? '복사했어요.' : '복사하지 못했어요. 주소를 눌러 직접 복사해 주세요.'}</p>
-      )}
-    </div>
-  )
-}
 
 export default function ShareLinks({ reportId }: { reportId: number }) {
   const links = useLinks(reportId)
@@ -51,7 +31,7 @@ export default function ShareLinks({ reportId }: { reportId: number }) {
         </button>
       </form>
       {create.error && <p role="alert" className="text-sm text-danger">{create.error.message}</p>}
-      {create.data && <IssuedUrl key={create.data.linkId} url={create.data.url} />}
+      {create.data && <IssuedUrl key={create.data.linkId} url={create.data.url} label="공유 주소" />}
 
       {links.error && <p role="alert" className="text-sm text-danger">{links.error.message}</p>}
       {revoke.error && <p role="alert" className="text-sm text-danger">{revoke.error.message}</p>}

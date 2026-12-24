@@ -3,6 +3,7 @@ import PetTag from '../components/pets/PetTag'
 import TrendCharts from '../components/report/TrendCharts'
 import ShareLinks from '../components/share/ShareLinks'
 import { ROUTES } from '../constants'
+import { useIsOwner } from '../hooks/useHousehold'
 import { useAllPets } from '../hooks/usePets'
 import { usePeriodReport } from '../hooks/useShare'
 import { fill } from '../utils/progress'
@@ -14,6 +15,7 @@ import Loading from '../components/common/Loading'
 function PeriodReport({ reportId }: { reportId: number }) {
   const { data, error } = usePeriodReport(reportId)
   const pets = useAllPets()
+  const owner = useIsOwner()
   if (error) return <p role="alert" className="text-sm text-danger">{error.message}</p>
   if (!data) return <Loading />
   return (
@@ -24,7 +26,7 @@ function PeriodReport({ reportId }: { reportId: number }) {
       </p>
       <TrendCharts rows={fill(weekKeys(data.fromDate, data.toDate), data.trend)} period="그 주의 월요일" />
       <p role="note" className="text-xs text-muted">{data.disclaimer}</p>
-      <ShareLinks reportId={reportId} />
+      {owner && <ShareLinks reportId={reportId} />}
     </>
   )
 }

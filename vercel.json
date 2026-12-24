@@ -28,7 +28,7 @@
       ]
     },
     {
-      "source": "/share/(.*)",
+      "source": "/(share|invite)/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
