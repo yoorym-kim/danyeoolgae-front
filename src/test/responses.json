@@ -1,0 +1,1291 @@
+{
+ "/auth/options": {
+  "emailVerification": false,
+  "kakao": null
+ },
+ "/users/me": {
+  "userId": 1,
+  "nickname": "시연용",
+  "onboarded": true,
+  "hasPassword": true,
+  "email": "demo@example.com",
+  "loginType": "EMAIL"
+ },
+ "/pets": [
+  {
+   "petId": 1,
+   "name": "보리",
+   "species": "DOG",
+   "breed": "시바견",
+   "birthDate": "2021-04-12",
+   "ageYears": null,
+   "weightKg": 9.2,
+   "neutered": true,
+   "photoUrl": "/api/v1/local-storage/pets/1/photo.png",
+   "deleted": false,
+   "sex": "MALE"
+  },
+  {
+   "petId": 2,
+   "name": "초코",
+   "species": "DOG",
+   "breed": "푸들",
+   "birthDate": "2023-09-03",
+   "ageYears": null,
+   "weightKg": 4.6,
+   "neutered": false,
+   "photoUrl": "/api/v1/local-storage/pets/2/photo.png",
+   "deleted": false,
+   "sex": "FEMALE"
+  }
+ ],
+ "/pets?includeDeleted=true": [
+  {
+   "petId": 1,
+   "name": "보리",
+   "species": "DOG",
+   "breed": "시바견",
+   "birthDate": "2021-04-12",
+   "ageYears": null,
+   "weightKg": 9.2,
+   "neutered": true,
+   "photoUrl": "/api/v1/local-storage/pets/1/photo.png",
+   "deleted": false,
+   "sex": "MALE"
+  },
+  {
+   "petId": 2,
+   "name": "초코",
+   "species": "DOG",
+   "breed": "푸들",
+   "birthDate": "2023-09-03",
+   "ageYears": null,
+   "weightKg": 4.6,
+   "neutered": false,
+   "photoUrl": "/api/v1/local-storage/pets/2/photo.png",
+   "deleted": false,
+   "sex": "FEMALE"
+  }
+ ],
+ "/sessions?page=0&size=20": {
+  "items": [
+   {
+    "sessionId": 12,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZING",
+    "grade": null,
+    "startedAt": "2026-12-27T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [],
+    "durationSec": null
+   },
+   {
+    "sessionId": 11,
+    "petIds": [
+     1
+    ],
+    "status": "FAILED",
+    "grade": null,
+    "startedAt": "2026-12-27T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [],
+    "durationSec": null
+   },
+   {
+    "sessionId": 8,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "ANXIOUS",
+    "startedAt": "2026-12-26T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "ANXIOUS"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 10,
+    "petIds": [
+     1,
+     2
+    ],
+    "status": "ANALYZED",
+    "grade": null,
+    "startedAt": "2026-12-25T10:00:00",
+    "needsAssignment": true,
+    "petGrades": [],
+    "durationSec": null
+   },
+   {
+    "sessionId": 9,
+    "petIds": [
+     1,
+     2
+    ],
+    "status": "ANALYZED",
+    "grade": null,
+    "startedAt": "2026-12-24T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     },
+     {
+      "petId": 2,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 7,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-23T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 6,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-20T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 5,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-16T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 4,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-13T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 3,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "MILD",
+    "startedAt": "2026-12-09T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 2,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "MILD",
+    "startedAt": "2026-12-06T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 1,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "MILD",
+    "startedAt": "2026-12-02T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   }
+  ],
+  "page": 0,
+  "totalElements": 12
+ },
+ "/users/me/notifications?status=UNREAD&page=0&size=1": {
+  "items": [
+   {
+    "notificationId": 12,
+    "type": "ANALYSIS_FAILED",
+    "sessionId": 11,
+    "petId": 1,
+    "createdAt": "2026-12-28T11:57:57.040444",
+    "read": false,
+    "date": null,
+    "sessions": null,
+    "pets": [
+     {
+      "petId": 1,
+      "name": "보리",
+      "grade": null
+     }
+    ],
+    "startedAt": "2026-12-27T10:00:00",
+    "durationSec": null,
+    "metric": null
+   }
+  ],
+  "page": 0,
+  "totalElements": 12
+ },
+ "/pets/insights": [
+  {
+   "petId": 1,
+   "sessions": 9,
+   "stableRatio": 0.56,
+   "avgCalmAfterSec": 621,
+   "favoriteZone": "러그"
+  },
+  {
+   "petId": 2,
+   "sessions": 1,
+   "stableRatio": 0,
+   "avgCalmAfterSec": 600,
+   "favoriteZone": "러그"
+  }
+ ],
+ "/sessions/8/summary": {
+  "sessionId": 8,
+  "petId": 1,
+  "grade": "ANXIOUS",
+  "learning": false,
+  "metrics": {
+   "calmAfterSec": 1200,
+   "anxietyOnsetSec": 120,
+   "doorZoneRatio": 0.6111111111111112,
+   "pacingScore": 1
+  },
+  "anxietyIndex": 71,
+  "suggestion": {
+   "type": "STEP_BACK"
+  }
+ },
+ "/pets/1/progress?from=2026-11-09&to=2026-12-28&unit=WEEK": {
+  "points": [
+   {
+    "weekStart": "2026-11-30",
+    "sessions": 2,
+    "avgAnxietyOnsetSec": 270,
+    "avgAnxietyIndex": 51,
+    "stableRatio": 0
+   },
+   {
+    "weekStart": "2026-12-07",
+    "sessions": 2,
+    "avgAnxietyOnsetSec": 390,
+    "avgAnxietyIndex": 29,
+    "stableRatio": 0.5
+   },
+   {
+    "weekStart": "2026-12-14",
+    "sessions": 2,
+    "avgAnxietyOnsetSec": 420,
+    "avgAnxietyIndex": 1,
+    "stableRatio": 1
+   },
+   {
+    "weekStart": "2026-12-21",
+    "sessions": 3,
+    "avgAnxietyOnsetSec": 120,
+    "avgAnxietyIndex": 24,
+    "stableRatio": 0.67
+   }
+  ]
+ },
+ "/sessions/8/report": {
+  "sessionId": 8,
+  "petId": 1,
+  "grade": "ANXIOUS",
+  "anxietyIndex": 71,
+  "learning": false,
+  "charts": {
+   "metrics": [
+    {
+     "name": "calmDelay",
+     "value": 0.6666666666666666,
+     "baseline": 0.3048611111111111
+    },
+    {
+     "name": "onsetEarliness",
+     "value": 0.9333333333333333,
+     "baseline": 0.5041666666666667
+    },
+    {
+     "name": "doorZoneRatio",
+     "value": 0.6111111111111112,
+     "baseline": 0.18680555555555556
+    },
+    {
+     "name": "pacingScore",
+     "value": 1,
+     "baseline": 0.7916666666666667
+    }
+   ],
+   "zoneStay": [
+    {
+     "zone": "현관",
+     "seconds": 1100
+    },
+    {
+     "zone": "러그",
+     "seconds": 300
+    }
+   ],
+   "otherSec": 400,
+   "durationSec": 1800,
+   "visibleSec": 1800
+  },
+  "comparison": {
+   "previousSessionId": 9,
+   "anxietyIndexDelta": 69,
+   "changes": [
+    {
+     "zone": "현관",
+     "note": "체류 시간 증가"
+    },
+    {
+     "zone": "러그",
+     "note": "체류 시간 감소"
+    }
+   ],
+   "previous": {
+    "sessionId": 9,
+    "startedAt": "2026-12-24T10:00:00",
+    "grade": "STABLE",
+    "anxietyIndex": 2,
+    "durationSec": 1800,
+    "calmAfterSec": 450,
+    "anxietyOnsetSec": null
+   }
+  },
+  "recommendations": [
+   {
+    "type": "STEP_BACK",
+    "plannedMinutes": 25,
+    "text": "불안 신호가 컸어요. 직전 단계의 외출 시간으로 돌아가 보세요.",
+    "steps": [
+     "다음 외출은 25분쯤으로 짧게 잡아 보세요.",
+     "나간 지 얼마 안 돼 불안 신호가 보였어요. 나갈 준비는 조용히 하고 인사는 짧게 해 보세요.",
+     "문 앞에 오래 머물렀어요. 문에서 떨어진 곳에 좋아하는 담요와 쉴 자리를 마련해 주세요.",
+     "짧은 외출에서 안정이 이어지면 그때 다시 조금씩 늘려 보세요.",
+     "카메라를 같은 자리에 두고 찍으면 이번 기록과 비교하기 쉬워요."
+    ]
+   }
+  ],
+  "disclaimer": "기록과 참고 자료이며 전문가 상담을 권고합니다"
+ },
+ "/users/me/notification-settings": {
+  "analysis": true,
+  "deviation": true,
+  "digest": false,
+  "quietStart": null,
+  "quietEnd": null
+ },
+ "/households/me": {
+  "householdId": 1,
+  "name": "시연용네",
+  "members": [
+   {
+    "userId": 1,
+    "nickname": "시연용",
+    "role": "OWNER"
+   }
+  ]
+ },
+ "/pets/1": {
+  "petId": 1,
+  "name": "보리",
+  "species": "DOG",
+  "breed": "시바견",
+  "birthDate": "2021-04-12",
+  "ageYears": null,
+  "weightKg": 9.2,
+  "neutered": true,
+  "photoUrl": "/api/v1/local-storage/pets/1/photo.png",
+  "deleted": false,
+  "sex": "MALE"
+ },
+ "/pets/1/training-rule": {
+  "consecutiveSuccess": 3,
+  "increaseMinutes": 5,
+  "updatedAt": null
+ },
+ "/pets/1/suggestion": {
+  "type": "STEP_BACK",
+  "plannedMinutes": 25,
+  "reason": "불안 신호가 컸어요. 직전 단계의 외출 시간으로 돌아가 보세요.",
+  "steps": [
+   "다음 외출은 25분쯤으로 짧게 잡아 보세요.",
+   "나간 지 얼마 안 돼 불안 신호가 보였어요. 나갈 준비는 조용히 하고 인사는 짧게 해 보세요.",
+   "문 앞에 오래 머물렀어요. 문에서 떨어진 곳에 좋아하는 담요와 쉴 자리를 마련해 주세요.",
+   "짧은 외출에서 안정이 이어지면 그때 다시 조금씩 늘려 보세요.",
+   "카메라를 같은 자리에 두고 찍으면 이번 기록과 비교하기 쉬워요."
+  ],
+  "disclaimer": "기록과 참고 자료이며 전문가 상담을 권고합니다"
+ },
+ "/scenes": [
+  {
+   "sceneId": 1,
+   "name": "거실",
+   "zoneCount": 2,
+   "imageUrl": null
+  }
+ ],
+ "/scenes/1/zones": [
+  {
+   "zoneId": 1,
+   "name": "현관",
+   "origin": "MANUAL",
+   "polygon": [
+    [
+     0.02,
+     0.1
+    ],
+    [
+     0.28,
+     0.1
+    ],
+    [
+     0.28,
+     0.75
+    ],
+    [
+     0.02,
+     0.75
+    ]
+   ]
+  },
+  {
+   "zoneId": 2,
+   "name": "러그",
+   "origin": "MANUAL",
+   "polygon": [
+    [
+     0.45,
+     0.55
+    ],
+    [
+     0.95,
+     0.55
+    ],
+    [
+     0.95,
+     0.95
+    ],
+    [
+     0.45,
+     0.95
+    ]
+   ]
+  }
+ ],
+ "/pets/1/progress?from=2026-12-01&to=2026-12-31&unit=DAY": {
+  "points": [
+   {
+    "date": "2026-12-02",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": 240,
+    "avgAnxietyIndex": 51,
+    "stableRatio": 0
+   },
+   {
+    "date": "2026-12-06",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": 300,
+    "avgAnxietyIndex": 50,
+    "stableRatio": 0
+   },
+   {
+    "date": "2026-12-09",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": 360,
+    "avgAnxietyIndex": 48,
+    "stableRatio": 0
+   },
+   {
+    "date": "2026-12-13",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": 420,
+    "avgAnxietyIndex": 9,
+    "stableRatio": 1
+   },
+   {
+    "date": "2026-12-16",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": 420,
+    "avgAnxietyIndex": 2,
+    "stableRatio": 1
+   },
+   {
+    "date": "2026-12-20",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": null,
+    "avgAnxietyIndex": 0,
+    "stableRatio": 1
+   },
+   {
+    "date": "2026-12-23",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": null,
+    "avgAnxietyIndex": 0,
+    "stableRatio": 1
+   },
+   {
+    "date": "2026-12-24",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": null,
+    "avgAnxietyIndex": 2,
+    "stableRatio": 1
+   },
+   {
+    "date": "2026-12-26",
+    "sessions": 1,
+    "avgAnxietyOnsetSec": 120,
+    "avgAnxietyIndex": 71,
+    "stableRatio": 0
+   }
+  ]
+ },
+ "/pets/1/reports?page=0&size=20": {
+  "items": [],
+  "page": 0,
+  "totalElements": 0
+ },
+ "/pets/1/places?from=2026-11-09&to=2026-12-28&unit=WEEK": {
+  "places": [
+   {
+    "zone": "러그",
+    "seconds": 9280,
+    "ratio": 0.57,
+    "points": [
+     {
+      "date": "2026-11-30",
+      "seconds": 1500,
+      "ratio": 0.42
+     },
+     {
+      "date": "2026-12-07",
+      "seconds": 1950,
+      "ratio": 0.54
+     },
+     {
+      "date": "2026-12-14",
+      "seconds": 2680,
+      "ratio": 0.74
+     },
+     {
+      "date": "2026-12-21",
+      "seconds": 3150,
+      "ratio": 0.58
+     }
+    ]
+   },
+   {
+    "zone": "현관",
+    "seconds": 3790,
+    "ratio": 0.23,
+    "points": [
+     {
+      "date": "2026-11-30",
+      "seconds": 1180,
+      "ratio": 0.33
+     },
+     {
+      "date": "2026-12-07",
+      "seconds": 840,
+      "ratio": 0.23
+     },
+     {
+      "date": "2026-12-14",
+      "seconds": 390,
+      "ratio": 0.11
+     },
+     {
+      "date": "2026-12-21",
+      "seconds": 1380,
+      "ratio": 0.26
+     }
+    ]
+   }
+  ]
+ },
+ "/pets/1/views?from=2026-11-09&to=2026-12-28&unit=WEEK": {
+  "points": []
+ },
+ "/sessions?page=0&size=20&sort=LATEST": {
+  "items": [
+   {
+    "sessionId": 12,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZING",
+    "grade": null,
+    "startedAt": "2026-12-27T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [],
+    "durationSec": null
+   },
+   {
+    "sessionId": 11,
+    "petIds": [
+     1
+    ],
+    "status": "FAILED",
+    "grade": null,
+    "startedAt": "2026-12-27T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [],
+    "durationSec": null
+   },
+   {
+    "sessionId": 8,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "ANXIOUS",
+    "startedAt": "2026-12-26T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "ANXIOUS"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 10,
+    "petIds": [
+     1,
+     2
+    ],
+    "status": "ANALYZED",
+    "grade": null,
+    "startedAt": "2026-12-25T10:00:00",
+    "needsAssignment": true,
+    "petGrades": [],
+    "durationSec": null
+   },
+   {
+    "sessionId": 9,
+    "petIds": [
+     1,
+     2
+    ],
+    "status": "ANALYZED",
+    "grade": null,
+    "startedAt": "2026-12-24T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     },
+     {
+      "petId": 2,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 7,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-23T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 6,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-20T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 5,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-16T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 4,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "STABLE",
+    "startedAt": "2026-12-13T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "STABLE"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 3,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "MILD",
+    "startedAt": "2026-12-09T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 2,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "MILD",
+    "startedAt": "2026-12-06T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   },
+   {
+    "sessionId": 1,
+    "petIds": [
+     1
+    ],
+    "status": "ANALYZED",
+    "grade": "MILD",
+    "startedAt": "2026-12-02T10:00:00",
+    "needsAssignment": false,
+    "petGrades": [
+     {
+      "petId": 1,
+      "grade": "MILD"
+     }
+    ],
+    "durationSec": 1800
+   }
+  ],
+  "page": 0,
+  "totalElements": 12
+ },
+ "/sessions/8": {
+  "sessionId": 8,
+  "status": "ANALYZED",
+  "progress": 1,
+  "mode": "UPLOAD",
+  "modelVersion": "demo",
+  "startedAt": "2026-12-26T10:00:00",
+  "needsAssignment": false,
+  "petIds": [
+   1
+  ],
+  "petGrades": [
+   {
+    "petId": 1,
+    "grade": "ANXIOUS"
+   }
+  ]
+ },
+ "/sessions/8/narrative": {
+  "available": false,
+  "text": null
+ },
+ "/sessions/8/corrections": {
+  "items": [],
+  "durationSec": 1800,
+  "chatAvailable": false
+ },
+ "/sessions/8/evidence": {
+  "videoUrl": "/api/v1/local-storage/sessions/8/video.mp4",
+  "videoExpiresAt": "2027-01-27T11:57:56.60893",
+  "videoDeleted": false,
+  "moments": [
+   {
+    "reasons": [
+     "ONSET",
+     "DOOR",
+     "PACING"
+    ],
+    "startSec": 120,
+    "endSec": 1200,
+    "zone": "현관",
+    "snapshotUrl": "/api/v1/local-storage/sessions/8/evidence/1-120.svg"
+   },
+   {
+    "reasons": [
+     "CALM"
+    ],
+    "startSec": 1200,
+    "endSec": 1500,
+    "zone": "현관",
+    "snapshotUrl": "/api/v1/local-storage/sessions/8/evidence/1-1200.svg"
+   },
+   {
+    "reasons": [
+     "REST"
+    ],
+    "startSec": 1500,
+    "endSec": 1800,
+    "zone": "러그",
+    "snapshotUrl": "/api/v1/local-storage/sessions/8/evidence/1-1500.svg"
+   }
+  ],
+  "zones": [
+   {
+    "name": "현관",
+    "polygon": [
+     [
+      0.02,
+      0.1
+     ],
+     [
+      0.28,
+      0.1
+     ],
+     [
+      0.28,
+      0.75
+     ],
+     [
+      0.02,
+      0.75
+     ]
+    ]
+   },
+   {
+    "name": "러그",
+    "polygon": [
+     [
+      0.45,
+      0.55
+     ],
+     [
+      0.95,
+      0.55
+     ],
+     [
+      0.95,
+      0.95
+     ],
+     [
+      0.45,
+      0.95
+     ]
+    ]
+   }
+  ],
+  "timeline": [
+   {
+    "kind": "MOVE",
+    "startSec": 0,
+    "endSec": 120
+   },
+   {
+    "kind": "PACING",
+    "startSec": 120,
+    "endSec": 1200
+   },
+   {
+    "kind": "REST",
+    "startSec": 1200,
+    "endSec": 1800
+   }
+  ],
+  "unseen": []
+ },
+ "/sessions/9": {
+  "sessionId": 9,
+  "status": "ANALYZED",
+  "progress": 1,
+  "mode": "UPLOAD",
+  "modelVersion": "demo",
+  "startedAt": "2026-12-24T10:00:00",
+  "needsAssignment": false,
+  "petIds": [
+   1,
+   2
+  ],
+  "petGrades": [
+   {
+    "petId": 1,
+    "grade": "STABLE"
+   },
+   {
+    "petId": 2,
+    "grade": "MILD"
+   }
+  ]
+ },
+ "/sessions/9/summary?petId=1": {
+  "sessionId": 9,
+  "petId": 1,
+  "grade": "STABLE",
+  "learning": false,
+  "metrics": {
+   "calmAfterSec": 450,
+   "anxietyOnsetSec": null,
+   "doorZoneRatio": 0.08888888888888889,
+   "pacingScore": 0.5
+  },
+  "anxietyIndex": 2,
+  "suggestion": {
+   "type": "EXTEND"
+  }
+ },
+ "/sessions/9/report?petId=1": {
+  "sessionId": 9,
+  "petId": 1,
+  "grade": "STABLE",
+  "anxietyIndex": 2,
+  "learning": false,
+  "charts": {
+   "metrics": [
+    {
+     "name": "calmDelay",
+     "value": 0.25,
+     "baseline": 0.31269841269841264
+    },
+    {
+     "name": "onsetEarliness",
+     "value": 0,
+     "baseline": 0.5761904761904761
+    },
+    {
+     "name": "doorZoneRatio",
+     "value": 0.08888888888888889,
+     "baseline": 0.20079365079365077
+    },
+    {
+     "name": "pacingScore",
+     "value": 0.5,
+     "baseline": 0.8333333333333334
+    }
+   ],
+   "zoneStay": [
+    {
+     "zone": "현관",
+     "seconds": 160
+    },
+    {
+     "zone": "러그",
+     "seconds": 1350
+    }
+   ],
+   "otherSec": 290,
+   "durationSec": 1800,
+   "visibleSec": 1800
+  },
+  "comparison": {
+   "previousSessionId": 7,
+   "anxietyIndexDelta": 2,
+   "changes": [],
+   "previous": {
+    "sessionId": 7,
+    "startedAt": "2026-12-23T10:00:00",
+    "grade": "STABLE",
+    "anxietyIndex": 0,
+    "durationSec": 1800,
+    "calmAfterSec": 300,
+    "anxietyOnsetSec": null
+   }
+  },
+  "recommendations": [
+   {
+    "type": "EXTEND",
+    "plannedMinutes": 35,
+    "text": "안정 상태가 5회 이어졌어요. 외출 시간을 조금 늘려 볼 수 있어요.",
+    "steps": [
+     "다음 외출은 35분쯤으로 잡아 보세요.",
+     "서성인 시간이 길었어요. 나가기 전에 산책이나 놀이로 움직일 시간을 주세요.",
+     "늘린 뒤에 불안 신호가 커지면 이번 길이(30분)로 돌아가면 돼요.",
+     "카메라를 같은 자리에 두고 찍으면 이번 기록과 비교하기 쉬워요."
+    ]
+   }
+  ],
+  "disclaimer": "기록과 참고 자료이며 전문가 상담을 권고합니다"
+ },
+ "/sessions/9/corrections?petId=1": {
+  "items": [],
+  "durationSec": 1800,
+  "chatAvailable": false
+ },
+ "/sessions/9/narrative?petId=1": {
+  "available": false,
+  "text": null
+ },
+ "/sessions/9/evidence?petId=1": {
+  "videoUrl": "/api/v1/local-storage/sessions/9/video.mp4",
+  "videoExpiresAt": "2027-01-27T11:57:56.737931",
+  "videoDeleted": false,
+  "moments": [
+   {
+    "reasons": [
+     "ACTIVE"
+    ],
+    "startSec": 0,
+    "endSec": 450,
+    "zone": "거실",
+    "snapshotUrl": "/api/v1/local-storage/sessions/9/evidence/1-0.svg"
+   },
+   {
+    "reasons": [
+     "CALM"
+    ],
+    "startSec": 450,
+    "endSec": 1800,
+    "zone": "러그",
+    "snapshotUrl": "/api/v1/local-storage/sessions/9/evidence/1-450.svg"
+   }
+  ],
+  "zones": [
+   {
+    "name": "현관",
+    "polygon": [
+     [
+      0.02,
+      0.1
+     ],
+     [
+      0.28,
+      0.1
+     ],
+     [
+      0.28,
+      0.75
+     ],
+     [
+      0.02,
+      0.75
+     ]
+    ]
+   },
+   {
+    "name": "러그",
+    "polygon": [
+     [
+      0.45,
+      0.55
+     ],
+     [
+      0.95,
+      0.55
+     ],
+     [
+      0.95,
+      0.95
+     ],
+     [
+      0.45,
+      0.95
+     ]
+    ]
+   }
+  ],
+  "timeline": [
+   {
+    "kind": "MOVE",
+    "startSec": 0,
+    "endSec": 450
+   },
+   {
+    "kind": "REST",
+    "startSec": 450,
+    "endSec": 1800
+   }
+  ],
+  "unseen": []
+ },
+ "/sessions/10": {
+  "sessionId": 10,
+  "status": "ANALYZED",
+  "progress": 1,
+  "mode": "UPLOAD",
+  "modelVersion": "demo",
+  "startedAt": "2026-12-25T10:00:00",
+  "needsAssignment": true,
+  "petIds": [
+   1,
+   2
+  ],
+  "petGrades": []
+ },
+ "/sessions/10/tracks": [
+  {
+   "trackId": 1,
+   "petId": null,
+   "visibleSec": 1800,
+   "firstSeenSec": 0,
+   "thumbnailUrl": null
+  },
+  {
+   "trackId": 2,
+   "petId": null,
+   "visibleSec": 1800,
+   "firstSeenSec": 0,
+   "thumbnailUrl": null
+  }
+ ],
+ "/sessions/11": {
+  "sessionId": 11,
+  "status": "FAILED",
+  "progress": 0,
+  "mode": "UPLOAD",
+  "modelVersion": null,
+  "startedAt": "2026-12-27T10:00:00",
+  "needsAssignment": false,
+  "petIds": [
+   1
+  ],
+  "petGrades": []
+ },
+ "/sessions/12": {
+  "sessionId": 12,
+  "status": "ANALYZING",
+  "progress": 0.4,
+  "mode": "UPLOAD",
+  "modelVersion": null,
+  "startedAt": "2026-12-27T10:00:00",
+  "needsAssignment": false,
+  "petIds": [
+   1
+  ],
+  "petGrades": []
+ },
+ "/sessions/9/scenes": {
+  "videoUrl": "/api/v1/local-storage/sessions/9/video.mp4",
+  "videoDeleted": false,
+  "scenes": [
+   {
+    "kind": "MOVE",
+    "reasons": [
+     "ACTIVE"
+    ],
+    "startSec": 0,
+    "endSec": 450,
+    "zone": "거실",
+    "snapshotUrl": "/api/v1/local-storage/sessions/9/evidence/1-0.svg"
+   },
+   {
+    "kind": "REST",
+    "reasons": [
+     "CALM"
+    ],
+    "startSec": 450,
+    "endSec": 1800,
+    "zone": "러그",
+    "snapshotUrl": "/api/v1/local-storage/sessions/9/evidence/1-450.svg"
+   }
+  ]
+ }
+}
