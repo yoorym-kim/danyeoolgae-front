@@ -23,6 +23,9 @@ export function zoneNameError(name: string) {
 /** 서버는 이름에 "현관"이나 "문"이 있으면 문 구역으로 계산한다. */
 export const isDoorZone = (name: string) => name.includes('현관') || name.includes('문')
 
+/** 이름 때문에 따로 계산하는 구역이면 알리는 말. 숨는 곳은 고양이 기록에서만 쓴다(서버의 isHidingZone). */
+export const zoneHint = (name: string) => (isDoorZone(name) ? '문 구역으로 계산돼요' : name.includes('숨') ? '고양이가 숨는 구역으로 계산돼요' : undefined)
+
 export const toSvg = (points: Point[]) => points.map((p) => p.join(',')).join(' ')
 
 /** 이름표를 붙일 자리 */
