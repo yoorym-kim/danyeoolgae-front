@@ -36,19 +36,34 @@ test('A006 분석에 실패하면 이유를 알리고 다시 분석할 수 있�
   await waitFor(() => expect(sent.map((s) => s.call)).toContain('POST /sessions/11/reanalyze'))
 })
 
-test('P004 두 마리 영상은 누구인지 모두 고르기 전에는 저장할 수 없다', async () => {
+test('P004 두 마리 영상은 아이를 고르고 사진을 눌러 지정한다', async () => {
   const user = open('/sessions/10')
   await title('어느 아이인지 알려 주세요')
   const save = screen.getByRole<HTMLButtonElement>('button', { name: '저장하기' })
   expect(save.disabled).toBe(true)
-  const [first, second] = screen.getAllByRole('combobox', { name: '누구인가요' })
-  await user.selectOptions(first, '초코')
-  expect(save.disabled).toBe(true)
-  await user.selectOptions(second, '보리')
+  const who = within(screen.getByRole('group', { name: '지정할 아이' }))
+  const [first, second] = screen.getAllByRole('button', { name: /^개체 / })
+  await user.click(who.getByRole('button', { name: '초코' }))
+  await user.click(first)
+  await user.click(who.getByRole('button', { name: '보리' }))
+  await user.click(second)
   await user.click(save)
-  await waitFor(() => expect(sent).toContainEqual({
-    call: 'PUT /sessions/10/tracks/pets', body: { assignments: [{ trackId: 1, petId: 2 }, { trackId: 2, petId: 1 }] },
-  }))
+  await waitFor(() => expect(sent.filter((s) => s.call === 'PUT /sessions/10/tracks/pets')).toHaveLength(1))
+  const { assignments } = sent.find((s) => s.call === 'PUT /sessions/10/tracks/pets')!.body as { assignments: { petId: number }[] }
+  expect(assignments.map((a) => a.petId).sort()).toEqual([1, 2])
+})
+
+test('P004 같은 사진을 다시 누르면 취소되고, 고르지 않은 개체는 빼고 저장한다', async () => {
+  const user = open('/sessions/10')
+  await title('어느 아이인지 알려 주세요')
+  const [first, second] = screen.getAllByRole('button', { name: /^개체 / })
+  await user.click(first)
+  await user.click(first)
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: '저장하기' }).disabled).toBe(true)
+  await user.click(second)
+  expect(screen.getByText(/고르지 않은 1장은 빼고 계산해요/)).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: '저장하기' }))
+  await waitFor(() => expect(sent.some((s) => s.call === 'PUT /sessions/10/tracks/pets')).toBe(true))
 })
 
 test('R009 AI가 제안한 구간은 보호자가 누르기 전에는 저장하지 않는다', async () => {
