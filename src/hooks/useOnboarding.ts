@@ -27,7 +27,7 @@ export function useOnboarding() {
         const values = petValues(d.form)
         let { petId } = d
         if (petId === undefined) {
-          petId = (await createPet(toCreate(values))).petId
+          petId = (await createPet(toCreate(values, d.form.species))).petId
           onSaved(d.key, petId)
         } else await updatePet(petId, values)
         photosSaved = (await savePhoto(petId, d.photo)) && photosSaved

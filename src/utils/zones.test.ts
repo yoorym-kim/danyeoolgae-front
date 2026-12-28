@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addFound, isDoorZone, toDraft, toInput, toNormalized, zoneNameError } from './zones'
+import { addFound, isDoorZone, zoneHint, toDraft, toInput, toNormalized, zoneNameError } from './zones'
 
 describe('Z002 구역 직접 지정', () => {
   it('Z002 화면 크기가 달라도 같은 위치는 같은 좌표가 된다', () => {
@@ -21,6 +21,7 @@ describe('Z002 구역 직접 지정', () => {
     expect(isDoorZone('현관 앞')).toBe(true)
     expect(isDoorZone('방문')).toBe(true)
     expect(isDoorZone('소파')).toBe(false)
+    expect(['현관 앞', '숨는 곳', '소파'].map(zoneHint)).toEqual(['문 구역으로 계산돼요', '고양이가 숨는 구역으로 계산돼요', undefined])
   })
 
   it('Z002 저장된 구역을 그대로 다시 보낼 수 있다', () => {

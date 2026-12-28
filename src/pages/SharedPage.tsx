@@ -27,7 +27,7 @@ function Shared({ token }: { token: string }) {
         {data.outing ? data.period.from : `${data.period.from} ~ ${data.period.to}`}
       </p>
       {data.summary && <Section title="요약"><SummaryText text={data.summary} /></Section>}
-      {data.outing ? <SharedOuting outing={data.outing} /> : <TrendCharts rows={fill(weekKeys(data.period.from, data.period.to), data.trend)} period="그 주의 월요일" />}
+      {data.outing ? <SharedOuting outing={data.outing} cat={data.pet.species === 'CAT'} /> : <TrendCharts rows={fill(weekKeys(data.period.from, data.period.to), data.trend)} period="그 주의 월요일" />}
       {!!data.clips.length && (
         <ClipGrid hint="보호자가 고른 외출의 한 장면이에요. 시각은 그 외출 영상의 구간이에요.">
           {data.clips.map((c) => <ClipCard key={c.startedAt} clip={c} />)}

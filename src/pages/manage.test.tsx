@@ -100,3 +100,17 @@ test('F002 소유자는 초대 링크를 만들 수 있다', async () => {
   await user.click(await screen.findByRole('button', { name: '초대 링크 만들기' }))
   expect(await screen.findByDisplayValue('https://example.com/invite/t')).toBeTruthy()
 })
+
+test('P001 고양이를 고르면 시험 기능이라고 알리고 고양이로 등록한다', async () => {
+  const user = open('/pets')
+  await title('반려동물 프로필')
+  await user.click(await screen.findByRole('button', { name: /등록/ }))
+  expect(screen.queryByText('고양이 분석은 시험 기능이에요.')).toBeNull()
+  await user.click(screen.getByRole('radio', { name: '고양이' }))
+  expect(screen.getByText('고양이 분석은 시험 기능이에요.')).toBeTruthy()
+  await user.type(screen.getByLabelText(/^이름/), '나비')
+  await user.click(screen.getByRole('radio', { name: '여자아이' }))
+  await user.selectOptions(screen.getByLabelText('품종'), '코리안 숏헤어')
+  await user.click(screen.getByRole('button', { name: '등록하기' }))
+  await waitFor(() => expect(sent.find((s) => s.call === 'POST /pets')?.body).toMatchObject({ name: '나비', species: 'CAT', breed: '코리안 숏헤어' }))
+})

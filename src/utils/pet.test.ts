@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { birthInput, breedLook, familyGreeting, insightRows, isWeightInput, petErrors, petIntro, petLook, petName, petRows, petValues, toCreate, toPetForm, trimWeight } from './pet'
+import { birthInput, breedLabel, breedLook, breedsOf, familyGreeting, insightRows, isWeightInput, petErrors, petIntro, petLook, petName, petRows, petValues, toCreate, toPetForm, trimWeight } from './pet'
 
 const pets = [{ petId: 1, name: '보리' }]
 
@@ -19,12 +19,12 @@ describe('N008 E001 반려동물 이름 찾기', () => {
 })
 
 describe('P001 P003 등록과 수정이 함께 쓰는 입력', () => {
-  const empty = { name: '', breed: '', birthDate: '', weightKg: '', neutered: null, sex: '' as const }
+  const empty = { species: 'DOG' as const, name: '', breed: '', birthDate: '', weightKg: '', neutered: null, sex: '' as const }
 
   it('저장된 값이 없으면 빈 칸으로, 있으면 그 값으로 폼을 채운다', () => {
     expect(toPetForm({ name: '보리' })).toEqual({ ...empty, name: '보리' })
     expect(toPetForm({ name: '보리', breed: '말티즈', birthDate: '2024-03-01', weightKg: 3.5, neutered: false, sex: 'MALE' })).toEqual({
-      name: '보리', breed: '말티즈', birthDate: '2024-03-01', weightKg: '3.5', neutered: false, sex: 'MALE',
+      species: 'DOG', name: '보리', breed: '말티즈', birthDate: '2024-03-01', weightKg: '3.5', neutered: false, sex: 'MALE',
     })
   })
   it('이름은 1~20자, 몸무게는 0.1~100kg', () => {
@@ -42,7 +42,16 @@ describe('P001 P003 등록과 수정이 함께 쓰는 입력', () => {
     expect(petErrors({ ...empty, name: '보리♥' }, '보리♥').name).toBe('')
   })
   it('등록할 때 비운 값은 보내지 않는다', () => {
-    expect(toCreate(petValues({ ...empty, name: '보리', sex: 'MALE' }))).toEqual({ name: '보리', species: 'DOG', neutered: false, sex: 'MALE' })
+    expect(toCreate(petValues({ ...empty, name: '보리', sex: 'MALE' }), 'DOG')).toEqual({ name: '보리', species: 'DOG', neutered: false, sex: 'MALE' })
+  })
+  it('고양이는 종과 품종 목록, 이름표가 다르고, 고칠 때는 종을 보내지 않는다', () => {
+    const cat = toPetForm({ species: 'CAT', name: '나비' })
+    expect(cat.species).toBe('CAT')
+    expect(toCreate(petValues(cat), cat.species).species).toBe('CAT')
+    expect(petValues(cat)).not.toHaveProperty('species')
+    expect([breedLabel('CAT'), breedLabel('DOG')]).toEqual(['품종', '견종'])
+    expect(breedsOf('CAT').filter((b) => breedsOf('DOG').includes(b))).toEqual([])
+    expect(petRows({ species: 'CAT', breed: '샴' }).slice(0, 2)).toEqual([{ label: '종류', value: '고양이' }, { label: '품종', value: '샴' }])
   })
   it('처음 등록을 마친 가족에 맞춰 인사한다', () => {
     expect(familyGreeting([])).toBe('')
@@ -59,8 +68,8 @@ describe('P001 P003 등록과 수정이 함께 쓰는 입력', () => {
     expect(petValues({ ...empty, name: ' 보리 ', breed: '  ' })).toEqual({ name: '보리', breed: null, birthDate: null, weightKg: null, neutered: null, sex: null })
   })
   it('상세에서 없는 값은 입력 안 함으로 보여 준다', () => {
-    expect(petRows({ name: '보리' }).map((r) => r.value)).toEqual(['입력 안 함', '입력 안 함', '입력 안 함', '입력 안 함', '입력 안 함'])
-    expect(petRows({ breed: '말티즈', birthDate: '2024-03-01', weightKg: 3.5, neutered: false, sex: 'FEMALE' }).map((r) => r.value)).toEqual(['말티즈', '여자아이', '2024-03-01', '3.5kg', '안 했어요'])
+    expect(petRows({ name: '보리' }).map((r) => r.value)).toEqual(['강아지', '입력 안 함', '입력 안 함', '입력 안 함', '입력 안 함', '입력 안 함'])
+    expect(petRows({ breed: '말티즈', birthDate: '2024-03-01', weightKg: 3.5, neutered: false, sex: 'FEMALE' }).map((r) => r.value)).toEqual(['강아지', '말티즈', '여자아이', '2024-03-01', '3.5kg', '안 했어요'])
   })
 })
 

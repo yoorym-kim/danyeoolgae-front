@@ -9,7 +9,12 @@ export const petOf = <T extends Partial<PetProfile>>(pets: T[] | undefined, petI
 /** 모르는 petId면 이름을 비운다. */
 export const petName = (pets: Partial<PetProfile>[] | undefined, petId: number | null | undefined) => petOf(pets, petId)?.name
 
+export type Species = 'DOG' | 'CAT'
+
+export const SPECIES = [{ value: 'DOG', label: '강아지' }, { value: 'CAT', label: '고양이' }] as const
+
 export interface PetFormValues {
+  species: Species
   name: string
   breed: string
   birthDate: string
@@ -20,11 +25,12 @@ export interface PetFormValues {
   sex: '' | 'MALE' | 'FEMALE'
 }
 
-export const EMPTY_PET: PetFormValues = { name: '', breed: '', birthDate: '', weightKg: '', neutered: false, sex: '' }
+export const EMPTY_PET: PetFormValues = { species: 'DOG', name: '', breed: '', birthDate: '', weightKg: '', neutered: false, sex: '' }
 
 export const SEXES = [{ value: 'MALE', label: '남자아이' }, { value: 'FEMALE', label: '여자아이' }] as const
 
-export const toPetForm = ({ name, breed, birthDate, weightKg, neutered, sex }: Partial<PetProfile>): PetFormValues => ({
+export const toPetForm = ({ species, name, breed, birthDate, weightKg, neutered, sex }: Partial<PetProfile>): PetFormValues => ({
+  species: species === 'CAT' ? 'CAT' : 'DOG',
   name: name ?? '',
   breed: breed ?? '',
   birthDate: birthDate ?? '',
@@ -60,13 +66,13 @@ export function petErrors({ name, breed, birthDate, weightKg, sex }: PetFormValu
   return {
     name: !name.trim() || name.length > 20 ? '이름을 1~20자로 입력해 주세요' : name !== savedName && !NAME_PATTERN.test(name) ? '이름은 한글, 영문, 숫자로만 지어 주세요' : '',
     sex: sex ? '' : '성별을 골라 주세요',
-    breed: breed.trim().length <= 50 ? '' : '견종은 50자까지 입력해 주세요',
+    breed: breed.trim().length <= 50 ? '' : '품종은 50자까지 입력해 주세요',
     birthDate: !birthDate || validBirthDate(birthDate, today) ? '' : '생일을 2021-03-05처럼 숫자 8자리로 입력해 주세요',
     weightKg: weight === undefined || (weight >= 0.1 && weight <= 100) ? '' : '몸무게는 0.1~100kg 사이로 입력해 주세요',
   }
 }
 
-/** 저장할 값. 비운 선택 값은 null이다. */
+/** 저장할 값. 비운 선택 값은 null이다. 종은 등록할 때만 정하므로 넣지 않는다. */
 export const petValues = ({ name, breed, birthDate, weightKg, neutered, sex }: PetFormValues) => ({
   name: name.trim(),
   breed: breed.trim() || null,
@@ -77,9 +83,9 @@ export const petValues = ({ name, breed, birthDate, weightKg, neutered, sex }: P
 })
 
 /** 등록 API는 비운 값을 보내지 않는다. */
-export const toCreate = ({ name, breed, birthDate, weightKg, neutered, sex }: ReturnType<typeof petValues>): CreatePetRequest => ({
+export const toCreate = ({ name, breed, birthDate, weightKg, neutered, sex }: ReturnType<typeof petValues>, species: Species): CreatePetRequest => ({
   name,
-  species: 'DOG',
+  species,
   breed: breed ?? undefined,
   birthDate: birthDate ?? undefined,
   weightKg: weightKg ?? undefined,
@@ -87,10 +93,11 @@ export const toCreate = ({ name, breed, birthDate, weightKg, neutered, sex }: Re
   sex: sex ?? undefined,
 })
 
-export function petRows({ breed, birthDate, weightKg, neutered, sex }: Partial<PetProfile>) {
+export function petRows({ species, breed, birthDate, weightKg, neutered, sex }: Partial<PetProfile>) {
   const none = '입력 안 함'
   return [
-    { label: '견종', value: breed || none },
+    { label: '종류', value: species === 'CAT' ? '고양이' : '강아지' },
+    { label: breedLabel(species), value: breed || none },
     { label: '성별', value: SEXES.find((s) => s.value === sex)?.label ?? none },
     { label: '생일', value: birthDate || none },
     { label: '몸무게', value: weightKg == null ? none : `${weightKg}kg` },
@@ -137,6 +144,13 @@ export function familyGreeting(pets: { name: string; species?: string }[]) {
 
 /** 견종을 고르기 쉽게 보여 주는 목록. 다른 견종도 직접 적을 수 있다. */
 export const BREEDS = ['말티즈', '푸들', '포메라니안', '비숑 프리제', '시츄', '치와와', '요크셔테리어', '닥스훈트', '웰시코기', '시바견', '진돗개', '비글', '리트리버', '보더콜리', '말티푸', '믹스견']
+
+export const CAT_BREEDS = ['코리안 숏헤어', '페르시안', '러시안 블루', '브리티시 숏헤어', '스코티시 폴드', '먼치킨', '랙돌', '샴', '뱅갈', '터키시 앙고라', '노르웨이 숲', '메인쿤', '아비시니안', '믹스묘']
+
+export const breedsOf = (species: Species) => (species === 'CAT' ? CAT_BREEDS : BREEDS)
+
+/** 견종은 개에게만 쓰는 말이다. */
+export const breedLabel = (species: string | undefined) => (species === 'CAT' ? '품종' : '견종')
 
 export type BreedLook = 'beagle' | 'golden' | 'husky' | 'maltese' | 'mix' | 'pom' | 'poodle' | 'shiba' | 'yorkie'
 

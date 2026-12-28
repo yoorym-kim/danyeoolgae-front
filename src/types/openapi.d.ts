@@ -1661,7 +1661,8 @@ export interface components {
         };
         CreatePetRequest: {
             name: string;
-            species: string;
+            /** @enum {string} */
+            species: "DOG" | "CAT";
             breed?: string;
             /** Format: date */
             birthDate?: string;
@@ -2082,7 +2083,7 @@ export interface components {
         SharedPet: {
             name: string;
             /** @enum {string} */
-            species: "DOG";
+            species: "DOG" | "CAT";
         };
         SharedView: {
             pet: components["schemas"]["SharedPet"];

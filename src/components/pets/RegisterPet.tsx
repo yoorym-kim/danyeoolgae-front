@@ -19,7 +19,7 @@ export default function RegisterPet({ onDone, onCancel }: Props) {
       isPending={isPending}
       error={error?.message}
       onCancel={onCancel}
-      onSubmit={(values, photo) => mutate({ values: toCreate(values), photo }, { onSuccess: ({ pet, photoSaved }) => onDone(pet, photoSaved) })}
+      onSubmit={(values, photo, species) => mutate({ values: toCreate(values, species), photo }, { onSuccess: ({ pet, photoSaved }) => onDone(pet, photoSaved) })}
     />
   )
 }

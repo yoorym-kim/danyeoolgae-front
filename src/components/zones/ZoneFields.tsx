@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import type { Point, ZoneDraft } from '../../types/zone'
-import { addFound, isDoorZone, MAX_NAME, MAX_POINTS, MIN_POINTS, zoneNameError } from '../../utils/zones'
+import { addFound, MAX_NAME, MAX_POINTS, MIN_POINTS, zoneHint, zoneNameError } from '../../utils/zones'
 import Icon from '../common/Icon'
 import TextField from '../common/TextField'
 import FindZones from './FindZones'
@@ -22,8 +22,6 @@ interface Props {
   /** 목록 아래 */
   children?: ReactNode
 }
-
-const doorHint = '문 구역으로 계산돼요'
 
 /** 배경 위에 구역을 그리고 이름을 붙인다. 점을 다 찍어 닫은 다음 이름을 정한다. 다른 폼 안에서도 쓰도록 form을 쓰지 않는다. */
 export default function ZoneFields({ sceneId, background, onBroken, zones, onChange, onDrawingChange, wide = false, top, children }: Props) {
@@ -109,7 +107,7 @@ export default function ZoneFields({ sceneId, background, onBroken, zones, onCha
                 e.preventDefault()
                 if (!e.nativeEvent.isComposing) apply()
               }}
-              hint={isDoorZone(name) ? doorHint : '이름에 "현관"이나 "문"이 있으면 문 구역으로 계산돼요.'}
+              hint={zoneHint(name) ?? '이름에 "현관"이나 "문"이 있으면 문 구역, 고양이가 숨는 자리에 "숨는 곳"이라고 쓰면 숨는 구역으로 계산돼요.'}
             />
             <div className="flex gap-4">
               <button type="button" onClick={stop} className="btn-line flex-1">취소</button>
@@ -144,7 +142,7 @@ export default function ZoneFields({ sceneId, background, onBroken, zones, onCha
               <li key={z.key} className="card flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pr-3 pl-5">
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold break-all">{i + 1}. {z.name}</span>
-                  {isDoorZone(z.name) && <span className="block text-xs text-muted">{doorHint}</span>}
+                  {zoneHint(z.name) && <span className="block text-xs text-muted">{zoneHint(z.name)}</span>}
                 </span>
                 <span className="flex gap-2">
                   <button type="button" onClick={() => edit(z)} disabled={z.key === editing} aria-label={`${z.name} 수정`} className="btn-small">수정</button>

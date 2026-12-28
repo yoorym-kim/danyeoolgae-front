@@ -39,7 +39,7 @@ function RuleForm({ petId, rule, onClose }: { petId: number; rule: TrainingRule;
 }
 
 /** 최근 기록으로 정한 다음 외출 시간과, 그 시간을 정하는 규칙 */
-export default function OutingPlan({ petId }: { petId: number }) {
+export default function OutingPlan({ petId, cat }: { petId: number; cat: boolean }) {
   const { data, error } = useSuggestion(petId)
   const rule = useTrainingRule(petId)
   const [editing, setEditing] = useState(false)
@@ -47,7 +47,7 @@ export default function OutingPlan({ petId }: { petId: number }) {
 
   return (
     <div className="space-y-3">
-      {data && <NextOuting items={[{ type: data.type, plannedMinutes: data.plannedMinutes, text: data.reason, steps: data.steps }]} storageKey={`pet-${petId}`} />}
+      {data && <NextOuting items={[{ type: data.type, plannedMinutes: data.plannedMinutes, text: data.reason, steps: data.steps }]} storageKey={`pet-${petId}`} cat={cat} />}
       {error && (
         <section className="card space-y-2 p-5">
           <h2 className="heading">다음 외출 제안</h2>
