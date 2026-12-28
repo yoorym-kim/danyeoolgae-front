@@ -1,18 +1,9 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
-/* 화면 제목·큰 숫자·로고에 쓰는 둥근 글꼴(나눔스퀘어라운드 ExtraBold, OFL 1.1). 본문은 Pretendard를 쓴다. */
-@font-face {
-  font-family: "NanumSquareRound";
-  src: url("./assets/fonts/NanumSquareRound-ExtraBold.woff2") format("woff2");
-  font-weight: 400 900;
-  font-display: swap;
-}
-
 /* 색은 여기에서만 정한다. 화면에서는 bg-lilac, text-muted처럼 이름으로 쓴다. */
 @theme {
   --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-display: "NanumSquareRound", "Pretendard Variable", "Malgun Gothic", sans-serif;
 
   --color-paper: #f6f0fc;
   --color-ink: #1e1b22;
@@ -111,6 +102,12 @@
   [type="checkbox"]:checked {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
   }
+}
+
+/* 화면 제목·이름·큰 숫자. 본문과 같은 Pretendard를 굵게 쓴다 */
+@utility font-display {
+  font-family: var(--font-sans);
+  font-weight: 800;
 }
 
 /* 뒤가 흐리게 비치는 판. 흐림은 스크롤을 느리게 하므로 화면에 하나뿐인 메뉴에만 쓴다. */
