@@ -36,6 +36,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
   const { grade, anxietyIndex, learning, charts, recommendations, disclaimer, comparison } = report
   const unknown = grade === 'UNKNOWN' || anxietyIndex === null
   const pet = petOf(useAllPets().data, report.petId)
+  const cat = pet?.species === 'CAT'
   const habit = isHabit(charts.metrics)
   const visible = visibleText(charts)
   const evidence = useEvidence(report.sessionId, true, petId).data
@@ -44,7 +45,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
   return (
     <div className="flex flex-col gap-4 pb-16 print:pb-0 lg:grid lg:grid-cols-2 lg:gap-6 print:grid print:grid-cols-2 print:gap-3">
-      {pet?.species === 'CAT' && <div className="lg:col-span-2 print:col-span-2"><CatNotice /></div>}
+      {cat && <div className="lg:col-span-2 print:col-span-2"><CatNotice /></div>}
       {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice habit={habit} /></div>}
       <section className="card flex flex-col items-center gap-4 px-4 pt-4 pb-6 text-center lg:col-span-2 print:col-span-2 lg:flex-row lg:gap-10 lg:px-10 lg:py-6 lg:text-left print:flex-row print:gap-8 print:text-left">
         <div className="flex items-end justify-center">
@@ -131,7 +132,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
         <PreviousComparison report={report} summary={summary} />
       </Section>
 
-      <div className="lg:col-span-2 print:col-span-2"><NextOuting items={recommendations} storageKey={`session-${report.sessionId}-${report.petId}`} /></div>
+      <div className="lg:col-span-2 print:col-span-2"><NextOuting items={recommendations} storageKey={`session-${report.sessionId}-${report.petId}`} cat={cat} /></div>
 
       {evidence && !evidence.videoDeleted && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-1 lg:col-span-2 print:col-span-2 print:hidden">

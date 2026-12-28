@@ -60,7 +60,7 @@ function Pet({ petId }: { petId: number }) {
         </div>
       </section>
       <section className="card p-5"><PetInsight petId={petId} /></section>
-      <OutingPlan petId={petId} />
+      <OutingPlan petId={petId} cat={data.species === 'CAT'} />
       {photoFailed && <p role="alert" className="text-sm text-danger">정보는 저장했지만 사진은 바꾸지 못했어요. 다시 시도해 주세요.</p>}
       <div className="flex gap-5">
         <button type="button" onClick={() => setEditing(true)} className="btn-soft flex-1">프로필 수정</button>

@@ -10,13 +10,13 @@ import ScoreGauge from '../report/ScoreGauge'
 import ZoneStayDonut from '../report/ZoneStayDonut'
 
 /** 링크로 여는 외출 하나의 리포트. 영상과 캡처는 없다. */
-export default function SharedOuting({ outing }: { outing: NonNullable<SharedView['outing']> }) {
+export default function SharedOuting({ outing, cat }: { outing: NonNullable<SharedView['outing']>; cat: boolean }) {
   const { grade, anxietyIndex, learning, charts, anxietyIndexDelta, recommendations } = outing
   const timing = timingTexts(outing, grade)
   const habit = isHabit(charts.metrics)
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-6 print:grid print:grid-cols-2 print:gap-3">
-      {habit && <div className="lg:col-span-2 print:col-span-2"><CatNotice /></div>}
+      {cat && <div className="lg:col-span-2 print:col-span-2"><CatNotice /></div>}
       {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice habit={habit} /></div>}
       <Section title="불안지수" className="items-center text-center">
         {anxietyIndex === null ? <p className="font-display text-3xl">{learning && habit ? '점수 준비 중' : '판단 불가'}</p> : <ScoreGauge value={anxietyIndex}><GradeBadge grade={grade} /></ScoreGauge>}
@@ -44,7 +44,7 @@ export default function SharedOuting({ outing }: { outing: NonNullable<SharedVie
           <ZoneStayDonut zones={charts.zoneStay} otherSec={charts.otherSec} indexOf={(zone) => charts.zoneStay.findIndex((z) => z.zone === zone)} />
         </Section>
       )}
-      <div className="lg:col-span-2 print:col-span-2"><NextOuting items={recommendations} storageKey={`shared-${outing.startedAt}`} /></div>
+      <div className="lg:col-span-2 print:col-span-2"><NextOuting items={recommendations} storageKey={`shared-${outing.startedAt}`} cat={cat} /></div>
     </div>
   )
 }
