@@ -61,7 +61,7 @@ test('P004 같은 사진을 다시 누르면 취소되고, 고르지 않은 개�
   await user.click(first)
   expect(screen.getByRole<HTMLButtonElement>('button', { name: '저장하기' }).disabled).toBe(true)
   await user.click(second)
-  expect(screen.getByText(/고르지 않은 1장은 빼고 계산해요/)).toBeTruthy()
+  expect(screen.getByText(/나누지 않은 1장은 빼고 계산해요/)).toBeTruthy()
   await user.click(screen.getByRole('button', { name: '저장하기' }))
   await waitFor(() => expect(sent.some((s) => s.call === 'PUT /sessions/10/tracks/pets')).toBe(true))
 })

@@ -1,10 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { assignTracks, getTracks } from '../lib/api/tracks'
+import { assignTracks, getTrackEvents, getTracks } from '../lib/api/tracks'
+import { loadCoats } from '../lib/coats'
 import type { SessionPage } from '../types/report'
-import type { TrackPet } from '../types/track'
+import type { Track, TrackPet } from '../types/track'
 
 export const useTracks = (sessionId: number) =>
   useQuery({ queryKey: ['tracks', sessionId], queryFn: () => getTracks(sessionId), gcTime: 0 })
+
+/** 나머지 개체를 자동으로 나누는 데 쓰는 털색과 보인 시간. 받지 못하면 있는 것만으로 나눈다. */
+export const useTrackHints = (sessionId: number, tracks: Track[]) =>
+  useQuery({
+    queryKey: ['trackHints', sessionId],
+    queryFn: async () => {
+      const [coats, events] = await Promise.all([loadCoats(tracks), getTrackEvents(sessionId).catch(() => [])])
+      return { coats, events }
+    },
+    gcTime: 0,
+    staleTime: Infinity,
+  })
 
 // 지정하면 아이별 점수가 새로 계산되므로 점수를 담은 조회를 모두 다시 받는다.
 const AFFECTED = ['session', 'sessions', 'report', 'summary', 'evidence', 'sessionScenes', 'progress', 'notifications', 'periodReport', 'periodClips', 'periodReports', 'suggestion']
