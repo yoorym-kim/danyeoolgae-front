@@ -100,7 +100,8 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS,
 ```bash
 npm install
 npm run dev
-npm test      # 단위 테스트
+npm test          # 함수와 화면 테스트
+npm run coverage  # 테스트 커버리지
 ```
 
 개발 서버는 `/api` 요청을 `localhost:8080`(백엔드)으로 전달합니다. 처음부터 따라 하는 방법은 [이슈 13](https://github.com/yoorym-kim/danyeoolgae-front/issues/13)에 있습니다.
