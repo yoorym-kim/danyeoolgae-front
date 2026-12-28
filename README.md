@@ -64,7 +64,7 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Zustand, Tailwind CSS,
 - 연한 라일락 배경에 반투명한 상자와 직접 만든 3D 캐릭터를 씁니다. 사진이 없는 반려동물은 견종에 맞는 캐릭터로 보여 줍니다.
 - 그래프는 라이브러리 없이 만들었고 데이터마다 모양이 다릅니다: 불안지수 눈금, 행동별 시간 줄, 평소와 겹쳐 보는 방사형, 머문 곳 원 그래프, 추세 선.
 - 등급은 색과 함께 기호·글자로 구분하고, 기기에서 움직임 줄이기를 켜면 캐릭터가 멈춥니다.
-- 비교한 안과 정한 이유는 [이슈 34](https://github.com/yoorym-kim/danyeoolgae-front/issues/34)에 있습니다. 글꼴은 Pretendard와 나눔스퀘어라운드(OFL 1.1)입니다.
+- 비교한 안과 정한 이유는 [이슈 34](https://github.com/yoorym-kim/danyeoolgae-front/issues/34)에 있습니다. 글꼴은 Pretendard(OFL 1.1)입니다.
 
 ## 보안
 
