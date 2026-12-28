@@ -1,22 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { initialChoices, reportPet, sessionPath, toAssignments } from './tracks'
+import { initialChoices, reportPet, sessionPath, splitTracks, toAssignments } from './tracks'
 
 const track = (trackId: number, petId: number | null = null) => ({ trackId, petId, visibleSec: 10, firstSeenSec: 0, thumbnailUrl: null })
 
 describe('P004 개체 지정', () => {
-  it('처음에는 아무것도 고르지 않은 상태다', () => {
-    expect(initialChoices([track(1), track(2)])).toEqual({ 1: '', 2: '' })
+  it('처음에는 아무것도 고르지 않았고, 다시 지정할 때는 저장된 지정을 보여 준다', () => {
+    expect(initialChoices([track(1), track(2)])).toEqual({})
+    expect(initialChoices([track(1, 7), track(2)])).toEqual({ 1: 7 })
   })
-  it('다시 지정할 때는 저장된 지정을 보여 주고, 빠진 개체는 무시로 둔다', () => {
-    expect(initialChoices([track(1, 7), track(2)])).toEqual({ 1: '7', 2: 'ignore' })
+  it('고르지 않은 개체는 petId null로 보내 계산에서 뺀다', () => {
+    expect(toAssignments([track(1), track(2)], { 1: 7 })).toEqual([{ trackId: 1, petId: 7 }, { trackId: 2, petId: null }])
   })
-  it('모두 골라야 저장할 수 있고 무시는 petId null로 보낸다', () => {
-    const tracks = [track(1), track(2)]
-    expect(toAssignments(tracks, { 1: '7', 2: '' })).toEqual({ error: '모든 개체를 골라 주세요' })
-    expect(toAssignments(tracks, { 1: '7', 2: 'ignore' })).toEqual({ assignments: [{ trackId: 1, petId: 7 }, { trackId: 2, petId: null }] })
+  it('개체가 적으면 모두 보여 주고 오래 보인 순서로 세운다', () => {
+    const { main, brief } = splitTracks([{ ...track(1), visibleSec: 5 }, { ...track(2), visibleSec: 50 }])
+    expect(main.map((t) => t.trackId)).toEqual([2, 1])
+    expect(brief).toEqual([])
   })
-  it('적어도 한 개체는 아이로 지정해야 한다', () => {
-    expect(toAssignments([track(1)], { 1: 'ignore' })).toEqual({ error: '적어도 한 개체는 아이로 지정해 주세요' })
+  it('개체가 80개면 오래 보인 12개까지만 먼저 보여 주고 이미 지정한 것은 접지 않는다', () => {
+    const many = Array.from({ length: 80 }, (_, i) => ({ ...track(i + 1, i === 79 ? 7 : null), visibleSec: i < 8 ? 200 : 3 }))
+    const { main, brief } = splitTracks(many)
+    expect(main.slice(0, 8).map((t) => t.trackId)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(main.map((t) => t.trackId)).toContain(80)
+    expect(main.length).toBeLessThanOrEqual(13)
+    expect(main.length + brief.length).toBe(80)
   })
 })
 
