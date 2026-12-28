@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { initialChoices, reportPet, sessionPath, splitTracks, toAssignments } from './tracks'
+import { COAT_SIZE, coatGap, coatOf } from './coat'
+import { fillRest, initialChoices, reportPet, sessionPath, splitTracks, toAssignments } from './tracks'
 
 const track = (trackId: number, petId: number | null = null) => ({ trackId, petId, visibleSec: 10, firstSeenSec: 0, thumbnailUrl: null })
 
@@ -23,6 +24,36 @@ describe('P004 개체 지정', () => {
     expect(main.map((t) => t.trackId)).toContain(80)
     expect(main.length).toBeLessThanOrEqual(13)
     expect(main.length + brief.length).toBe(80)
+  })
+})
+
+describe('P004 나머지 개체 자동 지정', () => {
+  const plain = (r: number, g: number, b: number) => coatOf(Array.from({ length: COAT_SIZE ** 2 }, () => [r, g, b, 255]).flat())
+  const [white, brown, cream] = [plain(235, 230, 220), plain(110, 70, 45), plain(228, 222, 210)]
+  const seen = (trackId: number, startSec: number, endSec: number) => ({ trackId, type: 'STATE', startSec, endSec })
+  const apart = [1, 2, 3, 4].map((id) => seen(id, id * 100, id * 100 + 10))
+
+  it('비슷한 색일수록 차이가 작다', () => {
+    expect(coatGap(white, white)).toBeCloseTo(0)
+    expect(coatGap(white, cream)).toBeLessThan(coatGap(white, brown))
+  })
+  it('아이마다 한 장씩 고르면 털색으로 나머지를 나눈다', () => {
+    const tracks = [track(1), track(2), track(3), track(4)]
+    expect(fillRest(tracks, { 1: 7, 2: 8 }, [7, 8], { 1: white, 2: brown, 3: cream, 4: brown }, apart)).toEqual({ 3: 7, 4: 8 })
+  })
+  it('아직 고르지 않은 아이가 있으면 나누지 않고, 보호자가 뺀 개체는 다시 넣지 않는다', () => {
+    const coats = { 1: white, 2: brown, 3: cream }
+    expect(fillRest([track(1), track(3)], { 1: 7 }, [7, 8], coats, apart)).toEqual({})
+    expect(fillRest([track(1), track(2), track(3)], { 1: 7, 2: 8, 3: null }, [7, 8], coats, apart)).toEqual({})
+  })
+  it('털색이 같아 모르면 넣지 않되, 함께 보였으면 다른 아이로 본다', () => {
+    const coats = { 1: white, 2: white, 3: white }
+    const tracks = [track(1), track(2), track(3)]
+    expect(fillRest(tracks, { 1: 7, 2: 8 }, [7, 8], coats, apart)).toEqual({})
+    expect(fillRest(tracks, { 1: 7, 2: 8 }, [7, 8], coats, [seen(1, 0, 10), seen(2, 50, 60), seen(3, 0, 10)])).toEqual({ 3: 8 })
+  })
+  it('털색은 이 아이인데 이 아이와 함께 보였으면 넣지 않는다', () => {
+    expect(fillRest([track(1), track(2), track(3)], { 1: 7, 2: 8 }, [7, 8], { 1: white, 2: brown, 3: cream }, [seen(1, 0, 10), seen(3, 0, 10)])).toEqual({})
   })
 })
 
