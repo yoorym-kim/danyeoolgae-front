@@ -19,7 +19,7 @@ import { EMPTY_PET, familyGreeting, petIntro, petValues, toPetForm } from '../ut
 /** 화면마다 방문 기록을 남겨 뒤로 가기가 앞 단계로 간다. */
 type Step = { step: 'pet'; edit?: string } | { step: 'list' | 'name' | 'done' }
 
-const face = (d: PetDraft): PetFace => ({ name: d.form.name, breed: d.form.breed, photoUrl: d.photoUrl })
+const face = (d: PetDraft): PetFace => ({ name: d.form.name, species: d.form.species, breed: d.form.breed, photoUrl: d.photoUrl })
 const fromServer = (p: PetProfile): PetDraft => ({ key: String(p.petId), form: toPetForm(p), photo: undefined, photoUrl: p.photoUrl, petId: p.petId })
 
 function DraftCard({ draft, onEdit, onRemove }: { draft: PetDraft; onEdit: () => void; onRemove: () => void }) {
@@ -28,7 +28,7 @@ function DraftCard({ draft, onEdit, onRemove }: { draft: PetDraft; onEdit: () =>
       <PetAvatar pet={face(draft)} className="aspect-square w-full" />
       <div className="space-y-1 px-3 py-4">
         <h2 className="text-lg font-bold break-all">{draft.form.name}</h2>
-        <p className="text-sm text-muted">{petIntro(petValues(draft.form)) || '강아지'}</p>
+        <p className="text-sm text-muted">{petIntro(petValues(draft.form)) || (draft.form.species === 'CAT' ? '고양이' : '강아지')}</p>
       </div>
       <div className="flex gap-3 px-3 pb-4">
         <button type="button" onClick={onEdit} className="btn-small flex-1 px-2 whitespace-nowrap"><Icon name="edit" className="mr-1.5 hidden size-5 sm:block" />수정<span className="sr-only">: {draft.form.name}</span></button>
@@ -94,15 +94,16 @@ function Welcome({ nickname, saved, onboarded }: { nickname: string; saved: PetP
           key={edit ?? drafts.length}
           initial={editing?.form ?? EMPTY_PET}
           photoUrl={editing?.photoUrl}
+          registered={editing?.petId !== undefined}
           submitLabel={editing ? '저장하기' : '다음'}
           onCancel={drafts.length ? () => navigate(-1) : undefined}
-          onSubmit={(values, photo) => {
+          onSubmit={(values, photo, species) => {
             let photoUrl = photo === undefined ? editing?.photoUrl : null
             if (photo) urls.current.push((photoUrl = URL.createObjectURL(photo)))
             const next: PetDraft = {
               ...editing,
               key: editing?.key ?? crypto.randomUUID(),
-              form: toPetForm(values),
+              form: toPetForm({ ...values, species }),
               // 아직 저장하지 않은 아이는 지울 사진도 없다.
               photo: photo === undefined ? editing?.photo : (photo ?? (editing?.petId ? null : undefined)),
               photoUrl,

@@ -18,6 +18,7 @@ import ZoneMap from './ZoneMap'
 import ZoneStayDonut from './ZoneStayDonut'
 import Loading from '../common/Loading'
 import Section from '../common/Section'
+import CatNotice from '../pets/CatNotice'
 import PetCharacter from '../pets/PetCharacter'
 import { useAllPets } from '../../hooks/usePets'
 import { petOf } from '../../utils/pet'
@@ -43,6 +44,7 @@ export default function ReportView({ report, petId, summary, summaryError }: Pro
 
   return (
     <div className="flex flex-col gap-4 pb-16 print:pb-0 lg:grid lg:grid-cols-2 lg:gap-6 print:grid print:grid-cols-2 print:gap-3">
+      {pet?.species === 'CAT' && <div className="lg:col-span-2 print:col-span-2"><CatNotice /></div>}
       {learning && <div className="lg:col-span-2 print:col-span-2"><LearningNotice habit={habit} /></div>}
       <section className="card flex flex-col items-center gap-4 px-4 pt-4 pb-6 text-center lg:col-span-2 print:col-span-2 lg:flex-row lg:gap-10 lg:px-10 lg:py-6 lg:text-left print:flex-row print:gap-8 print:text-left">
         <div className="flex items-end justify-center">

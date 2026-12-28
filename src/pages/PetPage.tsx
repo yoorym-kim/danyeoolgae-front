@@ -31,6 +31,7 @@ function Pet({ petId }: { petId: number }) {
         <PetForm
           initial={toPetForm(data)}
           photoUrl={data.photoUrl}
+          registered
           submitLabel="저장하기"
           pendingLabel="저장 중…"
           isPending={update.isPending}
