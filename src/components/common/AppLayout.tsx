@@ -1,13 +1,15 @@
-import { useEffect, type MouseEvent } from 'react'
+import { Suspense, useEffect, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../constants'
 import { useLiveUpdates } from '../../hooks/useLiveUpdates'
 import { useUnreadCount } from '../../hooks/useNotifications'
 import { useRenewPush } from '../../hooks/usePush'
+import { preloadPages } from '../../pages'
 import { useUploadStore } from '../../stores/uploadStore'
 import { canLeave, MENU_GROUPS, NAV, navCurrent, uploadInProgress, uploadStatus } from '../../utils/layout'
 import LogoutButton from '../account/LogoutButton'
 import Icon from './Icon'
+import Loading from './Loading'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
 
@@ -21,6 +23,11 @@ export default function AppLayout() {
   useLiveUpdates()
   useRenewPush()
   const { refetch } = useUnreadCount()
+  useEffect(() => {
+    // 지금 화면의 그림과 요청이 먼저 끝나도록 조금 뒤에 받는다
+    const timer = setTimeout(preloadPages, 2_000)
+    return () => clearTimeout(timer)
+  }, [])
   // 헤더는 화면을 옮겨도 남아 있으므로 옮길 때마다 읽지 않은 수를 다시 받는다.
   useEffect(() => {
     void refetch()
@@ -51,7 +58,7 @@ export default function AppLayout() {
           </Link>
           <NotificationBell />
         </header>
-        <Outlet />
+        <Suspense fallback={<Loading className="p-6" />}><Outlet /></Suspense>
       </div>
 
       <nav aria-label="주 메뉴" className="glass print:hidden! fixed inset-x-3.5 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-md rounded-[2rem] px-2 py-1.5 lg:hidden">

@@ -10,3 +10,18 @@ export function reloadOnUpdate(
   if (!sw?.controller) return // 처음 방문은 이미 최신 화면이다
   sw.addEventListener('controllerchange', () => elapsed() < RELOAD_WINDOW_MS && reload(), { once: true })
 }
+
+const RETRY_KEY = 'dyg.pageRetry'
+
+/** 새로 배포하면 예전 화면이 찾는 파일이 사라진다. 새로 불러와도 되면 불러오고, 방금 불러왔거나 영상을 올리는 중이면 false를 준다. */
+export function reloadForPage(
+  busy: boolean,
+  storage: Pick<Storage, 'getItem' | 'setItem'> = sessionStorage,
+  reload: () => void = () => window.location.reload(),
+  now = Date.now(),
+) {
+  if (busy || now - Number(storage.getItem(RETRY_KEY)) < RELOAD_WINDOW_MS) return false
+  storage.setItem(RETRY_KEY, String(now))
+  reload()
+  return true
+}
